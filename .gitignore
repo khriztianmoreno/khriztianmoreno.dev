@@ -38,3 +38,6 @@ yarn-error.log*
 
 # generated dev.to cross-post drafts
 /scripts/devto-export/
+
+# TypeScript incremental build cache
+*.tsbuildinfo
