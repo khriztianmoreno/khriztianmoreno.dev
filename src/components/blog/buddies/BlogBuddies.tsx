@@ -1,8 +1,10 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useImperativeButtonSounds } from 'button-sounds/react';
 
 import { type Lang } from '@/lib/blog/schema';
+import { SOUNDS } from '@/lib/sounds';
 import { BUDDY_SCRIPT, BUDDY_UI, type BuddyId, type BuddyMoment } from './buddies';
 import styles from './BlogBuddies.module.css';
 
@@ -37,6 +39,27 @@ function readMuted(): boolean {
   } catch {
     return false;
   }
+}
+
+const POKE_OPTIONS = { volume: SOUNDS.buddyPoke.volume };
+
+/**
+ * Clickable buddy that plays a click sound. Kept as its own component so the
+ * sound (and howler) only load once a buddy is actually on screen.
+ */
+function PokeButton({ label, children }: { label: string; children: React.ReactNode }) {
+  const { press, release } = useImperativeButtonSounds(SOUNDS.buddyPoke.name, POKE_OPTIONS);
+  return (
+    <button
+      type="button"
+      className={styles.poke}
+      aria-label={label}
+      onPointerDown={press}
+      onPointerUp={release}
+    >
+      {children}
+    </button>
+  );
 }
 
 function pick<T>(items: T[]): T {
@@ -226,10 +249,12 @@ export default function BlogBuddies({ lang }: BlogBuddiesProps) {
         </button>
       </div>
       <div className={styles.buddy}>
-        <div className={styles.idle} data-buddy={current.buddy}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`/buddies/${current.buddy}.webp`} alt="" width={140} height={140} draggable={false} />
-        </div>
+        <PokeButton label={ui.poke}>
+          <div className={styles.idle} data-buddy={current.buddy}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`/buddies/${current.buddy}.webp`} alt="" width={140} height={140} draggable={false} />
+          </div>
+        </PokeButton>
       </div>
     </aside>
   );

@@ -102,6 +102,29 @@
   height: auto;
   filter: drop-shadow(0 8px 18px rgb(0 0 0 / 0.5));
   user-select: none;
+  transform-origin: 50% 90%;
+  transition: transform 120ms ease-out;
+}
+
+.poke {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.poke:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+  border-radius: 1rem;
+}
+
+.poke:active img {
+  transform: scale(0.92, 0.88);
+  transition-duration: 60ms;
 }
 
 .root[data-leaving] .buddy {

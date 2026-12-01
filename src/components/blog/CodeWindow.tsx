@@ -2,9 +2,12 @@
 
 import { useRef, useState, type ComponentPropsWithoutRef } from 'react';
 
+import { SOUNDS, soundHandlers } from '@/lib/sounds';
+
 const COPY_LABEL = 'Copy';
 const COPIED_LABEL = 'Copied';
 const COPIED_RESET_MS = 1500;
+const copySound = soundHandlers(SOUNDS.codeCopy);
 
 type CodeWindowProps = ComponentPropsWithoutRef<'figure'> & {
   'data-language'?: string;
@@ -40,7 +43,7 @@ export default function CodeWindow({ children, ...figureProps }: CodeWindowProps
           <span className="code-window-dot code-window-dot-green" />
         </div>
         <span className="code-window-lang">{language}</span>
-        <button type="button" className="code-window-copy" onClick={handleCopy}>
+        <button type="button" className="code-window-copy" onClick={handleCopy} {...copySound}>
           {copied ? COPIED_LABEL : COPY_LABEL}
         </button>
       </div>

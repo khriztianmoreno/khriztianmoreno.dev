@@ -61,7 +61,7 @@ export const BUDDY_SCRIPT: Record<BuddyMoment, BuddyLine> = {
   },
 };
 
-export const BUDDY_UI: Record<Lang, { close: string; mute: string; label: string }> = {
-  en: { close: 'Close', mute: 'Don’t show again', label: 'Reading buddy' },
-  es: { close: 'Cerrar', mute: 'No mostrar más', label: 'Compañero de lectura' },
+export const BUDDY_UI: Record<Lang, { close: string; mute: string; label: string; poke: string }> = {
+  en: { close: 'Close', mute: 'Don’t show again', label: 'Reading buddy', poke: 'Poke the buddy' },
+  es: { close: 'Cerrar', mute: 'No mostrar más', label: 'Compañero de lectura', poke: 'Tocar al compañero' },
 };

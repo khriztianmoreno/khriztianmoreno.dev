@@ -1,7 +1,19 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import type { KeyboardEvent, MouseEvent } from 'react';
+import type { KeyboardEvent, MouseEvent, PointerEvent } from 'react';
+
+import {
+  KEY_SOUNDS,
+  SOUNDS,
+  keySound,
+  play,
+  preload,
+  pressSound,
+  releaseSound,
+  soundHandlers,
+  type Sound,
+} from '@/lib/sounds';
 
 import type { CommandOutput, HistoryItem, ThemeName } from '../types';
 import { THEMES } from '../lib/themes';
@@ -22,6 +34,9 @@ import styles from './Terminal.module.css';
 // Auto-complete domain — registered commands + filesystem verbs.
 const COMPLETION_POOL = [...CMD_NAMES, 'ls', 'cd', 'cat'];
 
+// localStorage key for the mute toggle ('1' = muted). Sounds are on by default.
+const MUTE_KEY = 'terminal:sound-muted';
+
 // ═══════════════════════════════════════════════════════════════
 // Native port of the khriztianmoreno.com Warp-style terminal, embedded as a
 // section of the home page. Unix-like: ls / cd / cat / top / history / uname
@@ -38,9 +53,23 @@ const COMPLETION_POOL = [...CMD_NAMES, 'ls', 'cd', 'cat'];
 //   `position: fixed` over the whole page.
 // ═══════════════════════════════════════════════════════════════
 export function Terminal() {
+  const [muted, setMuted] = useState(false);
+  // Read the stored preference after mount so the SSR markup always matches.
+  useEffect(() => {
+    try {
+      if (localStorage.getItem(MUTE_KEY) === '1') setMuted(true);
+    } catch {
+      // Storage unavailable (private mode, blocked cookies): keep sounds on.
+    }
+  }, []);
+
   const [themeName, setThemeName] = useState<ThemeName>('dark');
-  const toggleTheme = () =>
-    setThemeName((t) => (t === 'dark' ? 'light' : 'dark'));
+  // Shared by the ☾ button and the `theme` command: light = on, dark = off.
+  const toggleTheme = () => {
+    const next = themeName === 'dark' ? 'light' : 'dark';
+    if (!muted) play(next === 'light' ? SOUNDS.toggleOn : SOUNDS.toggleOff);
+    setThemeName(next);
+  };
 
   const [history, setHistory] = useState<HistoryItem[]>([
     { id: 0, kind: 'banner' },
@@ -55,6 +84,9 @@ export function Terminal() {
   const idRef = useRef(1);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  // Keys currently held down in the input -> the sound their press played,
+  // so the matching release plays on keyup.
+  const pressedKeys = useRef(new Map<string, Sound>());
 
   // First matching completion candidate for the current input.
   const ghost =
@@ -280,7 +312,58 @@ export function Terminal() {
     push({ type: 'error', cmd: line, suggest, msg: 'command not found' });
   };
 
+  const toggleMute = () => {
+    const next = !muted;
+    setMuted(next);
+    pressedKeys.current.clear();
+    try {
+      localStorage.setItem(MUTE_KEY, next ? '1' : '0');
+    } catch {
+      // Storage unavailable: the toggle still works for this page view.
+    }
+    // Muting stays silent; unmuting confirms with a click.
+    if (!next) play(SOUNDS.terminalClick);
+  };
+
+  const clickSound = soundHandlers(SOUNDS.terminalClick, !muted);
+
+  // Typing sounds: press on keydown (auto-repeat ignored so holding a key
+  // doesn't machine-gun), release on keyup of the same physical key.
+  const onTypingDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (muted || e.repeat || e.nativeEvent.isComposing) return;
+    const sound = keySound(e);
+    if (!sound) return;
+    pressedKeys.current.set(e.code || e.key, sound);
+    pressSound(sound);
+  };
+
+  const onTypingUp = (e: KeyboardEvent<HTMLInputElement>) => {
+    const id = e.code || e.key;
+    const sound = pressedKeys.current.get(id);
+    if (!sound) return;
+    pressedKeys.current.delete(id);
+    if (!muted) releaseSound(sound);
+  };
+
+  // Clickable output (ls entries, help rows, file lists) is rendered as
+  // <button>s inside OutputBlock; one delegated listener covers all of them.
+  const outputButtonSound = (e: PointerEvent<HTMLDivElement>) =>
+    !muted && (e.target as HTMLElement).closest('button') ? SOUNDS.terminalClick : null;
+  const onSessionPointerOver = (e: PointerEvent<HTMLDivElement>) => {
+    const sound = outputButtonSound(e);
+    if (sound) preload([sound]);
+  };
+  const onSessionPointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    const sound = outputButtonSound(e);
+    if (sound) pressSound(sound);
+  };
+  const onSessionPointerUp = (e: PointerEvent<HTMLDivElement>) => {
+    const sound = outputButtonSound(e);
+    if (sound) releaseSound(sound);
+  };
+
   const onKey = (e: KeyboardEvent<HTMLInputElement>) => {
+    onTypingDown(e);
     if (e.key === 'Enter') {
       exec(input);
       setInput('');
@@ -361,6 +444,7 @@ export function Terminal() {
           <button
             type="button"
             onClick={() => setPaletteOpen(true)}
+            {...clickSound}
             className="flex cursor-pointer items-center gap-2 rounded-lg border border-primary/20 px-2.5 py-1 text-xs text-on-surface-variant transition-colors hover:border-primary hover:text-primary"
           >
             <span>⌕</span>
@@ -372,7 +456,18 @@ export function Terminal() {
           <IconBtn title="Toggle terminal theme" onClick={toggleTheme}>
             {themeName === 'dark' ? '☾' : '☀'}
           </IconBtn>
-          <IconBtn title="Home (whoami)" onClick={() => runAndRefocus('whoami')}>
+          <IconBtn
+            title="Mute sounds"
+            aria-pressed={muted}
+            onClick={toggleMute}
+          >
+            {muted ? <span className="line-through opacity-60">♪</span> : '♪'}
+          </IconBtn>
+          <IconBtn
+            title="Home (whoami)"
+            onClick={() => runAndRefocus('whoami')}
+            {...clickSound}
+          >
             ⌂
           </IconBtn>
         </div>
@@ -387,6 +482,9 @@ export function Terminal() {
         <div
           ref={scrollRef}
           onClick={onSessionClick}
+          onPointerOver={onSessionPointerOver}
+          onPointerDown={onSessionPointerDown}
+          onPointerUp={onSessionPointerUp}
           className="h-[440px] overflow-y-auto px-[18px] pb-6 pt-5 text-sm leading-[1.6] [scrollbar-width:thin] md:h-[500px]"
         >
           {history.map((h) => (
@@ -438,6 +536,10 @@ export function Terminal() {
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   onKeyDown={onKey}
+                  onKeyUp={onTypingUp}
+                  // Typing sounds are fetched on first focus, never on mount.
+                  onFocus={() => !muted && preload(KEY_SOUNDS)}
+                  onBlur={() => pressedKeys.current.clear()}
                   aria-label="Terminal command input"
                   spellCheck={false}
                   autoCapitalize="off"
@@ -465,6 +567,7 @@ export function Terminal() {
               type="button"
               key={c}
               onClick={() => runAndRefocus(c)}
+              {...clickSound}
               className="cursor-pointer rounded-[7px] border border-(--t-chip-border) bg-(--t-chip) px-3 py-1 text-[12.5px] text-(--t-accent) transition-colors hover:border-(--t-accent)"
             >
               {c}
