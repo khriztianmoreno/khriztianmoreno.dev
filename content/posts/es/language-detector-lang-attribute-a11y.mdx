@@ -1,0 +1,335 @@
+---
+title: "Language Detector API: una línea de IA que arregla la accesibilidad de tu contenido multilingüe"
+tags:
+  - accessibility
+  - web-accessibility
+  - chrome-ai
+  - language-detector-api
+  - web-platform
+  - html
+  - javascript
+  - react
+date: 2026-12-01 09:30:00
+updated: 2026-12-01 09:30:00
+---
+
+Tu página dice `<html lang="en">`. Tus comentarios no.
+
+Cualquier sitio con contenido generado por usuarios tiene este problema, y casi nadie lo ve: comentarios, reseñas, mensajes de chat, posts de un foro. La plantilla está en un idioma, pero la gente escribe en el suyo. Para un usuario que ve la pantalla eso no cambia nada. Para alguien que usa un lector de pantalla, un comentario en español adentro de una página en inglés se lee **con la voz y la fonética del inglés**. "Lo probé en mi proyecto y funciona perfecto" termina sonando como una sopa de sílabas que hay que descifrar.
+
+La solución de toda la vida es el atributo `lang` en el elemento que cambia de idioma. El problema es que vos no sabés en qué idioma va a escribir cada usuario, y mandar cada comentario a un servicio de detección en la nube para averiguarlo (con su latencia, su API key y los datos del usuario viajando a un tercero) es demasiado costo para un atributo HTML.
+
+Desde Chrome 138, ya no hace falta. La [Language Detector API](https://developer.chrome.com/docs/ai/language-detection) corre un modelo chico **en el dispositivo**, sin servidor, sin API key y sin que el texto salga de la máquina del usuario. Y lo que hacés con el resultado entra, literalmente, en una línea.
+
+Este es el primer post de una serie sobre las APIs de tareas de IA integradas en Chrome. El demo está en [`demos/language-detector-lang-attribute-a11y`](https://github.com/khriztianmoreno/khriztianmoreno.dev/tree/main/demos/language-detector-lang-attribute-a11y) (en el [README](https://github.com/khriztianmoreno/khriztianmoreno.dev/blob/main/demos/language-detector-lang-attribute-a11y/README.md) tenés cómo correrlo). Como los anteriores, no tiene build: módulos ES y nada más.
+
+## Cómo funciona el demo
+
+Es un hilo de comentarios falso en una página `lang="en"`, con comentarios en inglés, español, portugués, francés, alemán y uno que dice solamente `ok 👍`. El flujo es:
+
+1. **Mirá el badge de disponibilidad.** Te dice qué devuelve `LanguageDetector.availability()` en tu navegador, o `unsupported` si la API no existe.
+2. **Apretá "Detect languages"** (o "Download model & detect", si el modelo todavía no está en tu dispositivo). Si hay descarga, vas a ver la barra de progreso.
+3. **Mirá cada comentario.** Cada uno recibe un badge: `lang="es"` con su confianza si se le puso el atributo, o `kept page lang` si el detector no estaba lo bastante seguro. "Ranked results" muestra la salida cruda de `detect()`.
+4. **Mirá "Resulting markup".** Es el HTML leído del DOM después de cada cambio: lo que realmente recibe la tecnología asistiva.
+5. **Mové el slider de confianza mínima** y mirá cómo cambian las decisiones sin volver a correr el modelo. Después **escribí un comentario en otro idioma**: un `MutationObserver` lo anota solo.
+
+Acá lo tenés en vivo. Necesita Chrome de escritorio 138 o posterior; si `LanguageDetector` no está disponible, el demo te lo dice y los comentarios se siguen mostrando igual:
+
+<LiveDemo
+  name="language-detector-lang-attribute-a11y"
+  title="Demo de Language Detector API y el atributo lang"
+  caption="El demo real del repo, corriendo en tu navegador. Necesita Chrome de escritorio 138+; en otros navegadores los comentarios heredan el idioma de la página."
+  openLabel="Abrir en otra pestaña"
+/>
+
+## El problema: un comentario en español con voz en inglés
+
+Un lector de pantalla no adivina el idioma de cada párrafo: usa el que declara el markup. Si nada lo cambia, todo el documento se lee con el idioma de `<html lang>`. Por eso existe el criterio [3.1.2 Language of Parts](https://www.w3.org/WAI/WCAG22/Understanding/language-of-parts.html) de WCAG, nivel AA:
+
+> The human language of each passage or phrase in the content can be programmatically determined except for proper names, technical terms, words of indeterminate language, and words or phrases that have become part of the vernacular of the immediately surrounding text.
+
+La página de *Understanding* lo explica sin vueltas: declarar el idioma permite que los lectores de pantalla usen las reglas de pronunciación de ese idioma. La técnica estándar es la [H58](https://www.w3.org/WAI/WCAG22/Techniques/html/H58): un atributo `lang` en el elemento que cambia de idioma.
+
+```html
+<html lang="en">
+  …
+  <p>Thanks for the detailed write-up!</p>
+  <p lang="es">Lo probé en mi proyecto y funciona perfecto.</p>
+  <p lang="pt">Excelente artigo!</p>
+</html>
+```
+
+Con contenido escrito por vos, ponés esos atributos a mano y listo. Con contenido de usuarios no podés: no sabés de antemano en qué idioma viene cada texto. Ahí entra el detector.
+
+## Pieza 1: detectar la API y su disponibilidad
+
+Lo primero es saber si la API existe. La [documentación de Chrome](https://developer.chrome.com/docs/ai/language-detection) usa el chequeo clásico:
+
+```js
+if ('LanguageDetector' in self) {
+  // The Language Detector API is available.
+}
+```
+
+Que exista no significa que puedas usarla ya. `LanguageDetector.availability()` devuelve una promesa con uno de cuatro valores ([get started](https://developer.chrome.com/docs/ai/get-started) y el [explainer](https://github.com/webmachinelearning/translation-api)):
+
+- `"unavailable"`: el dispositivo no lo soporta.
+- `"downloadable"`: soportado, pero hay que descargar el modelo al crear el detector.
+- `"downloading"`: hay una descarga en curso que tiene que terminar.
+- `"available"`: podés crear el detector ya mismo, sin descargas.
+
+En el demo, `lang-detector.js` envuelve esto y agrega un quinto estado propio, `'unsupported'`, para los navegadores donde la API no existe:
+
+```js
+export async function getAvailability() {
+  if (!isLanguageDetectorSupported()) return 'unsupported';
+  try {
+    return await LanguageDetector.availability();
+  } catch {
+    return 'unavailable';
+  }
+}
+```
+
+Algunos datos para tener a mano. La API es estable desde **Chrome 138**, solo en **escritorio**: la doc de Chrome dice explícitamente que el Language Detector y el Translator no funcionan en móviles. No usa Gemini Nano: es un modelo experto que, según Google, es muy chico comparado con otros y puede que ya esté en el dispositivo porque otras features de Chrome lo usan. Los requisitos de hardware publicados (22 GB libres, más de 4 GB de VRAM, etc.) son los de las APIs de Gemini Nano, como la Prompt API; la documentación no lista requisitos aparte para el Language Detector.
+
+## Pieza 2: crear el detector (y la descarga, que pide un clic)
+
+`LanguageDetector.create()` es lo que descarga el modelo si hace falta. Acepta un `monitor` para seguir el progreso:
+
+```js
+const detector = await LanguageDetector.create({
+  monitor(m) {
+    m.addEventListener('downloadprogress', (e) => {
+      console.log(`Downloaded ${e.loaded * 100}%`);
+    });
+  },
+});
+```
+
+En el post de [IA offline-first](/es/blog/offline-first-ai-indexeddb-gemini-nano) manejé dos formas posibles de `downloadprogress` porque no estaba claro cuál iba a llegar. Acá no hace falta: la [spec](https://webmachinelearning.github.io/writing-assistance-apis/) dispara un `ProgressEvent` con `total` fijado en 1, así que `loaded` siempre es una fracción entre 0 y 1. Si la descarga falla, los eventos se cortan y `create()` se rechaza con un `NetworkError`.
+
+La trampa está en la **activación de usuario**. Si `availability()` dijo `"downloadable"`, `create()` necesita *activación transitoria*: un clic o una tecla recientes. Sin eso, la promesa se rechaza con `NotAllowedError`. (Si dijo `"downloading"`, alcanza con que el usuario haya interactuado con la página alguna vez. Si dijo `"available"`, no se pide nada). La doc de Chrome sugiere chequear `navigator.userActivation.isActive` antes de llamar a `create()`.
+
+En la práctica, eso significa una regla: **la primera llamada a `create()` va dentro de un handler de clic, sin `await` previos que la demoren.** En el demo, el detector se comparte en toda la página:
+
+```js
+let detectorPromise = null;
+
+export function getLanguageDetector({ onProgress } = {}) {
+  if (!isLanguageDetectorSupported()) return Promise.resolve(null);
+
+  detectorPromise ??= LanguageDetector.create({
+    monitor(m) {
+      // `loaded` is a fraction between 0 and 1 (the spec fixes `total` at 1).
+      m.addEventListener('downloadprogress', (e) => onProgress?.(e.loaded));
+    },
+  }).catch((error) => {
+    detectorPromise = null; // allow a retry, e.g. after a click
+    throw error;
+  });
+
+  return detectorPromise;
+}
+```
+
+Y el handler del botón la llama antes de cualquier otra cosa. Si llega un `NotAllowedError`, el demo te pide que vuelvas a apretar el botón en vez de quedarse colgado.
+
+Un detalle más: por defecto, la API solo está disponible en ventanas de nivel superior y en iframes del mismo origen (por eso el demo embebido arriba funciona). Para un iframe de otro origen hay que delegarla con `allow="language-detector"`. Y no está disponible en Web Workers.
+
+## Pieza 3: `detect()` y la línea que importa
+
+Con el detector creado, `detect(text)` devuelve un array de `{ detectedLanguage, confidence }` ordenado de mayor a menor confianza:
+
+```js
+const results = await detector.detect('Lo probé en mi proyecto y funciona perfecto.');
+// [
+//   { detectedLanguage: 'es', confidence: … }, // most likely first
+//   …
+//   { detectedLanguage: 'und', confidence: … }, // always last
+// ]
+```
+
+Tres detalles del [explainer](https://github.com/webmachinelearning/translation-api) que conviene saber antes de escribir lógica encima:
+
+- `detectedLanguage` es una etiqueta **BCP 47**, el mismo formato que espera el atributo `lang`. No hay que traducir nada.
+- **La última entrada siempre es `"und"`** (*undetermined*): la probabilidad de que el texto no esté en ningún idioma que el modelo conoce. El array siempre tiene al menos una entrada, aunque sea solo `und`.
+- Según la spec, los resultados con menos de 1% se descartan. En la práctica no te apoyes en eso: en Chrome 158, `detect('ok 👍')` me devolvió más de sesenta entradas, casi todas por debajo de 0.01. Usá el primer resultado y listo.
+
+Ahora sí, la línea. Tomás el primer resultado y, **solo si supera un umbral**, lo copiás al elemento:
+
+```js
+export function applyLang(element, results, minConfidence = DEFAULT_MIN_CONFIDENCE) {
+  const [top] = results;
+  if (top && top.detectedLanguage !== 'und' && top.confidence >= minConfidence) {
+    element.lang = top.detectedLanguage; // the one line
+    return top.detectedLanguage;
+  }
+  element.removeAttribute('lang'); // not sure: inherit the page language
+  return null;
+}
+```
+
+`element.lang = top.detectedLanguage`. Esa es la línea de IA que arregla tu accesibilidad. El resto es decidir cuándo *no* ejecutarla.
+
+El umbral del demo es `0.7`, y es una decisión mía, no de la documentación. El ejemplo del explainer usa `0.4` para decidir si traduce un texto; para accesibilidad prefiero ser más conservador, porque un `lang` equivocado es peor que ninguno (más sobre eso abajo). El comentario `ok 👍` del demo muestra por qué el umbral importa: en mi prueba, el primer resultado fue `ar-Latn` (árabe romanizado) con 0.53, y el inglés quedó segundo con 0.18. Sin umbral, ese "ok" se leería con fonética árabe. La doc de Chrome también avisa que la precisión es baja con frases muy cortas o palabras sueltas. Cuándo no confiar en el detector (textos cortos, spanglish, *code-switching*) tiene suficiente tela para su propio post: viene más adelante en la serie.
+
+Separar `applyLang()` de la detección tiene otra ventaja: el slider del demo reaplica la decisión sobre los resultados guardados sin volver a correr el modelo.
+
+## Pieza 4: un helper para todo el contenido de usuarios
+
+Con eso, anotar un elemento es detectar y aplicar:
+
+```js
+export async function annotateLang(element, detector, { minConfidence = DEFAULT_MIN_CONFIDENCE } = {}) {
+  const text = element.textContent.trim();
+  if (!text) return null;
+
+  const results = await detector.detect(text);
+  applyLang(element, results, minConfidence);
+  return results;
+}
+```
+
+Para no tener que acordarte de llamarlo en cada lugar, el demo marca el contenido de usuarios con un atributo `data-ugc` y deja que un `MutationObserver` se encargue de lo que se agregue después (comentarios nuevos, scroll infinito, mensajes de chat):
+
+```js
+export function observeUgc(root, detector, { minConfidence, onResult } = {}) {
+  const run = async (el) => {
+    try {
+      onResult?.(el, await annotateLang(el, detector, { minConfidence }));
+    } catch (error) {
+      console.warn('Language detection failed for', el, error);
+      onResult?.(el, null, error);
+    }
+  };
+
+  root.querySelectorAll('[data-ugc]').forEach(run);
+
+  const observer = new MutationObserver((mutations) => {
+    for (const mutation of mutations) {
+      for (const node of mutation.addedNodes) {
+        if (!(node instanceof HTMLElement)) continue;
+        if (node.matches('[data-ugc]')) run(node);
+        node.querySelectorAll('[data-ugc]').forEach(run);
+      }
+    }
+  });
+  observer.observe(root, { childList: true, subtree: true });
+
+  return () => observer.disconnect();
+}
+```
+
+Fijate dónde va el `data-ugc`: en el párrafo con el texto del usuario, no en todo el comentario. El nombre del autor, la fecha y los botones son de tu interfaz y están en el idioma de la página. Si el `lang` se pone en el contenedor, "Reply" y "2 hours ago" se leen con voz portuguesa.
+
+Dos APIs más que el detector expone y que acá no hacen falta, pero conviene conocer:
+
+- **`inputQuota` y `measureInputUsage(text)`**: si un texto supera la cuota, `detect()` se rechaza con `QuotaExceededError`. Para comentarios no me preocupa, y para identificar un idioma tampoco necesitás mandar un documento entero: los primeros párrafos alcanzan.
+- **`destroy()`**: libera el modelo de memoria y rechaza las llamadas a `detect()` en curso. En una página de comentarios lo dejo vivo; en una vista que se desmonta, destruilo al salir. Tanto `create()` como `detect()` aceptan además un `signal` de `AbortController`.
+
+Si tu caso solo necesita reconocer ciertos idiomas, `create()` acepta `expectedInputLanguages` (por ejemplo `['en', 'es']`): permite que el navegador descargue lo necesario para esos idiomas, y rechaza con `NotSupportedError` si no puede detectarlos. Para comentarios abiertos, donde cualquiera escribe en cualquier idioma, no lo uso.
+
+## Pieza 5: en React
+
+En React no necesitás el `MutationObserver`: el componente que renderiza el texto ya sabe cuándo cambia. Un hook que devuelve el idioma detectado, o `undefined` para heredar:
+
+```jsx
+'use client';
+
+import { useEffect, useState } from 'react';
+import { DEFAULT_MIN_CONFIDENCE, getReadyLanguageDetector } from './lang-detector.js';
+
+export function useDetectedLang(text, minConfidence = DEFAULT_MIN_CONFIDENCE) {
+  const [lang, setLang] = useState();
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    (async () => {
+      const detector = await getReadyLanguageDetector();
+      if (!detector || !text.trim()) return setLang(undefined);
+      const [top] = await detector.detect(text, { signal: controller.signal });
+      const confident = top.detectedLanguage !== 'und' && top.confidence >= minConfidence;
+      setLang(confident ? top.detectedLanguage : undefined);
+    })().catch((error) => {
+      if (error.name !== 'AbortError') console.warn(error);
+    });
+
+    return () => controller.abort();
+  }, [text, minConfidence]);
+
+  return lang;
+}
+
+function Comment({ author, text }) {
+  const lang = useDetectedLang(text);
+  return (
+    <article>
+      <h3>{author}</h3>
+      <p lang={lang}>{text}</p>
+    </article>
+  );
+}
+```
+
+`getReadyLanguageDetector()` es la variante del helper que **nunca dispara una descarga**: devuelve el detector si ya existe o si el modelo ya está en el dispositivo, y `null` si no. Un hook corre al renderizar, no dentro de un clic, así que no puede cumplir el requisito de activación de usuario. Si el modelo no está, el primer `create()` tiene que venir de algún gesto del usuario en otra parte de la UI (en el demo, el botón). Y como `lang={undefined}` hace que React no renderice el atributo, el párrafo hereda el idioma de la página hasta que haya una respuesta segura.
+
+El `AbortController` en el cleanup cancela la detección si el texto cambia o el componente se desmonta, así una respuesta vieja no pisa una nueva.
+
+## Pieza 6: progressive enhancement, y por qué ningún `lang` es mejor que uno equivocado
+
+Fijate qué pasa en cada camino de error:
+
+- **La API no existe** (Firefox, Safari, Chrome móvil): `getAvailability()` devuelve `'unsupported'`, nadie llama a `detect()`, y los comentarios heredan `lang="en"`. Exactamente lo que tenías antes.
+- **`"unavailable"`, `NotAllowedError`, `NetworkError`**: lo mismo. Ningún comentario desaparece y ninguna promesa rechazada rompe el render.
+- **El detector no está seguro**: `applyLang()` quita el atributo y el elemento hereda.
+
+Esa última decisión es la importante. Un comentario sin `lang` propio se lee con la voz de la página: mal pronunciado si está en otro idioma, sí, pero es el mismo estado que tiene hoy tu sitio. Un comentario con un `lang` **equivocado** es peor: le estás diciendo al lector de pantalla, con toda seguridad, que use reglas de pronunciación que no corresponden. Y puede pasar con texto que *sí* estaba en el idioma de la página.
+
+Por la misma razón, nunca copies `und` al atributo. Si de verdad querés declarar "idioma desconocido", el [estándar HTML](https://html.spec.whatwg.org/multipage/dom.html#the-lang-and-xml:lang-attributes) define `lang=""` para eso. Para comentarios, prefiero heredar: si el detector no está seguro, el idioma de la página es la mejor apuesta que tengo.
+
+## Cómo verificarlo
+
+Ver el atributo en el DOM es fácil: el panel "Resulting markup" del demo lo lee en vivo, y en el panel Elements de DevTools lo ves en cada `<p>`. Para comprobar el idioma que *hereda* un elemento (que es el que importa), seleccionalo en Elements y probá en la consola:
+
+```js
+$0.matches(':lang(es)'); // true if the element's language (own or inherited) is Spanish
+$0.closest('[lang]').lang; // where that language comes from
+```
+
+Pero la prueba real es escucharlo. Leé el hilo con un lector de pantalla antes y después de apretar el botón:
+
+- **NVDA** (Windows): en las opciones de Voz, activá el cambio automático de idioma (*Automatic language switching*). Ojo: con las voces OneCore de Windows, el cambio solo funciona si tenés instalado el paquete de idioma correspondiente.
+- **VoiceOver** (macOS): necesitás tener instalada una voz para cada idioma.
+
+Antes del botón, el comentario de Lucía se lee con fonética inglesa. Después, con una voz en español. Esa diferencia es todo el punto del post.
+
+## Una advertencia honesta: lo que este demo no prueba
+
+- **Lo probé en Chrome 158 de escritorio (macOS), no en todas las combinaciones de lectores de pantalla.** Que un lector cambie de voz depende de él, del navegador y de las voces instaladas. La página de *Understanding* de WCAG lo dice: las limitaciones de la tecnología asistiva no hacen fallar el criterio, así que lo que se audita es el markup.
+- **El umbral de 0.7 es una heurística**, no una recomendación de Google. Si tu contenido es mayormente corto (reacciones, mensajes de chat), vas a necesitar más que un número. De eso se trata el próximo post sobre el detector.
+- **Un comentario, un idioma.** Si alguien mezcla idiomas en el mismo párrafo, el detector reparte la confianza entre ellos (el explainer lo explica) y lo más probable es que ninguno pase el umbral. El demo hace lo correcto en ese caso, heredar, pero no lo arregla.
+
+## Lo que aprendí armando esto
+
+1. **La IA más útil a veces es la más chica.** No hace falta un LLM para esto: un modelo de detección de idioma, on-device y estable, resuelve un criterio de WCAG que la mayoría de los sitios con contenido de usuarios no cumple.
+2. **La línea es trivial; el umbral no.** `el.lang = top.detectedLanguage` lo escribe cualquiera. Lo que hace que sea accesibilidad y no un bug nuevo es decidir cuándo *no* escribirla.
+3. **La activación de usuario define tu arquitectura.** La primera descarga necesita un clic, así que el diseño queda en dos piezas: crear el detector desde un gesto, y usarlo en todos lados sin descargar nada.
+4. **Progressive enhancement de verdad es "sin la API, nada cambia".** Ni un error, ni un comentario oculto. El peor caso es el sitio que ya tenías.
+
+Este es el primer post de la serie sobre las APIs de tareas de IA integradas en Chrome. En los próximos vamos a ver cuándo no confiar en el detector, y a sumar más APIs de la familia.
+
+---
+
+### Para seguir explorando
+
+- **La guía oficial de la API:** [Language Detector API](https://developer.chrome.com/docs/ai/language-detection) en Chrome for Developers, y el resumen de [todas las APIs integradas](https://developer.chrome.com/docs/ai/built-in-apis) con su estado.
+- **Requisitos y activación de usuario:** la guía [Get started with built-in AI](https://developer.chrome.com/docs/ai/get-started).
+- **El explainer y la spec:** [webmachinelearning/translation-api](https://github.com/webmachinelearning/translation-api), con el detalle de `und`, `expectedInputLanguages` y `inputQuota`.
+- **WCAG:** [Understanding 3.1.2 Language of Parts](https://www.w3.org/WAI/WCAG22/Understanding/language-of-parts.html) y la técnica [H58](https://www.w3.org/WAI/WCAG22/Techniques/html/H58).
+- **El demo completo:** [`demos/language-detector-lang-attribute-a11y`](https://github.com/khriztianmoreno/khriztianmoreno.dev/tree/main/demos/language-detector-lang-attribute-a11y). Mové el slider, escribí un comentario en tu idioma y leelo con un lector de pantalla.
+
+¿Tu sitio tiene contenido de usuarios en más de un idioma? Me encantaría saber cómo lo están resolviendo hoy, o si ni lo habían notado. Charlemos por [X/Twitter](https://twitter.com/khriztianmoreno) o [LinkedIn](https://www.linkedin.com/in/khriztianmoreno/).
+
+![Profile](https://res.cloudinary.com/khriztianmoreno/image/upload/c_scale,w_148/v1591324337/KM-brand/stickers/sticker-3_2x.png)

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>One line of AI that fixes your accessibility — demo</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11"></script>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body class="min-h-screen bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
+    <div class="mx-auto max-w-3xl px-4 py-8 sm:py-10">
+      <header>
+        <p class="text-xs font-semibold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">Built-in AI task APIs · part 1</p>
+        <h1 class="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">Language Detector → <code>lang</code> attribute</h1>
+        <p class="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+          This page is <code>&lt;html lang="en"&gt;</code>, but its comments aren't all in English. Detect each comment's
+          language on-device with Chrome's Language Detector API and set <code>lang</code> on it, so a screen reader reads it
+          with the right voice (WCAG 3.1.2). Nothing leaves your device. Companion demo for
+          <a class="font-medium text-indigo-600 underline-offset-2 hover:underline dark:text-indigo-400" href="https://www.khriztianmoreno.dev/blog/language-detector-lang-attribute-a11y">the blog post</a>
+          — see <a class="font-medium text-indigo-600 underline-offset-2 hover:underline dark:text-indigo-400" href="./README.md">README.md</a>.
+        </p>
+      </header>
+
+      <!-- Runtime + controls -->
+      <section class="mt-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900" aria-labelledby="controls-title">
+        <h2 id="controls-title" class="sr-only">Controls</h2>
+        <p class="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+          <span>Language Detector:</span>
+          <span id="availability" class="pill" data-kind="pending">checking…</span>
+        </p>
+        <p id="runtime-note" class="mt-2 text-sm text-amber-700 dark:text-amber-400" hidden></p>
+
+        <div class="mt-4 flex flex-wrap items-center gap-3">
+          <button id="detect" type="button" class="btn btn-primary">Detect languages</button>
+          <button id="clear" type="button" class="btn">Remove <code>lang</code> attributes</button>
+        </div>
+
+        <div id="download" class="mt-4" hidden>
+          <label for="download-progress" class="text-xs font-medium text-slate-600 dark:text-slate-400">Downloading the language detection model</label>
+          <progress id="download-progress" class="mt-1 w-full" max="1" value="0"></progress>
+        </div>
+
+        <div class="mt-4">
+          <label for="threshold" class="text-xs font-medium uppercase tracking-wide text-slate-500">
+            Minimum confidence: <output id="threshold-value" for="threshold">0.70</output>
+          </label>
+          <input id="threshold" type="range" min="0.3" max="0.99" step="0.01" value="0.7" class="mt-1 w-full" />
+          <p class="mt-1 text-xs text-slate-500">Changing it re-applies the decision to the results you already have; it doesn't run the model again.</p>
+        </div>
+
+        <p id="status" class="mt-4 text-sm text-slate-700 dark:text-slate-300" role="status" aria-live="polite"></p>
+      </section>
+
+      <!-- Comment thread -->
+      <section class="mt-6" aria-labelledby="thread-title">
+        <h2 id="thread-title" class="text-lg font-semibold">Comments</h2>
+        <ol id="thread" class="mt-3 space-y-3"></ol>
+
+        <form id="new-comment" class="mt-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <label for="new-comment-text" class="text-sm font-medium">Add a comment (in any language)</label>
+          <textarea id="new-comment-text" rows="2" required class="mt-2 w-full rounded-lg border border-slate-300 bg-transparent p-2 text-sm dark:border-slate-700" placeholder="Escribe algo, écris quelque chose, schreib etwas…"></textarea>
+          <p class="mt-1 text-xs text-slate-500">Once the detector exists, a <code>MutationObserver</code> annotates new comments as they're added.</p>
+          <button type="submit" class="btn mt-2">Post comment</button>
+        </form>
+      </section>
+
+      <!-- Resulting markup -->
+      <section class="mt-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900" aria-labelledby="markup-title">
+        <h2 id="markup-title" class="text-lg font-semibold">Resulting markup</h2>
+        <p class="mt-1 text-xs text-slate-500">Read live from the DOM: what assistive technology actually sees.</p>
+        <pre class="mt-3 overflow-x-auto rounded-lg bg-slate-100 p-3 text-xs leading-relaxed dark:bg-slate-950"><code id="markup"></code></pre>
+      </section>
+
+      <template id="comment-template">
+        <li class="comment rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <article>
+            <header class="flex flex-wrap items-baseline justify-between gap-2">
+              <p class="text-sm font-semibold" data-author></p>
+              <span class="badge" data-badge data-kind="idle">not analyzed</span>
+            </header>
+            <p class="mt-2 text-sm leading-relaxed" data-ugc></p>
+            <details class="mt-2 text-xs text-slate-500" data-details hidden>
+              <summary>Ranked results</summary>
+              <ol class="results mt-1" data-results></ol>
+            </details>
+          </article>
+        </li>
+      </template>
+    </div>
+
+    <script type="module" src="main.js"></script>
+  </body>
+</html>
