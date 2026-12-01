@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Reliable JSON from Gemini Nano — demo</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11"></script>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body class="min-h-screen bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
+    <div class="mx-auto max-w-4xl px-4 py-8 sm:py-10">
+      <header>
+        <p class="text-xs font-semibold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">Built-in AI task APIs · part 2</p>
+        <h1 class="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">WhatsApp message → validated order</h1>
+        <p class="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+          Gemini Nano reads a free-form chat message and answers with JSON constrained by a JSON Schema
+          (<code>responseConstraint</code>). Then a small validator checks what the schema can't: that the order makes sense
+          and comes from the message. Everything runs on your device. Companion demo for
+          <a class="font-medium text-indigo-600 underline-offset-2 hover:underline dark:text-indigo-400" href="https://www.khriztianmoreno.dev/blog/prompt-api-structured-output-json-schema">the blog post</a>
+          — see <a class="font-medium text-indigo-600 underline-offset-2 hover:underline dark:text-indigo-400" href="./README.md">README.md</a>.
+        </p>
+      </header>
+
+      <!-- Input + controls -->
+      <section class="mt-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900" aria-labelledby="input-title">
+        <h2 id="input-title" class="sr-only">Message and controls</h2>
+        <p class="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+          <span>Prompt API:</span>
+          <span id="availability" class="pill" data-kind="pending">checking…</span>
+        </p>
+        <p id="runtime-note" class="mt-2 text-sm text-amber-700 dark:text-amber-400" hidden></p>
+
+        <fieldset class="mt-4">
+          <legend class="text-xs font-medium uppercase tracking-wide text-slate-500">Load a sample message</legend>
+          <div id="presets" class="mt-2 flex flex-wrap gap-2"></div>
+        </fieldset>
+
+        <label for="message" class="mt-4 block text-sm font-medium">Customer message</label>
+        <textarea id="message" rows="4" class="mt-2 w-full rounded-lg border border-slate-300 bg-transparent p-2 text-sm dark:border-slate-700" aria-describedby="message-hint"></textarea>
+        <p id="message-hint" class="mt-1 text-xs text-slate-500">Edit it freely, in English or Spanish.</p>
+
+        <div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
+          <button id="parse" type="button" class="btn btn-primary">Parse order</button>
+          <label class="flex items-center gap-2 text-sm">
+            <input id="compare" type="checkbox" />
+            Also run without <code>responseConstraint</code>
+          </label>
+        </div>
+
+        <div id="download" class="mt-4" hidden>
+          <label for="download-progress" class="text-xs font-medium text-slate-600 dark:text-slate-400">Downloading Gemini Nano</label>
+          <progress id="download-progress" class="mt-1 w-full" max="1" value="0"></progress>
+        </div>
+
+        <p id="status" class="mt-4 text-sm text-slate-700 dark:text-slate-300" role="status" aria-live="polite"></p>
+      </section>
+
+      <!-- Results -->
+      <div class="mt-6 grid gap-6 md:grid-cols-2">
+        <section class="panel" aria-labelledby="raw-title">
+          <h2 id="raw-title" class="text-lg font-semibold">Raw model output</h2>
+          <p class="mt-1 text-xs text-slate-500">Exactly what <code>prompt()</code> returned, per attempt.</p>
+          <div id="raw" class="mt-3 space-y-3"><p class="text-sm text-slate-500">Nothing yet.</p></div>
+        </section>
+
+        <section class="panel" aria-labelledby="order-title">
+          <h2 id="order-title" class="text-lg font-semibold">Validated order</h2>
+          <div id="verdict" class="mt-3"><p class="text-sm text-slate-500">Nothing yet.</p></div>
+          <div id="receipt" class="mt-3" hidden></div>
+          <details id="json-details" class="mt-3 text-xs" hidden>
+            <summary>Order JSON</summary>
+            <pre class="mt-2 overflow-x-auto rounded-lg bg-slate-100 p-3 leading-relaxed dark:bg-slate-950"><code id="json"></code></pre>
+          </details>
+        </section>
+      </div>
+
+      <section id="compare-panel" class="panel mt-6" aria-labelledby="compare-title" hidden>
+        <h2 id="compare-title" class="text-lg font-semibold">Same prompt, no <code>responseConstraint</code></h2>
+        <p class="mt-1 text-xs text-slate-500">The prompt ends with "Reply with JSON only." No schema is sent. The result is run through <code>JSON.parse</code> and the same validator.</p>
+        <div id="compare-verdict" class="mt-3"></div>
+        <pre class="mt-3 overflow-x-auto rounded-lg bg-slate-100 p-3 text-xs leading-relaxed dark:bg-slate-950"><code id="compare-raw"></code></pre>
+      </section>
+    </div>
+
+    <script type="module" src="main.js"></script>
+  </body>
+</html>

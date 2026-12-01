@@ -1,0 +1,420 @@
+---
+title: "Prompt API: JSON confiable desde Gemini Nano, sin parsear a mano"
+tags:
+  - chrome-ai
+  - prompt-api
+  - gemini-nano
+  - json-schema
+  - structured-output
+  - web-platform
+  - javascript
+  - typescript
+date: 2026-12-03 09:30:00
+updated: 2026-12-03 09:30:00
+---
+
+Viernes, siete de la noche. El WhatsApp de una cafetería no para de sonar:
+
+> hola, me mandas 2 empanadas de pollo y una Coca-Cola sin azúcar a la calle 10 #43-21, pago en efectivo
+
+Alguien tiene que leer cada mensaje, entender qué pidieron, a dónde va y cómo pagan, y cargarlo a mano en el sistema de pedidos. Con diez mensajes se puede. Con doscientos se pierden pedidos, se cruzan direcciones y la Coca-Cola sin azúcar llega con azúcar.
+
+La idea obvia es poner un modelo de lenguaje en el medio: que lea el mensaje y devuelva el pedido como JSON, listo para guardar. Y funciona… casi siempre. Un día la respuesta viene envuelta en un bloque de markdown, otro trae una frase amable antes de la llave, otro el campo `address` aparece como `deliveryAddress`. Tu código esperaba un objeto y explota. Terminás con un `replace()` para limpiar backticks, un `JSON.parse` adentro de un `try/catch`, y cruzando los dedos. (En el post de [IA offline-first](/es/blog/offline-first-ai-indexeddb-gemini-nano) hice exactamente eso.)
+
+La Prompt API de Chrome resuelve justo esto con una opción: **`responseConstraint`**. Le pasás un JSON Schema y el navegador obliga al modelo a respetarlo mientras genera. No es "intentá devolver esto": la respuesta es JSON válido con esa forma, o la promesa se rechaza. Y corre con Gemini Nano **en el dispositivo del usuario**: sin servidor, sin API key, sin costo por pedido.
+
+En este post vamos a convertir ese mensaje de WhatsApp en un pedido validado. Y te cuento qué pasó cuando corrí lo mismo con y sin esquema: sin esquema, ninguna respuesta se pudo parsear.
+
+Es el segundo post de la serie sobre las APIs de IA integradas en Chrome; el [primero](/es/blog/language-detector-lang-attribute-a11y) fue sobre la Language Detector API y el atributo `lang`. El demo está en [`demos/prompt-api-structured-output-json-schema`](https://github.com/khriztianmoreno/khriztianmoreno.dev/tree/main/demos/prompt-api-structured-output-json-schema) (en el [README](https://github.com/khriztianmoreno/khriztianmoreno.dev/blob/main/demos/prompt-api-structured-output-json-schema/README.md) tenés cómo correrlo). Sin build: módulos ES y nada más.
+
+Si nunca usaste la Prompt API, empezá por [la introducción](/es/blog/the-revolutionary-prompt-api). Acá doy por sabido qué es una sesión y cómo se le manda un prompt.
+
+## El problema: pedir JSON "por favor"
+
+Ese mensaje tiene que terminar convertido en esto:
+
+```json
+{
+  "items": [
+    { "quantity": 2, "name": "empanadas de pollo", "notes": "" },
+    { "quantity": 1, "name": "Coca-Cola sin azúcar", "notes": "" }
+  ],
+  "fulfillment": "delivery",
+  "address": "calle 10 #43-21",
+  "paymentMethod": "cash",
+  "notes": ""
+}
+```
+
+Lo primero que uno prueba es escribir "Reply with JSON only" al final del prompt. Lo probé en el demo con los cuatro mensajes de ejemplo, en Chrome 158: **las cuatro respuestas vinieron envueltas en ` ```json `**, así que `JSON.parse` falló en las cuatro. Y aunque saques los fences, el modelo inventó sus propios nombres de campo (`delivery_address` en vez de `address`) y en el pedido en inglés cambió "paying by card" por `"transfer"`.
+
+No es que el modelo sea malo. Es que una instrucción en el prompt es una sugerencia, y un parser necesita un contrato.
+
+## Cómo funciona el demo
+
+Un textarea con un mensaje de cliente, cuatro mensajes de ejemplo y dos paneles. El flujo es:
+
+1. **Mirá el badge de disponibilidad.** Te muestra qué devuelve `LanguageModel.availability()` en tu navegador, o `unsupported` si la API no existe.
+2. **Cargá un mensaje de ejemplo** con los chips (dos en español y dos en inglés; entre ellos, uno bien desordenado y uno sin dirección) o escribí el tuyo.
+3. **Apretá "Parse order"** (o "Download model & parse", si Gemini Nano todavía no está en tu dispositivo).
+4. **Mirá "Raw model output".** Es el string exacto que devolvió `prompt()`, uno por intento.
+5. **Mirá "Validated order".** El pedido como recibo, el JSON, y si algo no cierra, la lista de problemas.
+6. **Marcá "Also run without `responseConstraint`"** para correr el mismo prompt sin esquema y compararlos.
+
+Acá lo tenés en vivo. Necesita Chrome de escritorio 148 o posterior en un equipo que cumpla los requisitos de Gemini Nano; si `LanguageModel` no está disponible, el demo te lo dice:
+
+<LiveDemo
+  name="prompt-api-structured-output-json-schema"
+  title="Demo de salida estructurada con la Prompt API"
+  caption="El demo real del repo, corriendo en tu navegador. Necesita Chrome de escritorio 148+ con Gemini Nano disponible."
+  openLabel="Abrir en otra pestaña"
+/>
+
+## Pieza 1: el esquema es el contrato
+
+El contrato es un JSON Schema. En el demo vive en `order-parser.js` como un objeto literal, porque se le pasa tal cual al modelo:
+
+```js
+export const ORDER_SCHEMA = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['items', 'fulfillment', 'address', 'paymentMethod', 'notes'],
+  properties: {
+    items: {
+      type: 'array',
+      minItems: 1,
+      maxItems: 20,
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['quantity', 'name', 'notes'],
+        properties: {
+          quantity: { type: 'integer', minimum: 1, maximum: 99 },
+          name: { type: 'string', minLength: 1, maxLength: 80 },
+          notes: { type: 'string', maxLength: 120 },
+        },
+      },
+    },
+    fulfillment: { enum: ['delivery', 'pickup', 'unknown'] },
+    address: { type: ['string', 'null'], maxLength: 160 },
+    paymentMethod: { enum: ['cash', 'card', 'transfer', 'unknown'] },
+    notes: { type: 'string', maxLength: 200 },
+  },
+};
+```
+
+Tres decisiones de diseño que importan más que la sintaxis:
+
+- **Todo es `required`.** Un campo opcional es un campo que el modelo puede saltearse. Prefiero que siempre esté y que "no hay" tenga un valor explícito: `""` para notas, `null` para la dirección.
+- **Los enums tienen salida de emergencia.** `paymentMethod` incluye `"unknown"`. Si no, cuando el mensaje no dice cómo paga, el esquema *obliga* al modelo a elegir uno de los otros tres. Con restricciones duras, un enum sin "no sé" es una invitación a inventar.
+- **`additionalProperties: false`** en cada objeto. Sin eso, el modelo puede agregar campos que nadie pidió.
+
+## Pieza 2: `responseConstraint` en `prompt()`
+
+Con el esquema armado, usarlo es una opción más:
+
+```js
+const raw = await session.prompt(prompt, { responseConstraint: ORDER_SCHEMA });
+const order = JSON.parse(raw);
+```
+
+La [documentación de Chrome](https://developer.chrome.com/docs/ai/structured-output-for-prompt-api) lo dice así: el esquema va en el objeto de opciones de `prompt()` o `promptStreaming()`, como valor de `responseConstraint`. El [explainer](https://github.com/webmachinelearning/prompt-api#structured-output-with-json-schema-or-regexp-constraints) agrega los detalles que importan para escribir código encima:
+
+- El resultado es un string que se puede parsear con `JSON.parse()`.
+- Si el navegador **no puede producir** una respuesta que cumpla el esquema, la promesa se rechaza con un `DOMException` `"SyntaxError"`.
+- Si el esquema es válido pero usa features que el navegador **no soporta**, se rechaza con `"NotSupportedError"`.
+- Si le pasás algo que no es ni un esquema ni un `RegExp`, `TypeError`.
+
+Fijate que no dice "el modelo intenta". La restricción se aplica al *decodificar*: en cada paso, el navegador solo deja pasar los tokens que mantienen la salida dentro del esquema. Por eso no puede aparecer un backtick antes de la llave, ni un campo que no está en `properties`, ni `"2"` donde va un `integer`.
+
+Un detalle que no está en la documentación pero sí se ve en la práctica: **el orden de las propiedades sale igual que en el esquema**. En mis pruebas, la respuesta con esquema siempre trajo `quantity` antes de `name`, como lo declaré; sin esquema, el modelo ponía `name` primero. La librería de restricciones que menciona Google (ahora vamos a eso) [documenta](https://github.com/guidance-ai/llguidance/blob/main/docs/json_schema.md) que fija el orden al del esquema. Si un campo ayuda al modelo a "pensar" el siguiente, ponelo antes.
+
+### También con `promptStreaming()`
+
+La opción es la misma. Lo que cambia es *cuándo* podés parsear: un JSON a medio llegar no es JSON. En Chrome 158, cada chunk de `promptStreaming()` es un pedazo nuevo (en mi prueba, 116 chunks que arrancaban con `{`, `\n`, espacios, `"`), así que hay que juntarlos y parsear al final:
+
+```js
+let raw = '';
+for await (const chunk of session.promptStreaming(prompt, { responseConstraint: ORDER_SCHEMA })) {
+  raw += chunk;
+  rawOutput.textContent = raw; // show progress, but don't parse yet
+}
+const order = JSON.parse(raw);
+```
+
+Para una respuesta de 300 caracteres no vale la pena; el demo usa `prompt()`. Si vas a mostrar el progreso en pantalla, el post de [streaming sin destruir tu INP](/es/blog/streaming-ai-without-destroying-your-inp) cubre cómo hacerlo sin trabar el hilo principal.
+
+### Y con un `RegExp`
+
+`responseConstraint` también acepta una expresión regular, según el explainer. Para respuestas de un solo valor es más directo que un esquema:
+
+```js
+const qty = await session.prompt('How many empanadas? "me mandas 2 empanadas". Digits only.', {
+  responseConstraint: /^\d{1,2}$/,
+});
+// "2"
+```
+
+Lo probé en Chrome 158 y devolvió `"2"`. Ojo con TypeScript, que viene más abajo: los tipos no lo aceptan.
+
+## Pieza 3: qué JSON Schema entiende (y qué no)
+
+Acá la documentación se queda corta. Ni la guía de la Prompt API ni la de salida estructurada publican una lista de keywords soportadas. Lo que sí hay es el [JSON Schema Tester](https://googlechrome.github.io/samples/json-schema-tester/) que la propia guía recomienda para "asegurarte de que tu esquema funciona bien con la Prompt API". Esa herramienta valida compatibilidad con [llguidance](https://github.com/guidance-ai/llguidance/blob/main/docs/json_schema.md), y sus reglas son:
+
+- `$ref` remotos (`https://…`) no se soportan.
+- `pattern` no puede tener *lookarounds* (`(?=…)`, `(?!…)`, etc.).
+- `format` solo admite `date-time`, `time`, `date`, `duration`, `email`, `hostname`, `ipv4`, `ipv6`, `uuid` y `uri`.
+- `minProperties`/`maxProperties` solo si todas las propiedades definidas son `required`.
+- `patternProperties` tienen que ser disjuntas.
+
+La documentación de llguidance completa el resto: `anyOf`, `oneOf` (parcial), `allOf` (parcial), `const`, `enum`, `type` (simple o array), `items`, `prefixItems`, `minItems`/`maxItems`, `minLength`/`maxLength`, `minimum`/`maximum` y sus versiones exclusivas, y `multipleOf`.
+
+Que Chrome use llguidance es una inferencia mía a partir del tester, no algo que la documentación afirme. Así que lo comprobé. En Chrome 158:
+
+| Esquema | Resultado |
+| --- | --- |
+| `pattern` con lookahead `^(?=.*[A-Z])…` | `NotSupportedError` |
+| `format: 'phone'` | `NotSupportedError` |
+| `$ref: 'https://example.com/item.json'` | `NotSupportedError` |
+| `format: 'date'` | `"2026-03-15"` |
+| `{ enum: ['yes', 'no'] }` | `"yes"` |
+| `responseConstraint: 42` | `TypeError` |
+
+Coincide con el tester y con el explainer. El mensaje del `NotSupportedError` es genérico ("the input or options could not be processed"), así que no te dice *qué* keyword falló: pasá el esquema por el tester antes de culpar al modelo.
+
+## Pieza 4: el esquema también ocupa contexto
+
+Esto es fácil de pasar por alto. Según la [guía de la Prompt API](https://developer.chrome.com/docs/ai/prompt-api), la implementación puede incluir el esquema en el mensaje que recibe el modelo, y eso **consume parte de la ventana de contexto**. Para evitarlo existe `omitResponseConstraintInput`, y la doc recomienda que en ese caso describas el formato en el prompt:
+
+```js
+await session.prompt(prompt, {
+  responseConstraint: ORDER_SCHEMA,
+  omitResponseConstraintInput: true,
+});
+```
+
+¿Cuánto cuesta? La doc dice que lo podés medir pasando `responseConstraint` a `session.measureContextUsage()`. En Chrome 158 eso **no funcionó**: `measureContextUsage()` me devolvió 51 tokens con el esquema, sin el esquema y con `omitResponseConstraintInput`. Así que lo medí a la vieja: `contextUsage` antes y después de un `prompt()` real, sobre clones de la misma sesión:
+
+| Opciones | `contextUsage` (antes → después) |
+| --- | --- |
+| `responseConstraint` | 156 → 501 |
+| `responseConstraint` + `omitResponseConstraintInput` | 156 → 288 |
+| sin restricción | 156 → 334 |
+
+En este caso, el esquema costó unos 200 tokens de una ventana de 9216 (`contextWindow` en mi equipo). Para un pedido no es nada. Para un esquema grande en una conversación larga, sí.
+
+Pero el número que más me importó fue otro. Con `omitResponseConstraintInput: true`, el mensaje que dice "pago en efectivo" salió con `"paymentMethod": "transfer"` **las cuatro veces que lo corrí**; con el esquema visible salió `"cash"` las cuatro. Tiene sentido: la restricción le impide al modelo salirse del enum, pero si no ve el esquema, no sabe *qué significa* cada opción. Si lo omitís, describí cada campo en el prompt. Yo, para un esquema de este tamaño, lo dejo visible.
+
+(Dos nombres más, por si venís de código viejo: `inputUsage`, `inputQuota` y `measureInputUsage()` ahora son `contextUsage`, `contextWindow` y `measureContextUsage()`. El [explainer](https://github.com/webmachinelearning/prompt-api#renamed-features) dice que los nombres viejos ya no existen en la web, solo quedan deprecados en extensiones).
+
+## Pieza 5: tipado con TypeScript
+
+Para los tipos está [`@types/dom-chromium-ai`](https://www.npmjs.com/package/@types/dom-chromium-ai), el paquete que recomienda la propia documentación. La versión actual es la 0.0.18 (octubre de 2026) y tipa `LanguageModel` y el resto de las APIs integradas (`Summarizer`, `Writer`, `Rewriter`, `Translator`, `LanguageDetector`, `Proofreader`):
+
+```bash
+npm install --save-dev @types/dom-chromium-ai
+```
+
+Dos cosas que vas a notar al usarlo:
+
+- `prompt()` devuelve `Promise<string>`. No es genérico: el tipo de lo que parseás es problema tuyo.
+- `responseConstraint` está tipado como `Record<string, unknown>`. Un esquema entra sin problemas, pero **un `RegExp` no compila**, aunque el explainer y Chrome lo acepten. Si lo necesitás, vas a tener que castear.
+
+El riesgo real con TypeScript no es la API, es que el esquema y el tipo se desincronicen: agregás un campo al esquema, te olvidás del tipo, y el compilador no dice nada. Sin sumar dependencias, se puede derivar lo que se pueda del esquema y hacer que el compilador vigile el resto:
+
+```ts
+export const ORDER_SCHEMA = {
+  // …the same schema as above…
+} as const;
+
+type Props = typeof ORDER_SCHEMA.properties;
+
+export type Order = {
+  items: { quantity: number; name: string; notes: string }[];
+  fulfillment: Props['fulfillment']['enum'][number]; // 'delivery' | 'pickup' | 'unknown'
+  address: string | null;
+  paymentMethod: Props['paymentMethod']['enum'][number];
+  notes: string;
+};
+
+// Compile-time guard: `required` and the keys of Order must match exactly.
+type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
+const requiredMatchesType: Same<(typeof ORDER_SCHEMA.required)[number], keyof Order> = true;
+```
+
+Los enums salen del esquema, así que no se pueden desincronizar. Y si agregás un campo a `required` sin agregarlo a `Order` (o al revés), `requiredMatchesType` deja de compilar. Lo probé con TypeScript 5.9 y los tipos 0.0.18: borrar `notes` de `Order` da `Type 'true' is not assignable to type 'false'`.
+
+El paso de `string` a `Order` lo hago con un helper que obliga a pasar un validador, así no hay un `as Order` escondido:
+
+```ts
+export async function promptJson<T>(
+  session: LanguageModel,
+  input: string,
+  schema: Record<string, unknown>,
+  validate: (value: unknown) => value is T,
+): Promise<T> {
+  const raw = await session.prompt(input, { responseConstraint: schema });
+  const value: unknown = JSON.parse(raw);
+  if (!validate(value)) throw new TypeError('Response does not match the expected type.');
+  return value;
+}
+```
+
+¿Y Zod? Si ya lo usás, Zod 4 trae [`z.toJSONSchema()`](https://zod.dev/json-schema) incorporado (no hace falta `zod-to-json-schema`, que era para Zod 3). Escribí el mismo pedido con Zod 4.6 y el esquema generado usa solo keywords de la lista de arriba; para `nullable()` genera `anyOf: [{…}, { type: 'null' }]` y agrega una clave `$schema`. Se lo pasé a Gemini Nano tal cual y devolvió el mismo pedido. La ventaja es que `z.infer` te da el tipo y `.safeParse()` el validador. La desventaja es sumar una dependencia para un esquema de 30 líneas; para este demo, no la sumé.
+
+## Pieza 6: validá igual, restringido no es correcto
+
+Esta es la parte que la frase de la documentación "developers can now assume the model's response is valid JSON" deja afuera. Es cierto: es JSON válido y cumple el esquema. **No significa que sea correcto.** El esquema garantiza la forma, no el significado.
+
+Lo vi en el propio demo, y más de una vez:
+
+- Con "send me 2 of the usual pepperoni pizzas to my place pls, cash", el modelo respondió `"fulfillment": "delivery"` y `"address": null`. JSON impecable, y un pedido que tu repartidor no puede entregar.
+- Con el pedido de tacos, que no tiene dirección, una vez devolvió `"address": "null"`: **el string** `"null"`. El esquema dice `type: ['string', 'null']`, y `"null"` es un string perfectamente válido.
+- Con el mensaje desordenado, que dice "mándalo a la cra 45…", en varias corridas marcó `"fulfillment": "pickup"` con la dirección completa al lado.
+
+Ninguna de las tres la puede atrapar un JSON Schema de forma práctica. Por eso `validateOrder()` tiene dos partes, y cada problema dice **qué hacer** con él:
+
+```js
+/**
+ * @typedef {{ message: string, action: 'retry' | 'ask' }} Problem
+ * 'retry': the model got it wrong and can fix it from the message.
+ * 'ask': the message lacks the information; a human has to ask the customer.
+ */
+export function validateOrder(order, message) {
+  const problems = [];
+  const retry = (text) => problems.push({ message: text, action: 'retry' });
+  const ask = (text) => problems.push({ message: text, action: 'ask' });
+
+  // 1. Structure: mirrors ORDER_SCHEMA. Cheap insurance (and what catches
+  //    the no-schema path in the comparison).
+  // …
+
+  // 2. Meaning: valid JSON, but does it make sense?
+  const source = new Set(tokens(message));
+  if (address?.trim()) {
+    const addressTokens = tokens(address);
+    const found = addressTokens.filter((t) => source.has(t)).length;
+    if (found / addressTokens.length < 0.6) {
+      retry(`The address "${address}" doesn't appear in the message. Use null if there is none.`);
+    } else if (fulfillment === 'pickup') {
+      retry('"fulfillment" is "pickup", but there is a delivery address. If the customer asked to send it there, it is "delivery".');
+    }
+  } else if (fulfillment === 'delivery') {
+    ask('This is a delivery, but the message has no address. Ask the customer for it.');
+  }
+  // …plus: every item name must appear in the message, and no duplicated lines.
+
+  return problems;
+}
+```
+
+Las reglas de *grounding* (que la dirección y los productos aparezcan en el mensaje) son la defensa contra el peor error de un LLM en extracción: inventar datos con total seguridad. Son las que atraparon el `"null"`. `tokens()` normaliza mayúsculas, tildes, puntuación y un plural ingenuo, así que "Azúcar" y "azucar", o "pizza" y "pizzas", cuentan como lo mismo. Es una heurística, no un parser de direcciones; para un demo alcanza, y en tu dominio vas a tener reglas mejores.
+
+### Reintentar con feedback, pero solo lo que el modelo puede arreglar
+
+Mi primera versión reintentaba ante cualquier problema: le contestaba al modelo, en la misma sesión, con la lista de errores. Con el pedido sin dirección pasó algo que no esperaba. El modelo no inventó una dirección (que era mi miedo), pero en **2 de 5 corridas "arregló" el error cambiando `fulfillment` de `"delivery"` a `"unknown"`**. El validador quedó contento. El pedido quedó peor: el cliente había escrito "send me… to my place".
+
+La lección: el feedback es una invitación a cambiar *cualquier cosa* que haga desaparecer el error. Si falta un dato en el mensaje, ningún prompt lo va a hacer aparecer, y reintentar solo abre la puerta a que el modelo esconda el problema. Por eso ahora `parseOrder()` solo reintenta los problemas `retry`, y los `ask` van directo a un humano:
+
+```js
+export async function parseOrder(baseSession, message, { signal, maxRetries = 1 } = {}) {
+  const session = await baseSession.clone({ signal });
+  const attempts = [];
+  try {
+    let input = buildPrompt(message);
+    for (let attempt = 0; ; attempt++) {
+      const raw = await session.prompt(input, { responseConstraint: ORDER_SCHEMA, signal });
+      const order = JSON.parse(raw);
+      const problems = validateOrder(order, message);
+      attempts.push({ raw, problems });
+
+      const fixable = problems.filter((p) => p.action === 'retry');
+      if (fixable.length === 0 || attempt >= maxRetries) return { attempts, order, problems };
+
+      input = `Your previous answer has these problems:\n${fixable.map((p) => `- ${p.message}`).join('\n')}\n` +
+        'Fix only these, using only information from the original message, and answer again.';
+    }
+  } finally {
+    session.destroy();
+  }
+}
+```
+
+Fijate en `baseSession.clone()`. La sesión base tiene el system prompt ya procesado; cada pedido corre en un clon y se destruye al final, así un pedido nunca contamina el contexto del siguiente. Y el reintento va en el *mismo* clon, para que el modelo vea su respuesta anterior junto con los problemas.
+
+Con esto, los dos casos `retry` que vi se arreglaron en el segundo intento: el `"null"` pasó a ser `null`, y el `"pickup"` del mensaje desordenado pasó a `"delivery"`. El pedido sin dirección termina en **"needs a human"** en un solo intento, que es lo correcto: el siguiente paso es preguntarle la dirección al cliente, no insistirle al modelo.
+
+Resumiendo el manejo de errores:
+
+- **`SyntaxError`**: el modelo no pudo cumplir el esquema. Reintentá una vez o pedile al usuario que reformule.
+- **`NotSupportedError`**: tu esquema usa algo que Chrome no soporta. Es un bug tuyo; pasalo por el tester.
+- **Problema `retry`**: el modelo se equivocó con datos que están en el mensaje. Un reintento con feedback, como mucho.
+- **Problema `ask`**: falta información. A un humano, sin reintentar.
+
+## Con y sin `responseConstraint`: lo que vi
+
+Corrí los cuatro mensajes de ejemplo del demo con y sin esquema, en Chrome 158 de escritorio (macOS). Es una muestra chica en una sola máquina: tomalo como una observación, no como un benchmark.
+
+| Mensaje | Con `responseConstraint` | Sin `responseConstraint` |
+| --- | --- | --- |
+| ES · clean | Válido en el 1er intento, siempre | Fences de markdown, `JSON.parse` falla |
+| EN · pickup | Válido; una vez `"address": "null"`, arreglado en el reintento | Fences, y `paymentMethod: "transfer"` (el mensaje dice *card*) |
+| ES · messy | Válido; a veces `"pickup"`, arreglado en el reintento | Fences de markdown, `JSON.parse` falla |
+| EN · no address | Esquema OK, falta la dirección → "needs a human" | Fences de markdown, `JSON.parse` falla |
+
+Con esquema: todas las respuestas parsearon y tuvieron la forma correcta. Sin esquema: **ninguna** pasó un `JSON.parse` directo, y además el modelo usó otro nombre de campo (`delivery_address` o `deliveryAddress`), que te rompe el código aunque limpies los fences. Cada pedido con esquema tardó entre 2 y 6 segundos en mi equipo con el modelo ya cargado, y hasta 11 cuando hubo reintento.
+
+Y tres detalles de "válido" que muestran el límite del esquema, porque ni mi validador los atrapa:
+
+- "3 beef tacos, one of them with no onions" salió siempre como **un** ítem de 3 tacos con la nota `"one with no onions"`. Es razonable, pero un sistema de cocina quizás quiera dos líneas (2 + 1).
+- En el mensaje desordenado, "otra hamburguesa igual pero sencilla" salió como `"hamburguesa sencilla"` **sin** el "sin pepinillos" que el "igual" implicaba.
+- Una vez, con el pedido de pizzas, el modelo agregó una segunda línea fantasma: `2× pepperoni pizza` y `1× pepperoni pizza`. La regla de duplicados atrapa líneas idénticas, pero esa tenía notas distintas y pasó.
+
+Si te importan, son reglas de dominio o ejemplos en el system prompt. El esquema no llega hasta ahí.
+
+## Disponibilidad, idiomas y hardware
+
+Lo de siempre con las APIs de Gemini Nano, en corto (el detalle de la descarga, la activación de usuario y el `monitor` está en el [post anterior](/es/blog/language-detector-lang-attribute-a11y)):
+
+- **Versión:** la Prompt API es estable en la web desde **Chrome 148**; en extensiones, desde Chrome 138 ([tabla de estado](https://developer.chrome.com/docs/ai/prompt-api)).
+- **Plataformas:** Windows 10/11, macOS 13+, Linux y ChromeOS en Chromebook Plus. **No hay soporte en Android ni iOS** todavía ([requisitos](https://developer.chrome.com/docs/ai/get-started)).
+- **Hardware:** al menos 22 GB libres en el volumen del perfil de Chrome, y GPU con más de 4 GB de VRAM, o CPU con 16 GB de RAM y 4 núcleos. La descarga inicial pide una conexión sin límite de datos.
+- **Idiomas:** `expectedInputs` y `expectedOutputs` aceptan `"en"`, `"ja"`, `"es"`, `"de"` y `"fr"`. Declaralos: si el navegador no puede con alguno, `create()` falla de entrada en vez de devolverte algo raro después.
+- **Mismas opciones en `availability()` y `create()`.** La doc lo marca como crítico, porque la disponibilidad depende de los idiomas y modalidades que pidas. En el demo las dos usan `SESSION_OPTIONS`.
+- **Muestreo:** en páginas web, `temperature` y `topK` ya no funcionan (solo quedan, deprecados, en extensiones). Su reemplazo es `samplingMode`, con presets como `"most-predictable"`, que el explainer sugiere para extracción de contenido; en la web todavía está en [origin trial](https://developer.chrome.com/docs/ai/built-in-apis), así que el demo no lo usa.
+- **Activación de usuario:** si el modelo es `"downloadable"` o `"downloading"`, `create()` necesita que el usuario haya interactuado con la página. Por eso la primera llamada va en el handler del botón, sin `await` antes.
+- **Dónde corre:** ventanas de nivel superior e iframes del mismo origen; para otro origen, `allow="language-model"`. No está disponible en Web Workers.
+
+Un detalle del demo que me costó un bug: el `downloadprogress` dispara al menos dos eventos, `0` y `1`, **aunque no haya nada que descargar** (lo dice el [explainer](https://github.com/webmachinelearning/prompt-api#download-progress)). Mi primera versión mostraba "Downloading Gemini Nano… 100%" con el modelo ya instalado. Ahora la barra solo aparece si `availability()` no dijo `"available"`.
+
+## Una advertencia honesta: lo que este demo no prueba
+
+- **Lo probé en Chrome 158 de escritorio (macOS), en una sola máquina.** Las salidas de un LLM varían entre versiones del modelo y entre corridas. La tabla de arriba es lo que vi yo, no una garantía.
+- **Dos cosas no se comportaron como dice la documentación.** `measureContextUsage()` no reflejó el costo del esquema, y pasar `omitResponseConstraintInput: true` sin `responseConstraint` no tiró el `TypeError` que describe el explainer: respondió normal. Puede ser algo que cambie en próximas versiones; no construyas lógica que dependa de ninguna de las dos.
+- **La lista de keywords soportadas sale del tester, no de una spec de Chrome.** Comprobé los casos de la tabla, no todos.
+- **El grounding por tokens es una heurística.** Un cliente que escribe "a la casa de siempre" o una dirección con abreviaturas distintas lo va a engañar.
+- **El primer `create()` puede tardar.** En una de mis corridas, con el modelo ya descargado, tardó unos 19 segundos; los siguientes, menos de medio segundo. Mostrá un estado de carga.
+
+## Lo que aprendí armando esto
+
+1. **"Reply with JSON only" es una sugerencia; `responseConstraint` es un contrato.** En mis pruebas, la diferencia fue entre ninguna respuesta parseable y todas.
+2. **El esquema es un diseño, no un trámite.** Campos siempre `required`, `null` y `""` explícitos, y un `"unknown"` en cada enum. Con restricciones duras, un enum sin salida obliga al modelo a inventar.
+3. **Restringido no es correcto.** El esquema te da la forma. El significado lo valida tu código.
+4. **No le pidas al modelo que arregle lo que falta.** Un reintento con feedback sirve para errores del modelo. Para datos que el cliente no escribió, el modelo va a encontrar la forma de que el error desaparezca, no de que el pedido mejore. Eso va a un humano.
+5. **El esquema también es prompt.** Ocupa contexto, y ocultarlo con `omitResponseConstraintInput` puede costarte precisión. Medilo con `contextUsage` real.
+
+Este es el segundo post de la serie sobre las APIs de IA integradas en Chrome. En el próximo cambiamos de API y de escala: **Summarizer API, "Resume 500 reviews sin pagar tokens"**.
+
+---
+
+### Para seguir explorando
+
+- **La guía oficial:** [Prompt API](https://developer.chrome.com/docs/ai/prompt-api) y [Structured output support for the Prompt API](https://developer.chrome.com/docs/ai/structured-output-for-prompt-api) en Chrome for Developers, más el resumen de [todas las APIs integradas](https://developer.chrome.com/docs/ai/built-in-apis).
+- **El explainer:** [webmachinelearning/prompt-api](https://github.com/webmachinelearning/prompt-api), con los errores (`SyntaxError`, `NotSupportedError`, `TypeError`), `RegExp` y `omitResponseConstraintInput`.
+- **Antes de culpar al modelo:** el [JSON Schema Tester](https://googlechrome.github.io/samples/json-schema-tester/) y la lista de features de [llguidance](https://github.com/guidance-ai/llguidance/blob/main/docs/json_schema.md).
+- **Tipos:** [`@types/dom-chromium-ai`](https://www.npmjs.com/package/@types/dom-chromium-ai).
+- **El demo completo:** [`demos/prompt-api-structured-output-json-schema`](https://github.com/khriztianmoreno/khriztianmoreno.dev/tree/main/demos/prompt-api-structured-output-json-schema). Probá el mensaje sin dirección y marcá la comparación sin esquema.
+
+¿Estás sacando datos estructurados de texto libre en el navegador? Contame qué esquema usás y qué te sigue fallando. Charlemos por [X/Twitter](https://twitter.com/khriztianmoreno) o [LinkedIn](https://www.linkedin.com/in/khriztianmoreno/).
+
+![Profile](https://res.cloudinary.com/khriztianmoreno/image/upload/c_scale,w_148/v1591324337/KM-brand/stickers/sticker-3_2x.png)
