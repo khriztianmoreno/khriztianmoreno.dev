@@ -1,0 +1,362 @@
+---
+title: "Summarizer API: resumí 500 reviews sin pagar un solo token"
+tags:
+  - chrome-ai
+  - summarizer-api
+  - gemini-nano
+  - web-platform
+  - summarization
+  - javascript
+  - typescript
+date: 2026-12-07 09:30:00
+updated: 2026-12-07 09:30:00
+---
+
+Domingo, diez de la noche. Lucía vende auriculares inalámbricos en una tienda online chica, y la ficha de su modelo más vendido tiene **500 reseñas**. Ella sabe que ahí adentro está todo lo que necesita: qué le gusta a la gente, qué se rompe, si el último lote vino fallado. Pero no tiene tiempo de leer 500 reseñas, y sus clientes tampoco. El que entra a la ficha lee las tres primeras, mira las estrellas y decide. Si en la reseña 347 alguien avisó que el micrófono no sirve para llamadas, nadie se enteró.
+
+La idea obvia es mandarle las reseñas a un modelo de lenguaje en la nube y pedirle un resumen. Funciona, pero hacé la cuenta. Las 500 reseñas del demo suman unos 87.000 caracteres; con la regla de ~4 caracteres por token que usa la propia guía de Chrome, son más de 20.000 tokens de entrada **por resumen**. Multiplicalo por cada producto del catálogo y por cada vez que entra una reseña nueva y querés el resumen al día. Y eso es solo la factura: además estás mandando texto que escribieron tus clientes a un tercero, necesitás un backend para esconder la API key, y cada resumen espera un viaje de ida y vuelta por la red.
+
+La [Summarizer API](https://developer.chrome.com/docs/ai/summarizer-api) de Chrome hace ese resumen **en el dispositivo del usuario**, con Gemini Nano. Sin servidor, sin API key, sin costo por token, y sin que una sola reseña salga de la máquina. Es estable desde Chrome 138.
+
+Pero hay una trampa, y es la parte interesante del post: **500 reseñas no entran en una sola llamada**. El modelo tiene una cuota de entrada, y si te pasás, la promesa se rechaza. Vamos a ver cómo partirlas en lotes sin adivinar (midiendo con `measureInputUsage()`), resumir cada lote, y después resumir los resúmenes.
+
+Es el tercer post de la serie sobre las APIs de IA integradas en Chrome. El [primero](/es/blog/language-detector-lang-attribute-a11y) fue sobre la Language Detector API y el atributo `lang`, y el [segundo](/es/blog/prompt-api-structured-output-json-schema) sobre salida estructurada con la Prompt API. El demo está en [`demos/summarizer-api-summarize-reviews`](https://github.com/khriztianmoreno/khriztianmoreno.dev/tree/main/demos/summarizer-api-summarize-reviews) (en el [README](https://github.com/khriztianmoreno/khriztianmoreno.dev/blob/main/demos/summarizer-api-summarize-reviews/README.md) tenés cómo correrlo). Sin build: módulos ES y nada más.
+
+## Cómo funciona el demo
+
+Es la ficha de un producto inventado, los auriculares "Brisa Pro", con 500 reseñas sintéticas (en su mayoría en español, algunas en inglés). Las generé con un script a partir de plantillas, y les metí patrones a propósito para que el resumen tenga algo real que encontrar: un micrófono que falla en llamadas, un auricular izquierdo que se desconecta después de una actualización, envíos demorados, y gente con orejas chicas a la que se le caen al correr. El flujo es:
+
+1. **Mirá el badge de disponibilidad.** Te muestra qué devuelve `Summarizer.availability()` en tu navegador, o `unsupported` si la API no existe.
+2. **Mirá las estrellas.** El promedio y la distribución los calcula JavaScript a partir de los datos, no el modelo (más abajo te cuento por qué importa).
+3. **Elegí cuántas reseñas, el tipo de resumen, el largo y el idioma de salida.**
+4. **Apretá "Summarize reviews"** (o "Download model & summarize", si Gemini Nano todavía no está en tu dispositivo).
+5. **Mirá el panel "Map-reduce".** Cuántos tokens ocupa la entrada contra tu `inputQuota`, en cuántos lotes la partió, y qué dijo cada lote.
+6. **Mirá "What customers say".** El resumen final, que llega en streaming.
+
+Acá lo tenés en vivo. Necesita Chrome de escritorio 138 o posterior en un equipo que cumpla los requisitos de Gemini Nano; si `Summarizer` no está disponible, el demo te lo dice:
+
+<LiveDemo
+  name="summarizer-api-summarize-reviews"
+  title="Demo de resumen de reseñas con la Summarizer API"
+  caption="El demo real del repo, corriendo en tu navegador. Necesita Chrome de escritorio 138+ con Gemini Nano disponible."
+  openLabel="Abrir en otra pestaña"
+/>
+
+## Pieza 1: ¿está la API? ¿está el modelo?
+
+Como con las otras APIs de la serie, son dos preguntas distintas. Que exista `Summarizer` en `self` dice que el navegador conoce la API. Que el modelo se pueda usar lo dice `availability()`:
+
+```js
+export function isSummarizerSupported() {
+  return 'Summarizer' in self;
+}
+
+export async function getAvailability(options) {
+  if (!isSummarizerSupported()) return 'unsupported';
+  try {
+    return await Summarizer.availability(options);
+  } catch {
+    return 'unavailable';
+  }
+}
+```
+
+`availability()` devuelve uno de cuatro valores: `"unavailable"`, `"downloadable"`, `"downloading"` o `"available"`. Fijate que recibe opciones. La disponibilidad depende de lo que pidas (sobre todo de los idiomas), así que pasale las **mismas opciones** que vas a usar en `create()`. En el demo, el badge se recalcula cuando cambiás el idioma de salida.
+
+## Pieza 2: crear el summarizer y elegir qué tipo de resumen querés
+
+Todas las decisiones importantes se toman en `create()`, y la doc es clara en que **no se pueden cambiar después**. Si querés otro tipo o largo, creás otro summarizer.
+
+```js
+const summarizer = await Summarizer.create({
+  type: 'key-points',
+  format: 'markdown',
+  length: 'medium',
+  sharedContext:
+    'Customer reviews of the "Brisa Pro" wireless earbuds, sold by a small online shop. ' +
+    'Each review starts with its star rating out of 5.',
+  expectedInputLanguages: ['es', 'en'],
+  expectedContextLanguages: ['en'],
+  outputLanguage: 'es',
+  monitor(m) {
+    m.addEventListener('downloadprogress', (e) => console.log(`${e.loaded * 100}%`));
+  },
+});
+```
+
+### `type` y `length`
+
+Hay cuatro tipos. Los defaults son `type: 'key-points'`, `format: 'markdown'` y `length: 'short'`. Lo que significa cada largo depende del tipo, según la [documentación](https://developer.chrome.com/docs/ai/summarizer-api):
+
+| `type` | Para qué | `short` | `medium` | `long` |
+| --- | --- | --- | --- | --- |
+| `key-points` | Los puntos clave, en viñetas | 3 viñetas | 5 viñetas | 7 viñetas |
+| `tldr` | Un resumen corto y directo | 1 oración | 3 oraciones | 5 oraciones |
+| `teaser` | Lo más interesante, para invitar a leer | 1 oración | 3 oraciones | 5 oraciones |
+| `headline` | El punto central, como un titular | 12 palabras | 17 palabras | 22 palabras |
+
+Ojo: son **máximos**. La doc aclara que a veces el resultado es más corto.
+
+Para reseñas, `key-points` es el que más sirve: lo que querés es la lista de "qué dice la gente", no un párrafo. `headline` sirve para una línea arriba de las reseñas ("Buen sonido y batería; el micrófono falla en llamadas"). `teaser` está pensado para invitar a leer, no para informar, así que para esto es el que menos rinde. En el demo podés cambiar entre los cuatro con las mismas reseñas.
+
+### `format`
+
+`"markdown"` (el default) o `"plain-text"`. Si vas a mostrar el resultado en pantalla, markdown te da viñetas. Pero **no metas la salida del modelo en `innerHTML`**: es texto generado a partir de lo que escribieron tus usuarios. El demo tiene un renderizador mínimo que solo entiende viñetas y párrafos y arma todo con `textContent`. Si necesitás markdown completo, pasalo por un sanitizador.
+
+### `sharedContext` y los idiomas
+
+`sharedContext` es contexto de fondo que aplica a todas las llamadas de ese summarizer. Acá le digo qué producto es y que cada reseña empieza con las estrellas. Así el modelo sabe que "5/5 stars." no es parte de la opinión.
+
+Los idiomas van en tres opciones: `expectedInputLanguages` (en qué viene el texto), `expectedContextLanguages` (en qué escribís el contexto) y `outputLanguage` (en qué querés el resumen). La API acepta `"en"`, `"ja"`, `"es"`, `"de"` y `"fr"`. El [explainer](https://github.com/webmachinelearning/writing-assistance-apis#multilingual-content-and-expected-languages) recomienda fuertemente fijar `outputLanguage`, y avisa que si el texto viene en varios idiomas sin declararlos, la implementación puede rechazar con `NotSupportedError`. Las reseñas del demo mezclan español e inglés, así que declaro los dos.
+
+### La descarga, y el clic que necesita
+
+Si `availability()` dijo `"downloadable"`, `create()` descarga el modelo, y para eso necesita **activación de usuario**: un clic reciente. Sin eso, se rechaza con `NotAllowedError`. Ya lo conté en detalle en el [primer post](/es/blog/language-detector-lang-attribute-a11y); la regla práctica es la misma: **el primer `create()` va dentro del handler del clic, sin `await` antes.**
+
+El demo crea dos summarizers (enseguida vas a ver por qué). El primero se crea dentro del clic y es el que puede disparar la descarga. El segundo se crea cuando el primero ya resolvió, y para ese momento el modelo ya está en el dispositivo:
+
+```js
+export async function summarizeReviews(reviews, { final, outputLanguage, onDownloadProgress, signal }) {
+  // Must be the first await of the click handler: it may need user activation.
+  // Once this create() resolves, the model is on the device, so the second
+  // create() below doesn't need activation anymore.
+  const mapper = await getSummarizer(mapOptions(outputLanguage), { onProgress: onDownloadProgress });
+  const finalizer = await getSummarizer({ ...baseOptions(outputLanguage), ...final, format: 'markdown' });
+  // …
+}
+```
+
+Y el detalle de siempre con `downloadprogress`: el [explainer](https://github.com/webmachinelearning/writing-assistance-apis#download-progress) garantiza al menos dos eventos, `0` y `1`, **aunque no haya nada que descargar**. Si mostrás una barra de progreso, mostrala solo cuando `availability()` no dijo `"available"`.
+
+## Pieza 3: `summarize()` y `summarizeStreaming()`
+
+Con el summarizer creado, hay dos formas de pedir el resumen. Las dos reciben el texto y, opcionalmente, un `context` y un `signal`:
+
+```js
+// Todo de una vez
+const summary = await summarizer.summarize(text, {
+  context: 'A batch of reviews, separated by blank lines.',
+  signal,
+});
+
+// En streaming
+let summary = '';
+for await (const chunk of summarizer.summarizeStreaming(text, { context, signal })) {
+  summary += chunk;
+  render(summary);
+}
+```
+
+`context` es contexto **de esa llamada**, y se suma al `sharedContext`. Sirve para lo que cambia de una llamada a otra. En el demo, los lotes de reseñas llevan un contexto y los resúmenes parciales, otro.
+
+`summarizeStreaming()` devuelve un `ReadableStream` de strings, y cada chunk es un pedazo nuevo del texto, así que se van concatenando. ¿Cuál usar? En el demo, los dos:
+
+- **Para los lotes intermedios, `summarize()`.** Nadie los lee mientras se generan; necesito el texto completo para el siguiente paso.
+- **Para el resumen final, `summarizeStreaming()`.** Es lo que el usuario está esperando, y ver aparecer las primeras viñetas cambia mucho la sensación de espera. Si vas a pintar cada chunk, el post de [streaming sin destruir tu INP](/es/blog/streaming-ai-without-destroying-your-inp) cubre cómo hacerlo sin trabar el hilo principal.
+
+Un consejo de la doc que aplica directo a reseñas: **limpiá la entrada**. Nada de HTML, nada de metadatos que no aportan. En el demo, cada reseña llega al modelo como `5/5 stars. <texto>`, sin autor ni fecha:
+
+```js
+export function formatReview({ rating, text }) {
+  return `${rating}/5 stars. ${text}`;
+}
+```
+
+## Pieza 4: cuánto entra (`inputQuota` y `measureInputUsage()`)
+
+Acá está el límite honesto de la API. Cada summarizer tiene una propiedad `inputQuota`: cuántos tokens de entrada acepta. Y tiene `measureInputUsage(text, { context })`, que te dice cuántos tokens ocuparía un texto **sin resumirlo**:
+
+```js
+const usage = await summarizer.measureInputUsage(text, { context });
+if (usage > summarizer.inputQuota) {
+  // no entra: hay que partirlo
+}
+```
+
+Si te pasás igual, `summarize()` se rechaza con un `QuotaExceededError`, que trae dos propiedades: `requested` (lo que pediste) y `quota` (lo que había). Según el [explainer](https://github.com/webmachinelearning/writing-assistance-apis#too-large-inputs), el límite aplica a la **suma** del `sharedContext`, el texto y el `context` de esa llamada.
+
+Tres detalles del explainer que conviene saber antes de escribir código encima:
+
+- **Los tokens dependen de la implementación.** No hay una regla fija de caracteres por token; por eso hay que medir.
+- **`measureInputUsage()` hace un viaje al modelo.** No es gratis: medir cada reseña por separado serían 500 llamadas.
+- **`inputQuota` puede ser `Infinity`.** Si una implementación parte la entrada por su cuenta, la cuota es infinita y el uso siempre da 0. Tu código tiene que aguantar ese caso (con `Infinity`, el demo hace una sola llamada).
+
+El explainer no dice si `measureInputUsage()` incluye el `sharedContext` en la cuenta. Como no lo pude confirmar, el demo deja un margen: usa como presupuesto el 90% de la cuota, y si igual llega un `QuotaExceededError`, parte ese lote y reintenta.
+
+No te doy un número de `inputQuota` a propósito: depende del navegador, la versión y el modelo. En el panel "Map-reduce" del demo ves el de tu equipo.
+
+## Pieza 5: 500 reseñas, map-reduce
+
+Con eso ya se puede armar el plan. Es el patrón que Google describe en su guía para [escalar el resumen con ventanas de contexto chicas](https://developer.chrome.com/docs/ai/scale-summarization): partir, resumir cada parte, juntar los resúmenes y, si todavía no entran, repetir.
+
+1. **Map:** partir las reseñas en lotes que entren en la cuota y resumir cada lote.
+2. **Reduce:** juntar los resúmenes parciales. Si entran en una llamada, ese es el resumen final. Si no, resumirlos de nuevo en lotes.
+
+### Partir sin adivinar
+
+Lo difícil es el tamaño de los lotes. Si los fijás en "50 reseñas", en un equipo con cuota más chica revienta, y en uno con cuota más grande desperdiciás llamadas. Y medir cada reseña son 500 viajes al modelo. Así que `packBatches()` hace las dos cosas a medias: mide **una muestra** para estimar cuántos tokens ocupa cada carácter, arma los lotes con esa estimación, y después **mide cada lote de verdad**. Si alguno se pasa, lo parte al medio hasta que entre:
+
+```js
+export async function packBatches(summarizer, texts, { context, signal } = {}) {
+  const budget = Math.floor(summarizer.inputQuota * QUOTA_SAFETY);
+  const measure = (text) => summarizer.measureInputUsage(text, { context, signal });
+
+  // 1. Estimate tokens per character from a sample (one model round-trip).
+  const sample = texts.slice(0, 20).join(SEPARATOR);
+  const perChar = (await measure(sample)) / Math.max(sample.length, 1);
+
+  // 2. Pack greedily with that estimate.
+  const estimated = [];
+  let current = [];
+  let chars = 0;
+  for (const text of texts) {
+    const added = text.length + SEPARATOR.length;
+    if (current.length && (chars + added) * perChar > budget) {
+      estimated.push(current);
+      current = [];
+      chars = 0;
+    }
+    current.push(text);
+    chars += added;
+  }
+  if (current.length) estimated.push(current);
+
+  // 3. Measure each batch for real; split in half until it fits.
+  async function fit(batch) {
+    const usage = await measure(batch.join(SEPARATOR));
+    if (usage <= budget) return [batch];
+    if (batch.length === 1) {
+      const keep = Math.floor((batch[0].length * budget) / usage);
+      return [[batch[0].slice(0, keep)]]; // one text alone is too long: truncate it
+    }
+    const mid = Math.ceil(batch.length / 2);
+    return [...(await fit(batch.slice(0, mid))), ...(await fit(batch.slice(mid)))];
+  }
+
+  const batches = [];
+  for (const batch of estimated) batches.push(...(await fit(batch)));
+  return { batches, budget, perChar };
+}
+```
+
+Así, el costo de medir es una llamada por lote más una de muestra, no una por reseña. Y una reseña nunca queda partida a la mitad entre dos lotes: los cortes caen siempre entre reseñas, que es justo lo que la guía de Google recomienda (cortar en cambios de tema, no en medio de una oración).
+
+### Map y reduce
+
+El pipeline usa **dos summarizers**, porque las opciones de `create()` no se pueden cambiar:
+
+- **El de los lotes** (`mapper`) usa `type: 'key-points'`, `length: 'long'` y `format: 'plain-text'`. En los pasos intermedios querés conservar todo el detalle posible (hasta 7 puntos por lote) y nada de markdown que después estorbe. La guía de Google usa `tldr` largo; yo prefiero `key-points` porque cada reseña aporta temas sueltos, no una narrativa.
+- **El final** (`finalizer`) usa el tipo y el largo que elegiste en la UI, en markdown.
+
+```js
+let texts = reviews.map(formatReview);
+let context = MAP_CONTEXT;
+let rounds = 0;
+
+while (true) {
+  const usage = await finalizer.measureInputUsage(texts.join(SEPARATOR), { context, signal });
+  if (usage <= Math.floor(finalizer.inputQuota * QUOTA_SAFETY)) break; // fits: go to the final call
+
+  if (rounds >= MAX_REDUCE_ROUNDS) throw new Error('Still too long.');
+
+  const { batches } = await packBatches(mapper, texts, { context, signal });
+  const summaries = await summarizeBatches(mapper, batches, { context, signal });
+  if (summaries.length >= texts.length) throw new Error('Batching made no progress.');
+
+  texts = summaries;          // the partial summaries become the new input
+  context = REDUCE_CONTEXT;   // "Partial summaries of different batches of reviews…"
+  rounds++;
+}
+
+let summary = '';
+for await (const chunk of finalizer.summarizeStreaming(texts.join(SEPARATOR), { context, signal })) {
+  summary += chunk;
+}
+```
+
+Tres guardas que parecen paranoicas y no lo son:
+
+- **`MAX_REDUCE_ROUNDS`.** La guía de Google lo dice sin vueltas: con recursión, en teoría el proceso puede repetirse indefinidamente. Con resúmenes de 7 puntos por lote, una o dos rondas deberían alcanzar para 500 reseñas, pero un tope evita que un caso raro te deje el navegador resumiendo para siempre.
+- **"Sin progreso".** Si cada texto termina en su propio lote, resumir no achica nada. Mejor cortar con un error claro.
+- **`QuotaExceededError` por lote.** `summarizeBatches()` lo atrapa, parte el lote al medio y lo vuelve a poner en la cola. Es la red de seguridad del margen del 90%.
+
+Con las 500 reseñas, esto son muchas llamadas al modelo, una por lote. Cuántas, y cuánto tardan, depende de la cuota y del hardware de cada uno; el demo te muestra las tuyas al terminar. Lo que sí no cambia: ninguna cuesta un centavo, y ninguna reseña sale de tu máquina. Por eso el demo tiene un botón **Stop**: el mismo `AbortController` cancela la llamada en curso (todas reciben el `signal`), y la promesa se rechaza con `AbortError`.
+
+### El costo de resumir resúmenes
+
+Map-reduce no es gratis en calidad. Cada ronda se aleja un poco más del texto original. La guía de Google lo advierte: el resumen final puede quedar demasiado superficial para ser útil. Y hay un efecto más sutil con reseñas: **un resumen de lote no dice cuántas personas dijeron algo**. Si el lote 3 tiene una sola queja del estuche y el lote 7 tiene cuarenta quejas del micrófono, los dos resúmenes pueden traer una viñeta cada uno, y en el reduce pesan parecido.
+
+En el demo podés ver esto con tus propios ojos: abrí los resúmenes de lote en el panel "Map-reduce" y compará qué aparece seguido ahí con lo que sobrevive al resumen final. Para textos mucho más largos que 500 reseñas, hay técnicas mejores que esta; las vamos a ver más adelante en la serie.
+
+## Pieza 6: los números los pone tu código, no el modelo
+
+Esto se desprende de lo anterior y vale para cualquier resumen con LLM: **no le pidas al modelo que cuente**. "El 30% de los usuarios se queja del micrófono" suena genial en un resumen, pero el modelo no contó nada, y después de dos rondas de map-reduce, menos. Un número inventado con seguridad es peor que no tener número.
+
+Por eso, en el demo, el promedio y la distribución de estrellas salen de JavaScript:
+
+```js
+export function ratingStats(reviews) {
+  const counts = [0, 0, 0, 0, 0];
+  for (const { rating } of reviews) counts[rating - 1]++;
+  const average = reviews.reduce((sum, r) => sum + r.rating, 0) / Math.max(reviews.length, 1);
+  return { count: reviews.length, average, counts };
+}
+```
+
+El reparto queda claro: **el código da los números, el modelo da el texto.** Si querés frecuencias por tema ("cuántas reseñas mencionan la batería"), eso es clasificación, no resumen: un trabajo para la Prompt API con salida estructurada (el [post anterior](/es/blog/prompt-api-structured-output-json-schema)) y un contador en tu código.
+
+## Pieza 7: tipado con TypeScript
+
+[`@types/dom-chromium-ai`](https://www.npmjs.com/package/@types/dom-chromium-ai) tipa `Summarizer` completo:
+
+```bash
+npm install --save-dev @types/dom-chromium-ai
+```
+
+Lo útil de tenerlo es que los literales quedan cerrados: `SummarizerType` es `"tldr" | "teaser" | "key-points" | "headline"`, `SummarizerFormat` es `"plain-text" | "markdown"` y `SummarizerLength` es `"short" | "medium" | "long"`. Un `type: 'bullets'` no compila. `summarize()` devuelve `Promise<string>`, `summarizeStreaming()` un `ReadableStream<string>`, y `measureInputUsage()` un `Promise<number>`.
+
+Un detalle: `availability()` recibe `SummarizerCreateCoreOptions`, que no incluye `sharedContext` ni `monitor`. Para no repetir opciones, separalas igual que en el demo: un objeto con las opciones "core" que compartís entre `availability()` y `create()`, y lo demás aparte.
+
+## Disponibilidad, idiomas y hardware
+
+En corto (el detalle de la descarga y el `monitor` está en el [primer post](/es/blog/language-detector-lang-attribute-a11y)):
+
+- **Versión:** la Summarizer API es estable desde **Chrome 138** ([documentación](https://developer.chrome.com/docs/ai/summarizer-api)). No hay soporte en Firefox ni Safari.
+- **Plataformas:** Windows 10/11, macOS 13+, Linux y ChromeOS en Chromebook Plus. **No hay soporte en Android ni iOS** todavía ([requisitos](https://developer.chrome.com/docs/ai/get-started)).
+- **Hardware:** al menos 22 GB libres en el volumen del perfil de Chrome (si bajan de 10 GB, el modelo se borra), y GPU con más de 4 GB de VRAM, o CPU con 16 GB de RAM y 4 núcleos. La descarga inicial pide una conexión sin límite de datos.
+- **Idiomas:** `"en"`, `"ja"`, `"es"`, `"de"` y `"fr"`. Declaralos con `expectedInputLanguages`, `expectedContextLanguages` y `outputLanguage`, con las mismas opciones en `availability()` y `create()`.
+- **Activación de usuario:** si el modelo es `"downloadable"`, `create()` necesita un clic reciente. La doc sugiere chequear `navigator.userActivation.isActive` antes.
+- **Dónde corre:** ventanas de nivel superior e iframes del mismo origen; para otro origen, `allow="summarizer"`. No está disponible en Web Workers.
+- **Liberá memoria:** `summarizer.destroy()` cuando ya no lo necesites. El demo cachea sus dos summarizers porque los reusa en cada corrida.
+
+## Una advertencia honesta: lo que este demo no prueba
+
+- **Las reseñas son sintéticas.** Las generé con plantillas, así que son más parejas y repetitivas que las reales. Las reseñas de verdad traen ironía, faltas de ortografía, respuestas a otras reseñas y spam. Probalo con las tuyas antes de sacar conclusiones.
+- **No te muestro un resumen "de ejemplo".** La salida depende de la versión del modelo, de tu `inputQuota` y de cada corrida. Lo que vale es que el pipeline aguante cualquier cuota, no un resultado puntual.
+- **El margen del 90% es una decisión mía, no de la spec.** Lo puse porque no pude confirmar si `measureInputUsage()` cuenta el `sharedContext`. El fallback con `QuotaExceededError` está para cuando el margen no alcance.
+- **La estimación de tokens por carácter sale de una muestra.** Si las primeras 20 reseñas son muy distintas al resto (por ejemplo, todas en inglés), la estimación se desvía. La medición real de cada lote corrige el error, pero con más llamadas.
+- **Map-reduce pierde frecuencias.** Lo dije arriba y lo repito: el resumen final no sabe cuánta gente dijo cada cosa.
+
+## Lo que aprendí armando esto
+
+1. **El resumen gratis existe, pero tiene cuota.** `inputQuota` es el dato que define la arquitectura. Leelo en runtime; no lo hardcodees.
+2. **Medí, no adivines.** `measureInputUsage()` cuesta un viaje al modelo, así que estimá con una muestra y verificá por lote. Y aguantá `Infinity` y `QuotaExceededError`.
+3. **Las opciones de `create()` son para siempre.** Un summarizer por combinación de tipo, largo y formato: uno detallado y en texto plano para los pasos intermedios, otro para lo que ve el usuario.
+4. **`key-points` para reseñas, `headline` para una línea.** Y los largos son máximos, no garantías.
+5. **El código cuenta, el modelo redacta.** Promedios, porcentajes y frecuencias salen de tus datos. Un resumen de resúmenes no sabe cuántos dijeron qué.
+
+Este es el tercer post de la serie sobre las APIs de IA integradas en Chrome. Seguimos con más APIs de la familia; y los textos que no entran ni con map-reduce tienen su propio post más adelante.
+
+---
+
+### Para seguir explorando
+
+- **La guía oficial:** [Summarizer API](https://developer.chrome.com/docs/ai/summarizer-api) en Chrome for Developers, y el resumen de [todas las APIs integradas](https://developer.chrome.com/docs/ai/built-in-apis).
+- **Para textos largos:** [Scale client-side summarization in small context windows](https://developer.chrome.com/docs/ai/scale-summarization), la guía de Google sobre resumir resúmenes.
+- **El explainer:** [webmachinelearning/writing-assistance-apis](https://github.com/webmachinelearning/writing-assistance-apis), con `inputQuota`, `QuotaExceededError` y los eventos de descarga. La [spec](https://webmachinelearning.github.io/writing-assistance-apis/) tiene los defaults y la activación de usuario.
+- **Tipos:** [`@types/dom-chromium-ai`](https://www.npmjs.com/package/@types/dom-chromium-ai).
+- **El demo completo:** [`demos/summarizer-api-summarize-reviews`](https://github.com/khriztianmoreno/khriztianmoreno.dev/tree/main/demos/summarizer-api-summarize-reviews). Compará **Latest 50** con **All 500** y fijate qué pasa con la queja del auricular izquierdo.
+
+¿Estás resumiendo contenido de usuarios en el navegador? Contame qué tipo de resumen te funcionó y dónde se te quedó corta la cuota. Charlemos por [X/Twitter](https://twitter.com/khriztianmoreno) o [LinkedIn](https://www.linkedin.com/in/khriztianmoreno/).
+
+![Profile](https://res.cloudinary.com/khriztianmoreno/image/upload/c_scale,w_148/v1591324337/KM-brand/stickers/sticker-3_2x.png)

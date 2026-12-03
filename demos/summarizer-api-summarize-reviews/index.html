@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Summarize 500 reviews on-device — demo</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11"></script>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body class="min-h-screen bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
+    <div class="mx-auto max-w-4xl px-4 py-8 sm:py-10">
+      <header>
+        <p class="text-xs font-semibold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">Built-in AI task APIs · part 3</p>
+        <h1 class="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">500 reviews → one summary, on your device</h1>
+        <p class="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+          The Summarizer API (Gemini Nano) can't take 500 reviews in one call, so this demo packs them into batches that fit
+          <code>inputQuota</code>, summarizes each batch, and then summarizes the summaries. No server, no tokens to pay for, and
+          no review leaves the device. Companion demo for
+          <a class="font-medium text-indigo-600 underline-offset-2 hover:underline dark:text-indigo-400" href="https://www.khriztianmoreno.dev/blog/summarizer-api-summarize-reviews">the blog post</a>
+          — see <a class="font-medium text-indigo-600 underline-offset-2 hover:underline dark:text-indigo-400" href="./README.md">README.md</a>.
+        </p>
+      </header>
+
+      <!-- Product + local stats -->
+      <section class="panel mt-6" aria-labelledby="product-title">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="product-title" class="text-lg font-semibold">Brisa Pro wireless earbuds</h2>
+          <p class="text-xs text-slate-500">Fictional product · synthetic reviews</p>
+        </div>
+        <div class="mt-3 grid gap-4 sm:grid-cols-[auto_1fr] sm:items-center">
+          <p class="text-sm">
+            <span id="avg" class="text-3xl font-bold">–</span>
+            <span class="text-slate-500">/ 5</span><br />
+            <span id="count" class="text-xs text-slate-500">loading reviews…</span>
+          </p>
+          <ul id="histogram" class="space-y-1 text-xs" aria-label="Rating distribution"></ul>
+        </div>
+        <p class="mt-3 text-xs text-slate-500">These numbers are computed by JavaScript from the data. The model never counts anything.</p>
+      </section>
+
+      <!-- Controls -->
+      <section class="mt-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900" aria-labelledby="controls-title">
+        <h2 id="controls-title" class="sr-only">Summary options</h2>
+        <p class="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+          <span>Summarizer API:</span>
+          <span id="availability" class="pill" data-kind="pending">checking…</span>
+        </p>
+        <p id="runtime-note" class="mt-2 text-sm text-amber-700 dark:text-amber-400" hidden></p>
+
+        <div class="mt-4 grid gap-4 sm:grid-cols-4">
+          <label class="text-sm font-medium">
+            Reviews
+            <select id="sample" class="field mt-1">
+              <option value="50">Latest 50</option>
+              <option value="150">Latest 150</option>
+              <option value="500" selected>All 500</option>
+            </select>
+          </label>
+          <label class="text-sm font-medium">
+            Type
+            <select id="type" class="field mt-1">
+              <option value="key-points" selected>key-points</option>
+              <option value="tldr">tldr</option>
+              <option value="teaser">teaser</option>
+              <option value="headline">headline</option>
+            </select>
+          </label>
+          <label class="text-sm font-medium">
+            Length
+            <select id="length" class="field mt-1">
+              <option value="short">short</option>
+              <option value="medium" selected>medium</option>
+              <option value="long">long</option>
+            </select>
+          </label>
+          <label class="text-sm font-medium">
+            Output language
+            <select id="language" class="field mt-1">
+              <option value="es" selected>Spanish (es)</option>
+              <option value="en">English (en)</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="mt-4 flex flex-wrap items-center gap-3">
+          <button id="run" type="button" class="btn btn-primary">Summarize reviews</button>
+          <button id="stop" type="button" class="btn" disabled>Stop</button>
+        </div>
+
+        <div id="download" class="mt-4" hidden>
+          <label for="download-progress" class="text-xs font-medium text-slate-600 dark:text-slate-400">Downloading Gemini Nano</label>
+          <progress id="download-progress" class="mt-1 w-full" max="1" value="0"></progress>
+        </div>
+
+        <p id="status" class="mt-4 text-sm text-slate-700 dark:text-slate-300" role="status" aria-live="polite"></p>
+      </section>
+
+      <div class="mt-6 grid gap-6 md:grid-cols-2">
+        <!-- Plan + batches -->
+        <section class="panel" aria-labelledby="plan-title">
+          <h2 id="plan-title" class="text-lg font-semibold">Map-reduce</h2>
+          <p class="mt-1 text-xs text-slate-500">How the input was split, and what each batch summary said.</p>
+          <dl id="plan" class="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm"></dl>
+          <progress id="batch-progress" class="mt-3 w-full" max="1" value="0" hidden></progress>
+          <div id="batches" class="mt-3 space-y-2"><p class="text-sm text-slate-500">Nothing yet.</p></div>
+        </section>
+
+        <!-- Final summary -->
+        <section class="panel" aria-labelledby="summary-title">
+          <h2 id="summary-title" class="text-lg font-semibold">What customers say</h2>
+          <p class="mt-1 text-xs text-slate-500">The final call, streamed with <code>summarizeStreaming()</code>.</p>
+          <div id="summary" class="summary mt-3" aria-live="off"><p class="text-sm text-slate-500">Nothing yet.</p></div>
+        </section>
+      </div>
+
+      <details class="panel mt-6">
+        <summary class="text-sm font-semibold">Browse the reviews</summary>
+        <ul id="reviews" class="mt-3 max-h-96 space-y-3 overflow-y-auto pr-2 text-sm"></ul>
+      </details>
+    </div>
+
+    <script type="module" src="main.js"></script>
+  </body>
+</html>

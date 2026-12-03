@@ -1,0 +1,4009 @@
+{
+ "product": {
+  "name": "Brisa Pro",
+  "description": "Wireless earbuds with active noise cancelling and a charging case.",
+  "shop": "Tienda Nube Sur (fictional)"
+ },
+ "reviews": [
+  {
+   "id": 158,
+   "author": "David H.",
+   "rating": 1,
+   "date": "2026-11-29",
+   "verified": true,
+   "text": "No los recomiendo. El izquierdo se corta varias veces al día desde que actualicé el firmware. La app pide crear cuenta solo para cambiar el ecualizador. La tapa del estuche quedó floja a las pocas semanas."
+  },
+  {
+   "id": 229,
+   "author": "Martín D.",
+   "rating": 3,
+   "date": "2026-11-29",
+   "verified": true,
+   "text": "El micrófono capta todo el ruido de alrededor, en la calle es imposible hablar. El sonido es bastante plano, le faltan graves. La batería del estuche se descarga sola aunque no los use. Les doy tres estrellas por ahora."
+  },
+  {
+   "id": 233,
+   "author": "Daniela B.",
+   "rating": 2,
+   "date": "2026-11-29",
+   "verified": true,
+   "text": "Ni con las almohadillas más chicas quedan firmes, se salen solos. En las llamadas no me escuchan bien, sobre todo en la calle o con viento. El estuche es grande para el bolsillo del jean. La caja llegó aplastada, por suerte los auriculares estaban bien. Después de tres meses la batería dura bastante menos que al principio."
+  },
+  {
+   "id": 253,
+   "author": "Pablo P.",
+   "rating": 1,
+   "date": "2026-11-29",
+   "verified": true,
+   "text": "El sonido es bastante plano, le faltan graves. El micrófono capta todo el ruido de alrededor, en la calle es imposible hablar. No los volvería a comprar."
+  },
+  {
+   "id": 362,
+   "author": "Mariana V.",
+   "rating": 4,
+   "date": "2026-11-29",
+   "verified": true,
+   "text": "La batería dura todo el día, unas 6 horas seguidas y con el estuche me alcanza para la semana. Los compré en oferta y valen cada peso. El modo ambiente es útil para escuchar los anuncios en el metro."
+  },
+  {
+   "id": 211,
+   "author": "Carolina G.",
+   "rating": 5,
+   "date": "2026-11-28",
+   "verified": true,
+   "text": "Llegó antes de lo prometido. El izquierdo se corta varias veces al día desde que actualicé el firmware. La batería rinde muchísimo, los uso en el bus ida y vuelta y sobra. 10/10."
+  },
+  {
+   "id": 227,
+   "author": "Lucía R.",
+   "rating": 5,
+   "date": "2026-11-28",
+   "verified": true,
+   "text": "Easily lasts a full workday. Recommended."
+  },
+  {
+   "id": 373,
+   "author": "Ricardo N.",
+   "rating": 1,
+   "date": "2026-11-28",
+   "verified": true,
+   "text": "Desde la última actualización el auricular izquierdo se desconecta solo cada tanto. El estuche es grande para el bolsillo del jean. Hay opciones más baratas que hacen lo mismo. El micrófono es lo peor: en las videollamadas del trabajo me dicen que sueno lejos."
+  },
+  {
+   "id": 30,
+   "author": "Andrés F.",
+   "rating": 5,
+   "date": "2026-11-27",
+   "verified": true,
+   "text": "Suenan claros y con buen volumen, en el gimnasio los subo a la mitad y alcanza. El estuche es lindo y cierra con un imán firme. Llegó antes de lo prometido. Cargo el estuche una vez por semana y listo. Muy buena compra 👌"
+  },
+  {
+   "id": 138,
+   "author": "Sara S.",
+   "rating": 4,
+   "date": "2026-11-27",
+   "verified": true,
+   "text": "Los compré para el gimnasio. El estuche es grande para el bolsillo del jean. Vienen tres tamaños de almohadillas y con las chicas me quedan perfectos. Llegó antes de lo prometido."
+  },
+  {
+   "id": 139,
+   "author": "Santiago O.",
+   "rating": 4,
+   "date": "2026-11-27",
+   "verified": true,
+   "text": "El estuche entra en cualquier bolsillo. La app permite ajustar el ecualizador y los controles táctiles!!"
+  },
+  {
+   "id": 248,
+   "author": "Mariana T.",
+   "rating": 5,
+   "date": "2026-11-27",
+   "verified": true,
+   "text": "La app permite ajustar el ecualizador y los controles táctiles. No se me caen ni corriendo. Volvería a comprarlos!!"
+  },
+  {
+   "id": 283,
+   "author": "Mateo L.",
+   "rating": 1,
+   "date": "2026-11-27",
+   "verified": false,
+   "text": "Hay opciones más baratas que hacen lo mismo. Después de una hora me empiezan a molestar los oídos. El izquierdo se corta varias veces al día desde que actualicé el firmware. Una lástima."
+  },
+  {
+   "id": 159,
+   "author": "Kevin M.",
+   "rating": 4,
+   "date": "2026-11-26",
+   "verified": true,
+   "text": "Muy contento con la compra. No se me caen ni corriendo. Por este precio no se puede pedir más. Los recomiendo."
+  },
+  {
+   "id": 176,
+   "author": "Ricardo S.",
+   "rating": 5,
+   "date": "2026-11-26",
+   "verified": true,
+   "text": "very comfortable, I wear them for hours. Would buy again."
+  },
+  {
+   "id": 369,
+   "author": "Tomás T.",
+   "rating": 3,
+   "date": "2026-11-26",
+   "verified": true,
+   "text": "Excelente relación calidad-precio. Después de una hora me empiezan a molestar los oídos. El auricular izquierdo se desconecta y tengo que guardarlo en el estuche para que vuelva. Por el precio, están bien."
+  },
+  {
+   "id": 381,
+   "author": "Paula J.",
+   "rating": 2,
+   "date": "2026-11-26",
+   "verified": true,
+   "text": "La app pide crear cuenta solo para cambiar el ecualizador. Ni con las almohadillas más chicas quedan firmes, se salen solos. La tapa del estuche quedó floja a las pocas semanas. El auricular izquierdo se desconecta y tengo que guardarlo en el estuche para que vuelva. Voy a pedir la devolución."
+  },
+  {
+   "id": 416,
+   "author": "Natalia V.",
+   "rating": 5,
+   "date": "2026-11-26",
+   "verified": true,
+   "text": "Suenan claros y con buen volumen, en el gimnasio los subo a la mitad y alcanza. El estuche es lindo y cierra con un imán firme. La tienda respondió rapidísimo por WhatsApp."
+  },
+  {
+   "id": 458,
+   "author": "Natalia E.",
+   "rating": 3,
+   "date": "2026-11-26",
+   "verified": true,
+   "text": "Funcionaban perfecto hasta la actualización de septiembre, ahora el izquierdo pierde la conexión. El estuche es lindo y cierra con un imán firme. La cancelación de ruido funciona bien en el bus y en la oficina."
+  },
+  {
+   "id": 6,
+   "author": "Andrés V.",
+   "rating": 4,
+   "date": "2026-11-25",
+   "verified": true,
+   "text": "No se me caen ni corriendo. El estuche entra en cualquier bolsillo. El auricular izquierdo se desconecta y tengo que guardarlo en el estuche para que vuelva. Suenan claros y con buen volumen, en el gimnasio los subo a la mitad y alcanza."
+  },
+  {
+   "id": 349,
+   "author": "Kevin B.",
+   "rating": 1,
+   "date": "2026-11-25",
+   "verified": true,
+   "text": "el auricular izquierdo se desconecta y tengo que guardarlo en el estuche para que vuelva. A volumen alto distorsionan un poco. El estuche se raya muy fácil. Voy a pedir la devolución."
+  },
+  {
+   "id": 74,
+   "author": "Fernanda C.",
+   "rating": 3,
+   "date": "2026-11-24",
+   "verified": true,
+   "text": "están bien, sin más. La carga rápida funciona: 10 minutos y tengo para una hora. La app permite ajustar el ecualizador y los controles táctiles."
+  },
+  {
+   "id": 234,
+   "author": "David L.",
+   "rating": 2,
+   "date": "2026-11-24",
+   "verified": true,
+   "text": "Llevo un mes usándolos y no estoy conforme. Para llamadas no sirven mucho, termino sacando el celular. Son un poco grandes, en mis orejas no terminan de calzar bien. Suenan claros y con buen volumen, en el gimnasio los subo a la mitad y alcanza. El izquierdo se corta varias veces al día desde que actualicé el firmware. Con la cancelación de ruido se escucha un siseo leve."
+  },
+  {
+   "id": 292,
+   "author": "Santiago O.",
+   "rating": 4,
+   "date": "2026-11-24",
+   "verified": true,
+   "text": "Por este precio no se puede pedir más. Los recomiendo."
+  },
+  {
+   "id": 340,
+   "author": "Santiago D.",
+   "rating": 5,
+   "date": "2026-11-24",
+   "verified": true,
+   "text": "El envío llegó en dos días, bien empacado. Vienen tres tamaños de almohadillas y con las chicas me quedan perfectos."
+  },
+  {
+   "id": 36,
+   "author": "Ricardo D.",
+   "rating": 2,
+   "date": "2026-11-23",
+   "verified": false,
+   "text": "Los compré con muchas expectativas. Desde la última actualización el auricular izquierdo se desconecta solo cada tanto. Por lo que cuestan esperaba mejor calidad. A volumen alto distorsionan un poco!!"
+  },
+  {
+   "id": 98,
+   "author": "Felipe S.",
+   "rating": 5,
+   "date": "2026-11-23",
+   "verified": true,
+   "text": "los compré para el gimnasio. La cancelación de ruido es bastante floja, no esperen milagros. Cargo el estuche una vez por semana y listo. Envío rápido y la caja en perfecto estado. Los recomiendo."
+  },
+  {
+   "id": 243,
+   "author": "Gabriela A.",
+   "rating": 3,
+   "date": "2026-11-23",
+   "verified": true,
+   "text": "por lo que cuestan esperaba mejor calidad. Suenan claros y con buen volumen, en el gimnasio los subo a la mitad y alcanza. El auricular izquierdo se desconecta y tengo que guardarlo en el estuche para que vuelva. La cancelación de ruido funciona bien en el bus y en la oficina. Si arreglan eso, serían perfectos."
+  },
+  {
+   "id": 290,
+   "author": "Felipe S.",
+   "rating": 3,
+   "date": "2026-11-23",
+   "verified": false,
+   "text": "Envío rápido y la caja en perfecto estado. Ni con las almohadillas más chicas quedan firmes, se salen solos. Por lo que cuestan esperaba mejor calidad. Para el precio suenan increíble, escucho podcasts y música sin problema. El micrófono capta todo el ruido de alrededor, en la calle es imposible hablar. Si arreglan eso, serían perfectos."
+  },
+  {
+   "id": 323,
+   "author": "Gabriela I.",
+   "rating": 2,
+   "date": "2026-11-23",
+   "verified": false,
+   "text": "Qué decepción. El envío tardó casi dos semanas, y nadie me avisaba nada. El estuche es grande para el bolsillo del jean. Esperaba más calidad de sonido, son correctos y nada más. El auricular izquierdo se desconecta y tengo que guardarlo en el estuche para que vuelva."
+  },
+  {
+   "id": 383,
+   "author": "Alejandro A.",
+   "rating": 3,
+   "date": "2026-11-23",
+   "verified": true,
+   "text": "Por este precio no se puede pedir más. La caja llegó aplastada, por suerte los auriculares estaban bien. Funcionaban perfecto hasta la actualización de septiembre, ahora el izquierdo pierde la conexión. Por el precio, están bien."
+  },
+  {
+   "id": 389,
+   "author": "Julián C.",
+   "rating": 3,
+   "date": "2026-11-23",
+   "verified": true,
+   "text": "Los uso para trabajar desde casa. Mis compañeros se quejan de que en las reuniones sueno como en un túnel. El modo ambiente es útil para escuchar los anuncios en el metro. Vienen tres tamaños de almohadillas y con las chicas me quedan perfectos. La calidad de audio me sorprendió, mucho mejor que mis auriculares anteriores."
+  },
+  {
+   "id": 91,
+   "author": "Nicolás B.",
+   "rating": 3,
+   "date": "2026-11-22",
+   "verified": true,
+   "text": "Audio quality surprised me, much better than my old earbuds. Easily lasts a full workday. Noise cancelling works well on the bus. Fine for the price."
+  },
+  {
+   "id": 291,
+   "author": "Isabella M.",
+   "rating": 1,
+   "date": "2026-11-22",
+   "verified": true,
+   "text": "El micrófono capta todo el ruido de alrededor, en la calle es imposible hablar. Con la cancelación de ruido activada la batería no pasa de 4 horas. Hay opciones más baratas que hacen lo mismo. El izquierdo se corta varias veces al día desde que actualicé el firmware. Son cómodos, los uso horas sin que me duelan los oídos."
+  },
+  {
+   "id": 302,
+   "author": "Tomás B.",
+   "rating": 5,
+   "date": "2026-11-22",
+   "verified": true,
+   "text": "el sonido es muy bueno, los graves se sienten sin tapar las voces. Los recomiendo."
+  },
+  {
+   "id": 355,
+   "author": "Alejandro L.",
+   "rating": 4,
+   "date": "2026-11-22",
+   "verified": true,
+   "text": "Los uso todos los días desde hace un mes. El envío llegó en dos días, bien empacado. Por este precio no se puede pedir más. Suenan claros y con buen volumen, en el gimnasio los subo a la mitad y alcanza. Volvería a comprarlos."
+  },
+  {
+   "id": 443,
+   "author": "Andrés A.",
+   "rating": 5,
+   "date": "2026-11-22",
+   "verified": true,
+   "text": "Llevo dos semanas con ellos. La calidad de audio me sorprendió, mucho mejor que mis auriculares anteriores. Por este precio no se puede pedir más."
+  },
+  {
+   "id": 459,
+   "author": "Pablo L.",
+   "rating": 5,
+   "date": "2026-11-22",
+   "verified": false,
+   "text": "La carga rápida funciona: 10 minutos y tengo para una hora. Muy buena compra 👌"
+  },
+  {
+   "id": 4,
+   "author": "Martín C.",
+   "rating": 2,
+   "date": "2026-11-21",
+   "verified": true,
+   "text": "La cancelación de ruido funciona bien en el bus y en la oficina. El micrófono es lo peor: en las videollamadas del trabajo me dicen que sueno lejos. La batería dura todo el día, unas 6 horas seguidas y con el estuche me alcanza para la semana."
+  },
+  {
+   "id": 231,
+   "author": "Mariana C.",
+   "rating": 1,
+   "date": "2026-11-21",
+   "verified": true,
+   "text": "Qué decepción. A volumen alto distorsionan un poco. Por lo que cuestan esperaba mejor calidad. El izquierdo se corta varias veces al día desde que actualicé el firmware!!"
+  },
+  {
+   "id": 194,
+   "author": "Felipe B.",
+   "rating": 5,
+   "date": "2026-11-20",
+   "verified": false,
+   "text": "Hay opciones más baratas que hacen lo mismo. La caja llegó aplastada, por suerte los auriculares estaban bien. Muy buena compra 👌"
+  },
+  {
+   "id": 260,
+   "author": "Diego R.",
+   "rating": 3,
+   "date": "2026-11-20",
+   "verified": true,
+   "text": "Para llamadas no sirven mucho, termino sacando el celular. Tuve un problema con el izquierdo y soporte me cambió la unidad sin vueltas. Por el precio, están bien."
+  },
+  {
+   "id": 424,
+   "author": "David I.",
+   "rating": 5,
+   "date": "2026-11-20",
+   "verified": true,
+   "text": "Segunda vez que compro en esta tienda. No se me caen ni corriendo. El sonido es muy bueno, los graves se sienten sin tapar las voces. 10/10."
+  },
+  {
+   "id": 452,
+   "author": "Ricardo C.",
+   "rating": 5,
+   "date": "2026-11-20",
+   "verified": true,
+   "text": "Segunda vez que compro en esta tienda. Funcionaban perfecto hasta la actualización de septiembre, ahora el izquierdo pierde la conexión. El sonido es muy bueno, los graves se sienten sin tapar las voces. Muy buena compra 👌"
+  },
+  {
+   "id": 3,
+   "author": "Natalia R.",
+   "rating": 4,
+   "date": "2026-11-19",
+   "verified": false,
+   "text": "la cancelación de ruido funciona bien en el bus y en la oficina. No se me caen ni corriendo."
+  },
+  {
+   "id": 12,
+   "author": "Carolina D.",
+   "rating": 2,
+   "date": "2026-11-19",
+   "verified": true,
+   "text": "Qué decepción. La app permite ajustar el ecualizador y los controles táctiles. Para hacer la garantía me pidieron mil fotos y videos. El estuche se raya muy fácil. Voy a pedir la devolución."
+  },
+  {
+   "id": 57,
+   "author": "David G.",
+   "rating": 4,
+   "date": "2026-11-19",
+   "verified": true,
+   "text": "Para el precio suenan increíble, escucho podcasts y música sin problema. La app permite ajustar el ecualizador y los controles táctiles. Excelente relación calidad-precio."
+  },
+  {
+   "id": 71,
+   "author": "Camila V.",
+   "rating": 5,
+   "date": "2026-11-19",
+   "verified": true,
+   "text": "El auricular izquierdo se desconecta y tengo que guardarlo en el estuche para que vuelva. Excelente relación calidad-precio. La app permite ajustar el ecualizador y los controles táctiles. El estuche entra en cualquier bolsillo. Suenan claros y con buen volumen, en el gimnasio los subo a la mitad y alcanza. Muy buena compra 👌"
+  },
+  {
+   "id": 165,
+   "author": "Fernanda S.",
+   "rating": 5,
+   "date": "2026-11-19",
+   "verified": true,
+   "text": "El estuche es lindo y cierra con un imán firme. En las llamadas no me escuchan bien, sobre todo en la calle o con viento. Volvería a comprarlos."
+  },
+  {
+   "id": 28,
+   "author": "Laura M.",
+   "rating": 5,
+   "date": "2026-11-18",
+   "verified": false,
+   "text": "Los compré para el gimnasio. El sonido es muy bueno, los graves se sienten sin tapar las voces. El modo ambiente es útil para escuchar los anuncios en el metro!!"
+  },
+  {
+   "id": 63,
+   "author": "Sara M.",
+   "rating": 4,
+   "date": "2026-11-18",
+   "verified": true,
+   "text": "Para hacer la garantía me pidieron mil fotos y videos. La app pide crear cuenta solo para cambiar el ecualizador. Muy buena compra 👌"
+  },
+  {
+   "id": 142,
+   "author": "Fernanda N.",
+   "rating": 5,
+   "date": "2026-11-18",
+   "verified": true,
+   "text": "been using them daily for a month. The microphone is the weak point, I sound far away in meetings. Support replaced my unit with no hassle. They fall out when I run, I have small ears. Sound is great for the price, punchy bass and clear vocals. Easily lasts a full workday."
+  },
+  {
+   "id": 187,
+   "author": "Mateo T.",
+   "rating": 1,
+   "date": "2026-11-18",
+   "verified": true,
+   "text": "The case lid got loose after a few weeks. Left bud drops out randomly after the September update. Sound is pretty flat, not much bass. Touch controls trigger by accident when adjusting the fit. The case drains even when I am not using them."
+  },
+  {
+   "id": 264,
+   "author": "Sebastián P.",
+   "rating": 3,
+   "date": "2026-11-18",
+   "verified": false,
+   "text": "La tapa del estuche quedó floja a las pocas semanas. Esperaba más calidad de sonido, son correctos y nada más. Cargo el estuche una vez por semana y listo. Si arreglan eso, serían perfectos!!"
+  },
+  {
+   "id": 332,
+   "author": "Julián I.",
+   "rating": 2,
+   "date": "2026-11-18",
+   "verified": false,
+   "text": "El sonido es bastante plano, le faltan graves. La tapa del estuche quedó floja a las pocas semanas. Con la cancelación de ruido activada la batería no pasa de 4 horas."
+  },
+  {
+   "id": 335,
+   "author": "Ana J.",
+   "rating": 5,
+   "date": "2026-11-18",
+   "verified": false,
+   "text": "La app permite ajustar el ecualizador y los controles táctiles. El estuche entra en cualquier bolsillo. No se me caen ni corriendo."
+  },
+  {
+   "id": 449,
+   "author": "Ana Z.",
+   "rating": 5,
+   "date": "2026-11-18",
+   "verified": true,
+   "text": "Vienen tres tamaños de almohadillas y con las chicas me quedan perfectos. Muy buena compra 👌"
+  },
+  {
+   "id": 457,
+   "author": "Juan R.",
+   "rating": 2,
+   "date": "2026-11-18",
+   "verified": true,
+   "text": "después de una hora me empiezan a molestar los oídos."
+  },
+  {
+   "id": 477,
+   "author": "Ricardo A.",
+   "rating": 5,
+   "date": "2026-11-18",
+   "verified": true,
+   "text": "Los uso todos los días desde hace un mes. La carga rápida funciona: 10 minutos y tengo para una hora. El micrófono capta todo el ruido de alrededor, en la calle es imposible hablar. Desde la última actualización el auricular izquierdo se desconecta solo cada tanto. Los recomiendo."
+  },
+  {
+   "id": 17,
+   "author": "Felipe P.",
+   "rating": 4,
+   "date": "2026-11-17",
+   "verified": true,
+   "text": "Been using them daily for a month. Great value for the money. They get uncomfortable after an hour."
+  },
+  {
+   "id": 83,
+   "author": "Juan R.",
+   "rating": 1,
+   "date": "2026-11-17",
+   "verified": true,
+   "text": "Qué decepción. Ni con las almohadillas más chicas quedan firmes, se salen solos. El auricular izquierdo se desconecta y tengo que guardarlo en el estuche para que vuelva. El micrófono capta todo el ruido de alrededor, en la calle es imposible hablar. Después de tres meses la batería dura bastante menos que al principio."
+  },
+  {
+   "id": 122,
+   "author": "Kevin F.",
+   "rating": 4,
+   "date": "2026-11-17",
+   "verified": true,
+   "text": "Se me caen al correr, tengo las orejas chicas. La app permite ajustar el ecualizador y los controles táctiles. Por este precio no se puede pedir más. Volvería a comprarlos."
+  },
+  {
+   "id": 322,
+   "author": "Chris O.",
+   "rating": 5,
+   "date": "2026-11-17",
+   "verified": true,
+   "text": "El modo ambiente es útil para escuchar los anuncios en el metro. 10/10."
+  },
+  {
+   "id": 382,
+   "author": "Emilio P.",
+   "rating": 5,
+   "date": "2026-11-17",
+   "verified": true,
+   "text": "Los compré para el gimnasio. El sonido es muy bueno, los graves se sienten sin tapar las voces. Vienen tres tamaños de almohadillas y con las chicas me quedan perfectos. Por este precio no se puede pedir más. Los recomiendo."
+  },
+  {
+   "id": 499,
+   "author": "Laura L.",
+   "rating": 5,
+   "date": "2026-11-17",
+   "verified": true,
+   "text": "Funcionaban perfecto hasta la actualización de septiembre, ahora el izquierdo pierde la conexión. El estuche es lindo y cierra con un imán firme. La tienda respondió rapidísimo por WhatsApp. La calidad de audio me sorprendió, mucho mejor que mis auriculares anteriores."
+  },
+  {
+   "id": 189,
+   "author": "Tomás O.",
+   "rating": 5,
+   "date": "2026-11-16",
+   "verified": true,
+   "text": "los uso todos los días desde hace un mes. Suenan claros y con buen volumen, en el gimnasio los subo a la mitad y alcanza. El envío llegó en dos días, bien empacado. Muy buena compra 👌"
+  },
+  {
+   "id": 252,
+   "author": "Megan V.",
+   "rating": 4,
+   "date": "2026-11-16",
+   "verified": false,
+   "text": "Cargo el estuche una vez por semana y listo. El modo ambiente es útil para escuchar los anuncios en el metro. El sonido es muy bueno, los graves se sienten sin tapar las voces."
+  },
+  {
+   "id": 372,
+   "author": "Fernanda B.",
+   "rating": 4,
+   "date": "2026-11-16",
+   "verified": false,
+   "text": "La batería dura todo el día, unas 6 horas seguidas y con el estuche me alcanza para la semana. El sonido es muy bueno, los graves se sienten sin tapar las voces. El izquierdo se corta varias veces al día desde que actualicé el firmware."
+  },
+  {
+   "id": 388,
+   "author": "Gabriela I.",
+   "rating": 4,
+   "date": "2026-11-16",
+   "verified": true,
+   "text": "¡Me encantaron! La cancelación de ruido funciona bien en el bus y en la oficina. No se me caen ni corriendo. El envío llegó en dos días, bien empacado. Muy buena compra 👌"
+  },
+  {
+   "id": 491,
+   "author": "Sofía G.",
+   "rating": 3,
+   "date": "2026-11-16",
+   "verified": true,
+   "text": "They distort a bit at high volume. Since the latest firmware update the left earbud keeps disconnecting. People can barely hear me on calls, especially outside. Very comfortable, I wear them for hours. If they fix that, they would be great."
+  },
+  {
+   "id": 500,
+   "author": "Julián L.",
+   "rating": 4,
+   "date": "2026-11-16",
+   "verified": false,
+   "text": "Segunda vez que compro en esta tienda. El estuche se raya muy fácil. Envío rápido y la caja en perfecto estado. 10/10."
+  },
+  {
+   "id": 1,
+   "author": "Laura L.",
+   "rating": 5,
+   "date": "2026-11-15",
+   "verified": true,
+   "text": "En las llamadas no me escuchan bien, sobre todo en la calle o con viento. El estuche es lindo y cierra con un imán firme. Para el precio suenan increíble, escucho podcasts y música sin problema."
+  },
+  {
+   "id": 18,
+   "author": "Gabriela I.",
+   "rating": 5,
+   "date": "2026-11-15",
+   "verified": true,
+   "text": "suenan claros y con buen volumen, en el gimnasio los subo a la mitad y alcanza. Son cómodos, los uso horas sin que me duelan los oídos. La batería dura todo el día, unas 6 horas seguidas y con el estuche me alcanza para la semana."
+  },
+  {
+   "id": 136,
+   "author": "Alejandro M.",
+   "rating": 4,
+   "date": "2026-11-15",
+   "verified": true,
+   "text": "Por este precio no se puede pedir más. La batería rinde muchísimo, los uso en el bus ida y vuelta y sobra. Después de una hora me empiezan a molestar los oídos. Muy buena compra 👌"
+  },
+  {
+   "id": 151,
+   "author": "Tomás O.",
+   "rating": 4,
+   "date": "2026-11-15",
+   "verified": true,
+   "text": "Muy contento con la compra. La batería dura todo el día, unas 6 horas seguidas y con el estuche me alcanza para la semana. No se me caen ni corriendo. Envío rápido y la caja en perfecto estado."
+  },
+  {
+   "id": 307,
+   "author": "Nicolás P.",
+   "rating": 1,
+   "date": "2026-11-15",
+   "verified": true,
+   "text": "qué decepción. El estuche entra en cualquier bolsillo. El sonido es muy bueno, los graves se sienten sin tapar las voces. El auricular izquierdo se desconecta y tengo que guardarlo en el estuche para que vuelva."
+  },
+  {
+   "id": 344,
+   "author": "Camila D.",
+   "rating": 4,
+   "date": "2026-11-15",
+   "verified": true,
+   "text": "Muy contento con la compra. La cancelación de ruido funciona bien en el bus y en la oficina. Mis compañeros se quejan de que en las reuniones sueno como en un túnel. Tuve un problema con el izquierdo y soporte me cambió la unidad sin vueltas."
+  },
+  {
+   "id": 431,
+   "author": "Tomás B.",
+   "rating": 2,
+   "date": "2026-11-15",
+   "verified": true,
+   "text": "Después de tres meses la batería dura bastante menos que al principio. Tardaron 12 días en llegar a Medellín, el seguimiento no se actualizaba. Desde la última actualización el auricular izquierdo se desconecta solo cada tanto. Excelente relación calidad-precio. Mis compañeros se quejan de que en las reuniones sueno como en un túnel. Una lástima."
+  },
+  {
+   "id": 488,
+   "author": "Martín S.",
+   "rating": 1,
+   "date": "2026-11-15",
+   "verified": true,
+   "text": "Excelente relación calidad-precio. Escribí a soporte por el problema y nunca me respondieron. Después de tres meses la batería dura bastante menos que al principio. Voy a pedir la devolución."
+  },
+  {
+   "id": 38,
+   "author": "Pablo J.",
+   "rating": 4,
+   "date": "2026-11-14",
+   "verified": true,
+   "text": "¡Me encantaron! El izquierdo se corta varias veces al día desde que actualicé el firmware. La batería dura todo el día, unas 6 horas seguidas y con el estuche me alcanza para la semana. Los compré en oferta y valen cada peso. Los recomiendo."
+  },
+  {
+   "id": 41,
+   "author": "David N.",
+   "rating": 3,
+   "date": "2026-11-14",
+   "verified": true,
+   "text": "Los uso para trabajar desde casa. La cancelación de ruido funciona bien en el bus y en la oficina. Los compré en oferta y valen cada peso. Cargo el estuche una vez por semana y listo. La calidad de audio me sorprendió, mucho mejor que mis auriculares anteriores. Si arreglan eso, serían perfectos."
+  },
+  {
+   "id": 99,
+   "author": "Camila I.",
+   "rating": 5,
+   "date": "2026-11-14",
+   "verified": false,
+   "text": "¡Me encantaron! Excelente relación calidad-precio. El estuche es lindo y cierra con un imán firme."
+  },
+  {
+   "id": 106,
+   "author": "Fernanda C.",
+   "rating": 4,
+   "date": "2026-11-14",
+   "verified": true,
+   "text": "Llevo dos semanas con ellos. El sonido es bastante plano, le faltan graves. Desde la última actualización el auricular izquierdo se desconecta solo cada tanto. El envío se demoró muchísimo más de lo que decía la página. Volvería a comprarlos."
+  },
+  {
+   "id": 244,
+   "author": "Sara A.",
+   "rating": 5,
+   "date": "2026-11-14",
+   "verified": true,
+   "text": "La cancelación de ruido funciona bien en el bus y en la oficina. Tuve un problema con el izquierdo y soporte me cambió la unidad sin vueltas. Volvería a comprarlos."
+  },
+  {
+   "id": 37,
+   "author": "David Z.",
+   "rating": 5,
+   "date": "2026-11-13",
+   "verified": true,
+   "text": "Been using them daily for a month. Noise cancelling works well on the bus. Left bud drops out randomly after the September update. The app lets you tweak the EQ and touch controls. Would buy again."
+  },
+  {
+   "id": 137,
+   "author": "Valentina C.",
+   "rating": 4,
+   "date": "2026-11-13",
+   "verified": true,
+   "text": "¡Me encantaron! La app permite ajustar el ecualizador y los controles táctiles. Llegó antes de lo prometido. 10/10!!"
+  },
+  {
+   "id": 145,
+   "author": "Camila I.",
+   "rating": 4,
+   "date": "2026-11-13",
+   "verified": false,
+   "text": "La tapa del estuche quedó floja a las pocas semanas. Cargo el estuche una vez por semana y listo. Los recomiendo."
+  },
+  {
+   "id": 319,
+   "author": "Carolina Z.",
+   "rating": 5,
+   "date": "2026-11-13",
+   "verified": true,
+   "text": "Muy contento con la compra. La carga rápida funciona: 10 minutos y tengo para una hora. Envío rápido y la caja en perfecto estado. Los recomiendo."
+  },
+  {
+   "id": 338,
+   "author": "Diego D.",
+   "rating": 5,
+   "date": "2026-11-13",
+   "verified": true,
+   "text": "Mis compañeros se quejan de que en las reuniones sueno como en un túnel. Desde la última actualización el auricular izquierdo se desconecta solo cada tanto. Llegó antes de lo prometido. Vienen tres tamaños de almohadillas y con las chicas me quedan perfectos!!"
+  },
+  {
+   "id": 342,
+   "author": "Paula M.",
+   "rating": 4,
+   "date": "2026-11-13",
+   "verified": true,
+   "text": "la batería rinde muchísimo, los uso en el bus ida y vuelta y sobra. Los compré en oferta y valen cada peso."
+  },
+  {
+   "id": 472,
+   "author": "Isabella B.",
+   "rating": 5,
+   "date": "2026-11-13",
+   "verified": true,
+   "text": "Son cómodos, los uso horas sin que me duelan los oídos. El sonido es muy bueno, los graves se sienten sin tapar las voces."
+  },
+  {
+   "id": 150,
+   "author": "Jimena J.",
+   "rating": 4,
+   "date": "2026-11-12",
+   "verified": true,
+   "text": "Los compré para el gimnasio. Los controles táctiles se activan solos cuando me acomodo el auricular. La calidad de audio me sorprendió, mucho mejor que mis auriculares anteriores. Vienen tres tamaños de almohadillas y con las chicas me quedan perfectos."
+  },
+  {
+   "id": 180,
+   "author": "Juan I.",
+   "rating": 5,
+   "date": "2026-11-12",
+   "verified": false,
+   "text": "Envío rápido y la caja en perfecto estado. Cargo el estuche una vez por semana y listo. Volvería a comprarlos."
+  },
+  {
+   "id": 354,
+   "author": "Sofía J.",
+   "rating": 4,
+   "date": "2026-11-12",
+   "verified": true,
+   "text": "Son un poco grandes, en mis orejas no terminan de calzar bien. Después de tres meses la batería dura bastante menos que al principio. Con la cancelación de ruido se escucha un siseo leve. Volvería a comprarlos."
+  },
+  {
+   "id": 483,
+   "author": "Emilio P.",
+   "rating": 5,
+   "date": "2026-11-12",
+   "verified": true,
+   "text": "Los uso todos los días desde hace un mes. En las llamadas no me escuchan bien, sobre todo en la calle o con viento. El izquierdo se corta varias veces al día desde que actualicé el firmware. No se me caen ni corriendo. Llegó antes de lo prometido."
+  },
+  {
+   "id": 79,
+   "author": "Fernanda P.",
+   "rating": 3,
+   "date": "2026-11-11",
+   "verified": true,
+   "text": "A volumen alto distorsionan un poco. Por el precio, están bien."
+  },
+  {
+   "id": 102,
+   "author": "Paula G.",
+   "rating": 5,
+   "date": "2026-11-11",
+   "verified": true,
+   "text": "No se me caen ni corriendo. Excelente relación calidad-precio. El estuche es lindo y cierra con un imán firme. Muy buena compra 👌"
+  },
+  {
+   "id": 346,
+   "author": "Julián S.",
+   "rating": 4,
+   "date": "2026-11-11",
+   "verified": true,
+   "text": "El envío se demoró muchísimo más de lo que decía la página. La tapa del estuche quedó floja a las pocas semanas. Volvería a comprarlos."
+  },
+  {
+   "id": 399,
+   "author": "Julián B.",
+   "rating": 5,
+   "date": "2026-11-11",
+   "verified": true,
+   "text": "Segunda vez que compro en esta tienda. Son cómodos, los uso horas sin que me duelan los oídos. Suenan claros y con buen volumen, en el gimnasio los subo a la mitad y alcanza."
+  },
+  {
+   "id": 195,
+   "author": "Sofía Z.",
+   "rating": 1,
+   "date": "2026-11-10",
+   "verified": true,
+   "text": "El envío tardó casi dos semanas, y nadie me avisaba nada."
+  },
+  {
+   "id": 196,
+   "author": "Pablo R.",
+   "rating": 5,
+   "date": "2026-11-10",
+   "verified": true,
+   "text": "¡Me encantaron! Suenan claros y con buen volumen, en el gimnasio los subo a la mitad y alcanza. La carga rápida funciona: 10 minutos y tengo para una hora. El modo ambiente es útil para escuchar los anuncios en el metro. Desde la última actualización el auricular izquierdo se desconecta solo cada tanto."
+  },
+  {
+   "id": 277,
+   "author": "Sofía C.",
+   "rating": 2,
+   "date": "2026-11-10",
+   "verified": true,
+   "text": "Con la cancelación de ruido se escucha un siseo leve. No los volvería a comprar."
+  },
+  {
+   "id": 293,
+   "author": "Carolina M.",
+   "rating": 3,
+   "date": "2026-11-10",
+   "verified": true,
+   "text": "Cargo el estuche una vez por semana y listo. El envío llegó en dos días, bien empacado. En las llamadas no me escuchan bien, sobre todo en la calle o con viento!!"
+  },
+  {
+   "id": 146,
+   "author": "Kevin E.",
+   "rating": 4,
+   "date": "2026-11-09",
+   "verified": true,
+   "text": "Los compré para el gimnasio. La app permite ajustar el ecualizador y los controles táctiles. Para el precio suenan increíble, escucho podcasts y música sin problema. Volvería a comprarlos."
+  },
+  {
+   "id": 166,
+   "author": "Andrés L.",
+   "rating": 5,
+   "date": "2026-11-09",
+   "verified": true,
+   "text": "llevo dos semanas con ellos. La calidad de audio me sorprendió, mucho mejor que mis auriculares anteriores. La batería dura todo el día, unas 6 horas seguidas y con el estuche me alcanza para la semana. Los recomiendo."
+  },
+  {
+   "id": 375,
+   "author": "Nicolás B.",
+   "rating": 5,
+   "date": "2026-11-09",
+   "verified": true,
+   "text": "Muy contento con la compra. Vienen tres tamaños de almohadillas y con las chicas me quedan perfectos. Por este precio no se puede pedir más. Volvería a comprarlos."
+  },
+  {
+   "id": 420,
+   "author": "David O.",
+   "rating": 2,
+   "date": "2026-11-09",
+   "verified": true,
+   "text": "Los compré con muchas expectativas. El auricular izquierdo se desconecta y tengo que guardarlo en el estuche para que vuelva. El estuche entra en cualquier bolsillo. Tuve un problema con el izquierdo y soporte me cambió la unidad sin vueltas."
+  },
+  {
+   "id": 430,
+   "author": "Alejandro R.",
+   "rating": 5,
+   "date": "2026-11-09",
+   "verified": true,
+   "text": "Great value for the money. Noise cancelling works well on the bus."
+  },
+  {
+   "id": 110,
+   "author": "Gabriela P.",
+   "rating": 3,
+   "date": "2026-11-08",
+   "verified": false,
+   "text": "Los uso para trabajar desde casa. El auricular izquierdo se desconecta y tengo que guardarlo en el estuche para que vuelva. Son cómodos, los uso horas sin que me duelan los oídos."
+  },
+  {
+   "id": 115,
+   "author": "Sofía G.",
+   "rating": 5,
+   "date": "2026-11-08",
+   "verified": true,
+   "text": "Muy contento con la compra. La batería rinde muchísimo, los uso en el bus ida y vuelta y sobra. Son cómodos, los uso horas sin que me duelan los oídos. Para el precio suenan increíble, escucho podcasts y música sin problema. Volvería a comprarlos."
+  },
+  {
+   "id": 173,
+   "author": "Diego T.",
+   "rating": 5,
+   "date": "2026-11-08",
+   "verified": true,
+   "text": "Para el precio suenan increíble, escucho podcasts y música sin problema. Mis compañeros se quejan de que en las reuniones sueno como en un túnel."
+  },
+  {
+   "id": 205,
+   "author": "Mateo A.",
+   "rating": 5,
+   "date": "2026-11-08",
+   "verified": false,
+   "text": "Been using them daily for a month. Shipping was fast, arrived in two days."
+  },
+  {
+   "id": 222,
+   "author": "Camila V.",
+   "rating": 1,
+   "date": "2026-11-08",
+   "verified": true,
+   "text": "Qué decepción. El sonido es bastante plano, le faltan graves. El izquierdo se corta varias veces al día desde que actualicé el firmware. Con la cancelación de ruido activada la batería no pasa de 4 horas. Vienen tres tamaños de almohadillas y con las chicas me quedan perfectos. Excelente relación calidad-precio. Una lástima."
+  },
+  {
+   "id": 363,
+   "author": "Felipe J.",
+   "rating": 3,
+   "date": "2026-11-08",
+   "verified": true,
+   "text": "la carga rápida funciona: 10 minutos y tengo para una hora. La calidad de audio me sorprendió, mucho mejor que mis auriculares anteriores. El micrófono capta todo el ruido de alrededor, en la calle es imposible hablar."
+  },
+  {
+   "id": 418,
+   "author": "Kevin N.",
+   "rating": 3,
+   "date": "2026-11-08",
+   "verified": false,
+   "text": "La cancelación de ruido es bastante floja, no esperen milagros. Llegó antes de lo prometido. La batería del estuche se descarga sola aunque no los use."
+  },
+  {
+   "id": 455,
+   "author": "Isabella P.",
+   "rating": 5,
+   "date": "2026-11-08",
+   "verified": true,
+   "text": "Los compré para el gimnasio. Para el precio suenan increíble, escucho podcasts y música sin problema. El auricular izquierdo se desconecta y tengo que guardarlo en el estuche para que vuelva."
+  },
+  {
+   "id": 209,
+   "author": "Daniela T.",
+   "rating": 1,
+   "date": "2026-11-07",
+   "verified": true,
+   "text": "A volumen alto distorsionan un poco. Con la cancelación de ruido activada la batería no pasa de 4 horas. Por lo que cuestan esperaba mejor calidad. La cancelación de ruido es bastante floja, no esperen milagros. Voy a pedir la devolución."
+  },
+  {
+   "id": 241,
+   "author": "Felipe P.",
+   "rating": 4,
+   "date": "2026-11-07",
+   "verified": false,
+   "text": "Los uso todos los días desde hace un mes. La batería dura todo el día, unas 6 horas seguidas y con el estuche me alcanza para la semana."
+  },
+  {
+   "id": 281,
+   "author": "Ana C.",
+   "rating": 5,
+   "date": "2026-11-07",
+   "verified": true,
+   "text": "Tuve un problema con el izquierdo y soporte me cambió la unidad sin vueltas. Envío rápido y la caja en perfecto estado. 10/10."
+  },
+  {
+   "id": 284,
+   "author": "Andrés V.",
+   "rating": 1,
+   "date": "2026-11-07",
+   "verified": true,
+   "text": "Los compré con muchas expectativas. Funcionaban perfecto hasta la actualización de septiembre, ahora el izquierdo pierde la conexión. Después de tres meses la batería dura bastante menos que al principio."
+  },
+  {
+   "id": 51,
+   "author": "Emily L.",
+   "rating": 4,
+   "date": "2026-11-06",
+   "verified": true,
+   "text": "Los compré para el gimnasio. Llegó antes de lo prometido. Escribí a soporte por el problema y nunca me respondieron. La app pide crear cuenta solo para cambiar el ecualizador."
+  },
+  {
+   "id": 87,
+   "author": "Chris H.",
+   "rating": 4,
+   "date": "2026-11-06",
+   "verified": false,
+   "text": "Segunda vez que compro en esta tienda. El modo ambiente es útil para escuchar los anuncios en el metro. La batería del estuche se descarga sola aunque no los use. El sonido es bastante plano, le faltan graves. Volvería a comprarlos."
+  },
+  {
+   "id": 112,
+   "author": "David H.",
+   "rating": 4,
+   "date": "2026-11-06",
+   "verified": false,
+   "text": "Desde la última actualización el auricular izquierdo se desconecta solo cada tanto. La batería dura todo el día, unas 6 horas seguidas y con el estuche me alcanza para la semana. Son un poco grandes, en mis orejas no terminan de calzar bien."
+  },
+  {
+   "id": 274,
+   "author": "Fernanda Z.",
+   "rating": 5,
+   "date": "2026-11-06",
+   "verified": false,
+   "text": "Los uso todos los días desde hace un mes. La app permite ajustar el ecualizador y los controles táctiles. Para el precio suenan increíble, escucho podcasts y música sin problema. Volvería a comprarlos."
+  },
+  {
+   "id": 275,
+   "author": "Paula A.",
+   "rating": 4,
+   "date": "2026-11-06",
+   "verified": true,
+   "text": "los uso todos los días desde hace un mes. Son cómodos, los uso horas sin que me duelan los oídos. Llegó antes de lo prometido. Volvería a comprarlos."
+  },
+  {
+   "id": 426,
+   "author": "Camila D.",
+   "rating": 3,
+   "date": "2026-11-06",
+   "verified": true,
+   "text": "Para el precio suenan increíble, escucho podcasts y música sin problema. Los controles táctiles se activan solos cuando me acomodo el auricular."
+  },
+  {
+   "id": 42,
+   "author": "Sara I.",
+   "rating": 1,
+   "date": "2026-11-05",
+   "verified": true,
+   "text": "Llevo un mes usándolos y no estoy conforme. El envío tardó casi dos semanas, y nadie me avisaba nada. Se me caen al correr, tengo las orejas chicas. No los volvería a comprar."
+  },
+  {
+   "id": 69,
+   "author": "Carolina E.",
+   "rating": 5,
+   "date": "2026-11-05",
+   "verified": true,
+   "text": "Muy contento con la compra. El estuche entra en cualquier bolsillo. Para el precio suenan increíble, escucho podcasts y música sin problema. No se me caen ni corriendo. Envío rápido y la caja en perfecto estado."
+  },
+  {
+   "id": 125,
+   "author": "Megan L.",
+   "rating": 3,
+   "date": "2026-11-05",
+   "verified": true,
+   "text": "El micrófono es lo peor: en las videollamadas del trabajo me dicen que sueno lejos. El estuche es grande para el bolsillo del jean. Les doy tres estrellas por ahora."
+  },
+  {
+   "id": 133,
+   "author": "David I.",
+   "rating": 3,
+   "date": "2026-11-05",
+   "verified": true,
+   "text": "La caja llegó aplastada, por suerte los auriculares estaban bien. Vienen tres tamaños de almohadillas y con las chicas me quedan perfectos. El estuche se raya muy fácil. Esperaba más calidad de sonido, son correctos y nada más. Les doy tres estrellas por ahora."
+  },
+  {
+   "id": 188,
+   "author": "Mariana F.",
+   "rating": 1,
+   "date": "2026-11-05",
+   "verified": true,
+   "text": "Noise cancelling is weak, don’t expect miracles. The case is too bulky for jeans pockets. Since the latest firmware update the left earbud keeps disconnecting."
+  },
+  {
+   "id": 206,
+   "author": "Camila L.",
+   "rating": 1,
+   "date": "2026-11-05",
+   "verified": true,
+   "text": "No los recomiendo. Llegó antes de lo prometido. Hay opciones más baratas que hacen lo mismo. El auricular izquierdo se desconecta y tengo que guardarlo en el estuche para que vuelva. No los volvería a comprar."
+  },
+  {
+   "id": 289,
+   "author": "Sara A.",
+   "rating": 3,
+   "date": "2026-11-05",
+   "verified": true,
+   "text": "Se me caen al correr, tengo las orejas chicas. Mis compañeros se quejan de que en las reuniones sueno como en un túnel. Funcionaban perfecto hasta la actualización de septiembre, ahora el izquierdo pierde la conexión. La cancelación de ruido es bastante floja, no esperen milagros."
+  },
+  {
+   "id": 331,
+   "author": "Sofía G.",
+   "rating": 2,
+   "date": "2026-11-05",
+   "verified": true,
+   "text": "el auricular izquierdo se desconecta y tengo que guardarlo en el estuche para que vuelva. La cancelación de ruido es bastante floja, no esperen milagros. Se me caen al correr, tengo las orejas chicas. No los volvería a comprar."
+  },
+  {
+   "id": 468,
+   "author": "Natalia D.",
+   "rating": 5,
+   "date": "2026-11-05",
+   "verified": true,
+   "text": "Llevo dos semanas con ellos. Funcionaban perfecto hasta la actualización de septiembre, ahora el izquierdo pierde la conexión. Cargo el estuche una vez por semana y listo. La app permite ajustar el ecualizador y los controles táctiles."
+  },
+  {
+   "id": 8,
+   "author": "Carolina T.",
+   "rating": 4,
+   "date": "2026-11-04",
+   "verified": true,
+   "text": "Audio quality surprised me, much better than my old earbuds. Recommended."
+  },
+  {
+   "id": 181,
+   "author": "Tomás H.",
+   "rating": 4,
+   "date": "2026-11-04",
+   "verified": false,
+   "text": "El modo ambiente es útil para escuchar los anuncios en el metro. Hay opciones más baratas que hacen lo mismo. Tuve un problema con el izquierdo y soporte me cambió la unidad sin vueltas!!"
+  },
+  {
+   "id": 268,
+   "author": "Emilio E.",
+   "rating": 4,
+   "date": "2026-11-04",
+   "verified": true,
+   "text": "El sonido es muy bueno, los graves se sienten sin tapar las voces. Hay opciones más baratas que hacen lo mismo. Para llamadas no sirven mucho, termino sacando el celular. Tuve un problema con el izquierdo y soporte me cambió la unidad sin vueltas. 10/10."
+  },
+  {
+   "id": 39,
+   "author": "Santiago B.",
+   "rating": 4,
+   "date": "2026-11-03",
+   "verified": true,
+   "text": "Los compré para el gimnasio. La tapa del estuche quedó floja a las pocas semanas. La cancelación de ruido funciona bien en el bus y en la oficina. Son cómodos, los uso horas sin que me duelan los oídos."
+  },
+  {
+   "id": 86,
+   "author": "Lucía O.",
+   "rating": 2,
+   "date": "2026-11-03",
+   "verified": true,
+   "text": "Por lo que cuestan esperaba mejor calidad. El micrófono es lo peor: en las videollamadas del trabajo me dicen que sueno lejos. La cancelación de ruido funciona bien en el bus y en la oficina. Desde la última actualización el auricular izquierdo se desconecta solo cada tanto. Voy a pedir la devolución."
+  },
+  {
+   "id": 126,
+   "author": "Julián H.",
+   "rating": 1,
+   "date": "2026-11-03",
+   "verified": false,
+   "text": "Los compré con muchas expectativas. El auricular izquierdo se desconecta y tengo que guardarlo en el estuche para que vuelva. Con la cancelación de ruido activada la batería no pasa de 4 horas. La tapa del estuche quedó floja a las pocas semanas. Los compré en oferta y valen cada peso."
+  },
+  {
+   "id": 300,
+   "author": "Kevin B.",
+   "rating": 5,
+   "date": "2026-11-03",
+   "verified": true,
+   "text": "La app permite ajustar el ecualizador y los controles táctiles. Para el precio suenan increíble, escucho podcasts y música sin problema."
+  },
+  {
+   "id": 155,
+   "author": "Pablo F.",
+   "rating": 1,
+   "date": "2026-11-02",
+   "verified": true,
+   "text": "El izquierdo se corta varias veces al día desde que actualicé el firmware. Con la cancelación de ruido se escucha un siseo leve. Excelente relación calidad-precio. A volumen alto distorsionan un poco."
+  },
+  {
+   "id": 345,
+   "author": "Fernanda V.",
+   "rating": 2,
+   "date": "2026-11-02",
+   "verified": true,
+   "text": "El izquierdo se corta varias veces al día desde que actualicé el firmware. Se me caen al correr, tengo las orejas chicas. Con la cancelación de ruido activada la batería no pasa de 4 horas."
+  },
+  {
+   "id": 67,
+   "author": "Sofía Z.",
+   "rating": 5,
+   "date": "2026-11-01",
+   "verified": true,
+   "text": "Suenan claros y con buen volumen, en el gimnasio los subo a la mitad y alcanza."
+  },
+  {
+   "id": 77,
+   "author": "Valentina V.",
+   "rating": 5,
+   "date": "2026-11-01",
+   "verified": true,
+   "text": "Los compré en oferta y valen cada peso. La app permite ajustar el ecualizador y los controles táctiles. La batería dura todo el día, unas 6 horas seguidas y con el estuche me alcanza para la semana. Volvería a comprarlos."
+  },
+  {
+   "id": 88,
+   "author": "Ana R.",
+   "rating": 5,
+   "date": "2026-11-01",
+   "verified": true,
+   "text": "Been using them daily for a month. Shipping took almost two weeks with no tracking updates. Easily lasts a full workday. The microphone is the weak point, I sound far away in meetings. Would buy again."
+  },
+  {
+   "id": 54,
+   "author": "Santiago I.",
+   "rating": 3,
+   "date": "2026-10-31",
+   "verified": true,
+   "text": "Los uso para trabajar desde casa. La cancelación de ruido es bastante floja, no esperen milagros. Desde la última actualización el auricular izquierdo se desconecta solo cada tanto. Tardaron 12 días en llegar a Medellín, el seguimiento no se actualizaba. Para llamadas no sirven mucho, termino sacando el celular. La batería del estuche se descarga sola aunque no los use. Si arreglan eso, serían perfectos."
+  },
+  {
+   "id": 163,
+   "author": "Santiago F.",
+   "rating": 5,
+   "date": "2026-10-31",
+   "verified": true,
+   "text": "Segunda vez que compro en esta tienda. El envío llegó en dos días, bien empacado."
+  },
+  {
+   "id": 263,
+   "author": "Valentina S.",
+   "rating": 1,
+   "date": "2026-10-31",
+   "verified": true,
+   "text": "Los compré con muchas expectativas. Con la cancelación de ruido activada la batería no pasa de 4 horas. Después de una hora me empiezan a molestar los oídos. Voy a pedir la devolución."
+  },
+  {
+   "id": 288,
+   "author": "Megan Z.",
+   "rating": 3,
+   "date": "2026-10-31",
+   "verified": true,
+   "text": "Los uso para trabajar desde casa. Con la cancelación de ruido se escucha un siseo leve. Excelente relación calidad-precio. El izquierdo se corta varias veces al día desde que actualicé el firmware. La caja llegó aplastada, por suerte los auriculares estaban bien."
+  },
+  {
+   "id": 433,
+   "author": "David R.",
+   "rating": 4,
+   "date": "2026-10-31",
+   "verified": true,
+   "text": "El sonido es muy bueno, los graves se sienten sin tapar las voces. La app permite ajustar el ecualizador y los controles táctiles. No se me caen ni corriendo!!"
+  },
+  {
+   "id": 134,
+   "author": "Natalia O.",
+   "rating": 5,
+   "date": "2026-10-30",
+   "verified": false,
+   "text": "los uso todos los días desde hace un mes. La batería dura todo el día, unas 6 horas seguidas y con el estuche me alcanza para la semana. Llegó antes de lo prometido. El auricular izquierdo se desconecta y tengo que guardarlo en el estuche para que vuelva."
+  },
+  {
+   "id": 328,
+   "author": "Chris F.",
+   "rating": 5,
+   "date": "2026-10-30",
+   "verified": true,
+   "text": "Los compré para el gimnasio. Cargo el estuche una vez por semana y listo. La tienda respondió rapidísimo por WhatsApp. Los compré en oferta y valen cada peso. El micrófono capta todo el ruido de alrededor, en la calle es imposible hablar."
+  },
+  {
+   "id": 408,
+   "author": "Juan D.",
+   "rating": 5,
+   "date": "2026-10-30",
+   "verified": true,
+   "text": "Shipping was fast, arrived in two days. The case feels solid and the magnet is strong. Would buy again."
+  },
+  {
+   "id": 171,
+   "author": "Jimena D.",
+   "rating": 3,
+   "date": "2026-10-29",
+   "verified": true,
+   "text": "Tienen cosas buenas y cosas malas. Hay opciones más baratas que hacen lo mismo. La caja llegó aplastada, por suerte los auriculares estaban bien. El auricular izquierdo se desconecta y tengo que guardarlo en el estuche para que vuelva. El estuche es lindo y cierra con un imán firme. Les doy tres estrellas por ahora."
+  },
+  {
+   "id": 480,
+   "author": "Lucía O.",
+   "rating": 4,
+   "date": "2026-10-29",
+   "verified": false,
+   "text": "La batería rinde muchísimo, los uso en el bus ida y vuelta y sobra. El envío tardó casi dos semanas, y nadie me avisaba nada."
+  },
+  {
+   "id": 97,
+   "author": "Tomás P.",
+   "rating": 5,
+   "date": "2026-10-28",
+   "verified": true,
+   "text": "¡Me encantaron! El estuche es lindo y cierra con un imán firme. Suenan claros y con buen volumen, en el gimnasio los subo a la mitad y alcanza."
+  },
+  {
+   "id": 320,
+   "author": "Mateo L.",
+   "rating": 4,
+   "date": "2026-10-28",
+   "verified": true,
+   "text": "El estuche es grande para el bolsillo del jean. Con la cancelación de ruido activada la batería no pasa de 4 horas."
+  },
+  {
+   "id": 436,
+   "author": "Julián H.",
+   "rating": 4,
+   "date": "2026-10-28",
+   "verified": false,
+   "text": "Los uso todos los días desde hace un mes. La app permite ajustar el ecualizador y los controles táctiles. Envío rápido y la caja en perfecto estado. El estuche es lindo y cierra con un imán firme. Esperaba más calidad de sonido, son correctos y nada más. Volvería a comprarlos."
+  },
+  {
+   "id": 451,
+   "author": "Julián Z.",
+   "rating": 1,
+   "date": "2026-10-28",
+   "verified": false,
+   "text": "Pretty disappointed. The microphone is the weak point, I sound far away in meetings. Overpriced for what you get. Not buying this brand again."
+  },
+  {
+   "id": 53,
+   "author": "Emily H.",
+   "rating": 4,
+   "date": "2026-10-27",
+   "verified": true,
+   "text": "Llegó antes de lo prometido. La batería rinde muchísimo, los uso en el bus ida y vuelta y sobra. La tapa del estuche quedó floja a las pocas semanas."
+  },
+  {
+   "id": 267,
+   "author": "Isabella G.",
+   "rating": 1,
+   "date": "2026-10-27",
+   "verified": true,
+   "text": "La batería del estuche se descarga sola aunque no los use. El izquierdo se corta varias veces al día desde que actualicé el firmware. El micrófono es lo peor: en las videollamadas del trabajo me dicen que sueno lejos. Por lo que cuestan esperaba mejor calidad."
+  },
+  {
+   "id": 359,
+   "author": "Gabriela C.",
+   "rating": 5,
+   "date": "2026-10-27",
+   "verified": true,
+   "text": "Los uso todos los días desde hace un mes. El sonido es muy bueno, los graves se sienten sin tapar las voces. No se me caen ni corriendo. La app permite ajustar el ecualizador y los controles táctiles."
+  },
+  {
+   "id": 423,
+   "author": "Kevin H.",
+   "rating": 5,
+   "date": "2026-10-27",
+   "verified": false,
+   "text": "Muy contento con la compra. Los compré en oferta y valen cada peso."
+  },
+  {
+   "id": 467,
+   "author": "Daniela A.",
+   "rating": 5,
+   "date": "2026-10-27",
+   "verified": true,
+   "text": "Suenan claros y con buen volumen, en el gimnasio los subo a la mitad y alcanza. La carga rápida funciona: 10 minutos y tengo para una hora. El estuche entra en cualquier bolsillo. El micrófono es lo peor: en las videollamadas del trabajo me dicen que sueno lejos."
+  },
+  {
+   "id": 494,
+   "author": "Alejandro C.",
+   "rating": 3,
+   "date": "2026-10-27",
+   "verified": true,
+   "text": "Están bien, sin más. El modo ambiente es útil para escuchar los anuncios en el metro. El micrófono es lo peor: en las videollamadas del trabajo me dicen que sueno lejos. El envío llegó en dos días, bien empacado. Los controles táctiles se activan solos cuando me acomodo el auricular. Funcionaban perfecto hasta la actualización de septiembre, ahora el izquierdo pierde la conexión. Por el precio, están bien."
+  },
+  {
+   "id": 428,
+   "author": "Juan Z.",
+   "rating": 5,
+   "date": "2026-10-26",
+   "verified": true,
+   "text": "Audio quality surprised me, much better than my old earbuds."
+  },
+  {
+   "id": 462,
+   "author": "Sebastián D.",
+   "rating": 2,
+   "date": "2026-10-26",
+   "verified": true,
+   "text": "Qué decepción. El izquierdo se corta varias veces al día desde que actualicé el firmware. La cancelación de ruido funciona bien en el bus y en la oficina."
+  },
+  {
+   "id": 464,
+   "author": "Diego S.",
+   "rating": 5,
+   "date": "2026-10-26",
+   "verified": true,
+   "text": "el estuche es grande para el bolsillo del jean. Volvería a comprarlos."
+  },
+  {
+   "id": 490,
+   "author": "Daniela B.",
+   "rating": 5,
+   "date": "2026-10-26",
+   "verified": true,
+   "text": "Los uso todos los días desde hace un mes. No se me caen ni corriendo. Excelente relación calidad-precio. La cancelación de ruido funciona bien en el bus y en la oficina. El envío llegó en dos días, bien empacado."
+  },
+  {
+   "id": 68,
+   "author": "Paula V.",
+   "rating": 5,
+   "date": "2026-10-25",
+   "verified": true,
+   "text": "llevo dos semanas con ellos. Cargo el estuche una vez por semana y listo. Vienen tres tamaños de almohadillas y con las chicas me quedan perfectos. El envío llegó en dos días, bien empacado. En las llamadas no me escuchan bien, sobre todo en la calle o con viento. Tuve un problema con el izquierdo y soporte me cambió la unidad sin vueltas. Los recomiendo."
+  },
+  {
+   "id": 109,
+   "author": "Pablo D.",
+   "rating": 3,
+   "date": "2026-10-25",
+   "verified": true,
+   "text": "Están bien, sin más. La batería del estuche se descarga sola aunque no los use. Para llamadas no sirven mucho, termino sacando el celular."
+  },
+  {
+   "id": 305,
+   "author": "Jimena J.",
+   "rating": 4,
+   "date": "2026-10-25",
+   "verified": true,
+   "text": "Se me caen al correr, tengo las orejas chicas. Los recomiendo."
+  },
+  {
+   "id": 312,
+   "author": "Martín O.",
+   "rating": 5,
+   "date": "2026-10-25",
+   "verified": true,
+   "text": "La batería rinde muchísimo, los uso en el bus ida y vuelta y sobra. Muy buena compra 👌"
+  },
+  {
+   "id": 330,
+   "author": "Daniela H.",
+   "rating": 3,
+   "date": "2026-10-25",
+   "verified": true,
+   "text": "La batería rinde muchísimo, los uso en el bus ida y vuelta y sobra. El auricular izquierdo se desconecta y tengo que guardarlo en el estuche para que vuelva."
+  },
+  {
+   "id": 368,
+   "author": "Jimena T.",
+   "rating": 1,
+   "date": "2026-10-25",
+   "verified": true,
+   "text": "Los controles táctiles se activan solos cuando me acomodo el auricular. Con la cancelación de ruido activada la batería no pasa de 4 horas. La calidad de audio me sorprendió, mucho mejor que mis auriculares anteriores. Mis compañeros se quejan de que en las reuniones sueno como en un túnel."
+  },
+  {
+   "id": 55,
+   "author": "Andrés M.",
+   "rating": 5,
+   "date": "2026-10-24",
+   "verified": true,
+   "text": "los compré para el gimnasio. No se me caen ni corriendo. El estuche entra en cualquier bolsillo. La carga rápida funciona: 10 minutos y tengo para una hora."
+  },
+  {
+   "id": 111,
+   "author": "Carolina C.",
+   "rating": 4,
+   "date": "2026-10-24",
+   "verified": true,
+   "text": "Muy contento con la compra. Cargo el estuche una vez por semana y listo. La tapa del estuche quedó floja a las pocas semanas. Volvería a comprarlos."
+  },
+  {
+   "id": 135,
+   "author": "Daniela C.",
+   "rating": 4,
+   "date": "2026-10-24",
+   "verified": true,
+   "text": "Llevo dos semanas con ellos. Desde la última actualización el auricular izquierdo se desconecta solo cada tanto. La cancelación de ruido funciona bien en el bus y en la oficina."
+  },
+  {
+   "id": 201,
+   "author": "Paula N.",
+   "rating": 5,
+   "date": "2026-10-24",
+   "verified": true,
+   "text": "Desde la última actualización el auricular izquierdo se desconecta solo cada tanto. El envío llegó en dos días, bien empacado. Vienen tres tamaños de almohadillas y con las chicas me quedan perfectos."
+  },
+  {
+   "id": 287,
+   "author": "Emilio O.",
+   "rating": 4,
+   "date": "2026-10-24",
+   "verified": true,
+   "text": "Segunda vez que compro en esta tienda. Para el precio suenan increíble, escucho podcasts y música sin problema. No se me caen ni corriendo. Muy buena compra 👌"
+  },
+  {
+   "id": 5,
+   "author": "Kevin P.",
+   "rating": 1,
+   "date": "2026-10-23",
+   "verified": false,
+   "text": "They fall out when I run, I have small ears. The case lid got loose after a few weeks. Not buying this brand again."
+  },
+  {
+   "id": 56,
+   "author": "Camila F.",
+   "rating": 5,
+   "date": "2026-10-23",
+   "verified": true,
+   "text": "El envío tardó casi dos semanas, y nadie me avisaba nada. Los recomiendo."
+  },
+  {
+   "id": 95,
+   "author": "Valentina G.",
+   "rating": 1,
+   "date": "2026-10-23",
+   "verified": true,
+   "text": "Desde la última actualización el auricular izquierdo se desconecta solo cada tanto. Hay opciones más baratas que hacen lo mismo. Después de tres meses la batería dura bastante menos que al principio."
+  },
+  {
+   "id": 156,
+   "author": "Felipe J.",
+   "rating": 4,
+   "date": "2026-10-23",
+   "verified": true,
+   "text": "Cargo el estuche una vez por semana y listo. Envío rápido y la caja en perfecto estado. El sonido es muy bueno, los graves se sienten sin tapar las voces."
+  },
+  {
+   "id": 341,
+   "author": "Ana L.",
+   "rating": 3,
+   "date": "2026-10-23",
+   "verified": true,
+   "text": "Mis compañeros se quejan de que en las reuniones sueno como en un túnel. Se me caen al correr, tengo las orejas chicas. Los compré en oferta y valen cada peso. Tardaron 12 días en llegar a Medellín, el seguimiento no se actualizaba. Por el precio, están bien."
+  },
+  {
+   "id": 364,
+   "author": "Ricardo E.",
+   "rating": 1,
+   "date": "2026-10-23",
+   "verified": false,
+   "text": "Overpriced for what you get."
+  },
+  {
+   "id": 185,
+   "author": "Tomás P.",
+   "rating": 5,
+   "date": "2026-10-22",
+   "verified": true,
+   "text": "los compré para el gimnasio. El micrófono capta todo el ruido de alrededor, en la calle es imposible hablar. La carga rápida funciona: 10 minutos y tengo para una hora. Volvería a comprarlos."
+  },
+  {
+   "id": 262,
+   "author": "Lucía O.",
+   "rating": 5,
+   "date": "2026-10-22",
+   "verified": true,
+   "text": "Llevo dos semanas con ellos. Envío rápido y la caja en perfecto estado. Excelente relación calidad-precio. Esperaba más calidad de sonido, son correctos y nada más. Volvería a comprarlos."
+  },
+  {
+   "id": 385,
+   "author": "Mateo T.",
+   "rating": 5,
+   "date": "2026-10-22",
+   "verified": true,
+   "text": "Been using them daily for a month. Battery life is excellent, I charge the case once a week. Great value for the money."
+  },
+  {
+   "id": 486,
+   "author": "Pablo V.",
+   "rating": 3,
+   "date": "2026-10-22",
+   "verified": true,
+   "text": "Cargo el estuche una vez por semana y listo. La calidad de audio me sorprendió, mucho mejor que mis auriculares anteriores. El envío llegó en dos días, bien empacado. El micrófono es lo peor: en las videollamadas del trabajo me dicen que sueno lejos."
+  },
+  {
+   "id": 254,
+   "author": "Kevin B.",
+   "rating": 4,
+   "date": "2026-10-21",
+   "verified": true,
+   "text": "Really happy with these. Shipping took almost two weeks with no tracking updates. Battery life is excellent, I charge the case once a week. The microphone is the weak point, I sound far away in meetings. Left bud drops out randomly after the September update. Recommended."
+  },
+  {
+   "id": 318,
+   "author": "David V.",
+   "rating": 4,
+   "date": "2026-10-21",
+   "verified": true,
+   "text": "Tuve un problema con el izquierdo y soporte me cambió la unidad sin vueltas. Con la cancelación de ruido se escucha un siseo leve. Excelente relación calidad-precio. Esperaba más calidad de sonido, son correctos y nada más."
+  },
+  {
+   "id": 62,
+   "author": "Isabella Z.",
+   "rating": 4,
+   "date": "2026-10-20",
+   "verified": true,
+   "text": "La app permite ajustar el ecualizador y los controles táctiles. El auricular izquierdo se desconecta y tengo que guardarlo en el estuche para que vuelva. 10/10."
+  },
+  {
+   "id": 65,
+   "author": "Isabella F.",
+   "rating": 4,
+   "date": "2026-10-20",
+   "verified": true,
+   "text": "El sonido es muy bueno, los graves se sienten sin tapar las voces. Después de una hora me empiezan a molestar los oídos. Envío rápido y la caja en perfecto estado. Muy buena compra 👌"
+  },
+  {
+   "id": 96,
+   "author": "Martín G.",
+   "rating": 1,
+   "date": "2026-10-20",
+   "verified": true,
+   "text": "No los recomiendo. Esperaba más calidad de sonido, son correctos y nada más. La tapa del estuche quedó floja a las pocas semanas."
+  },
+  {
+   "id": 157,
+   "author": "Emilio S.",
+   "rating": 3,
+   "date": "2026-10-20",
+   "verified": true,
+   "text": "Funcionaban perfecto hasta la actualización de septiembre, ahora el izquierdo pierde la conexión. La calidad de audio me sorprendió, mucho mejor que mis auriculares anteriores. El envío se demoró muchísimo más de lo que decía la página. Por el precio, están bien."
+  },
+  {
+   "id": 220,
+   "author": "Santiago R.",
+   "rating": 5,
+   "date": "2026-10-20",
+   "verified": true,
+   "text": "El auricular izquierdo se desconecta y tengo que guardarlo en el estuche para que vuelva. La app permite ajustar el ecualizador y los controles táctiles."
+  },
+  {
+   "id": 336,
+   "author": "Kevin V.",
+   "rating": 5,
+   "date": "2026-10-20",
+   "verified": true,
+   "text": "La batería rinde muchísimo, los uso en el bus ida y vuelta y sobra. La calidad de audio me sorprendió, mucho mejor que mis auriculares anteriores. Funcionaban perfecto hasta la actualización de septiembre, ahora el izquierdo pierde la conexión. Los recomiendo."
+  },
+  {
+   "id": 350,
+   "author": "Santiago C.",
+   "rating": 4,
+   "date": "2026-10-20",
+   "verified": true,
+   "text": "¡Me encantaron! Cargo el estuche una vez por semana y listo. Excelente relación calidad-precio. La calidad de audio me sorprendió, mucho mejor que mis auriculares anteriores. 10/10."
+  },
+  {
+   "id": 492,
+   "author": "Kevin Z.",
+   "rating": 5,
+   "date": "2026-10-20",
+   "verified": true,
+   "text": "El estuche entra en cualquier bolsillo. La app permite ajustar el ecualizador y los controles táctiles. Excelente relación calidad-precio."
+  },
+  {
+   "id": 120,
+   "author": "Emily E.",
+   "rating": 3,
+   "date": "2026-10-19",
+   "verified": true,
+   "text": "They are okay. Battery got noticeably worse after a few months. Very comfortable, I wear them for hours. Since the latest firmware update the left earbud keeps disconnecting. Overpriced for what you get. If they fix that, they would be great."
+  },
+  {
+   "id": 49,
+   "author": "Diego I.",
+   "rating": 1,
+   "date": "2026-10-18",
+   "verified": true,
+   "text": "No los recomiendo. Con la cancelación de ruido activada la batería no pasa de 4 horas. El sonido es muy bueno, los graves se sienten sin tapar las voces. Voy a pedir la devolución."
+  },
+  {
+   "id": 127,
+   "author": "David O.",
+   "rating": 5,
+   "date": "2026-10-18",
+   "verified": true,
+   "text": "Suenan claros y con buen volumen, en el gimnasio los subo a la mitad y alcanza."
+  },
+  {
+   "id": 128,
+   "author": "Santiago L.",
+   "rating": 4,
+   "date": "2026-10-18",
+   "verified": true,
+   "text": "el auricular izquierdo se desconecta y tengo que guardarlo en el estuche para que vuelva. Después de una hora me empiezan a molestar los oídos."
+  },
+  {
+   "id": 285,
+   "author": "Jimena O.",
+   "rating": 2,
+   "date": "2026-10-18",
+   "verified": false,
+   "text": "would not recommend. The case lid got loose after a few weeks. Shipping took almost two weeks with no tracking updates. People can barely hear me on calls, especially outside."
+  },
+  {
+   "id": 377,
+   "author": "Isabella F.",
+   "rating": 2,
+   "date": "2026-10-18",
+   "verified": true,
+   "text": "Llevo un mes usándolos y no estoy conforme. Los controles táctiles se activan solos cuando me acomodo el auricular."
+  },
+  {
+   "id": 24,
+   "author": "Jimena Z.",
+   "rating": 5,
+   "date": "2026-10-17",
+   "verified": true,
+   "text": "Los compré en oferta y valen cada peso."
+  },
+  {
+   "id": 59,
+   "author": "Nicolás B.",
+   "rating": 3,
+   "date": "2026-10-17",
+   "verified": true,
+   "text": "Tienen cosas buenas y cosas malas. El izquierdo se corta varias veces al día desde que actualicé el firmware. Después de una hora me empiezan a molestar los oídos. Por el precio, están bien."
+  },
+  {
+   "id": 123,
+   "author": "Valentina B.",
+   "rating": 5,
+   "date": "2026-10-17",
+   "verified": true,
+   "text": "llevo dos semanas con ellos. Envío rápido y la caja en perfecto estado. Excelente relación calidad-precio. El auricular izquierdo se desconecta y tengo que guardarlo en el estuche para que vuelva. La app permite ajustar el ecualizador y los controles táctiles. Muy buena compra 👌"
+  },
+  {
+   "id": 384,
+   "author": "Diego B.",
+   "rating": 3,
+   "date": "2026-10-17",
+   "verified": true,
+   "text": "Excelente relación calidad-precio. Por el precio, están bien."
+  },
+  {
+   "id": 401,
+   "author": "Natalia S.",
+   "rating": 3,
+   "date": "2026-10-17",
+   "verified": false,
+   "text": "En las llamadas no me escuchan bien, sobre todo en la calle o con viento. Funcionaban perfecto hasta la actualización de septiembre, ahora el izquierdo pierde la conexión. Hay opciones más baratas que hacen lo mismo. Si arreglan eso, serían perfectos."
+  },
+  {
+   "id": 414,
+   "author": "Isabella M.",
+   "rating": 5,
+   "date": "2026-10-17",
+   "verified": true,
+   "text": "El estuche es grande para el bolsillo del jean. La calidad de audio me sorprendió, mucho mejor que mis auriculares anteriores. La tienda respondió rapidísimo por WhatsApp. Vienen tres tamaños de almohadillas y con las chicas me quedan perfectos."
+  },
+  {
+   "id": 473,
+   "author": "Valentina B.",
+   "rating": 5,
+   "date": "2026-10-17",
+   "verified": true,
+   "text": "La app permite ajustar el ecualizador y los controles táctiles. Son cómodos, los uso horas sin que me duelan los oídos. Mis compañeros se quejan de que en las reuniones sueno como en un túnel. El envío llegó en dos días, bien empacado. La batería rinde muchísimo, los uso en el bus ida y vuelta y sobra."
+  },
+  {
+   "id": 485,
+   "author": "Sofía F.",
+   "rating": 1,
+   "date": "2026-10-17",
+   "verified": true,
+   "text": "The box arrived crushed, luckily the earbuds were fine. They get uncomfortable after an hour."
+  },
+  {
+   "id": 58,
+   "author": "Felipe N.",
+   "rating": 5,
+   "date": "2026-10-16",
+   "verified": true,
+   "text": "Muy contento con la compra. Cargo el estuche una vez por semana y listo. Desde la última actualización el auricular izquierdo se desconecta solo cada tanto. Tardaron 12 días en llegar a Medellín, el seguimiento no se actualizaba. Muy buena compra 👌"
+  },
+  {
+   "id": 80,
+   "author": "Kevin N.",
+   "rating": 1,
+   "date": "2026-10-16",
+   "verified": true,
+   "text": "No los recomiendo. El micrófono capta todo el ruido de alrededor, en la calle es imposible hablar. Con la cancelación de ruido se escucha un siseo leve."
+  },
+  {
+   "id": 84,
+   "author": "Andrés P.",
+   "rating": 3,
+   "date": "2026-10-16",
+   "verified": true,
+   "text": "Mixed feelings. People can barely hear me on calls, especially outside. The app lets you tweak the EQ and touch controls. If they fix that, they would be great."
+  },
+  {
+   "id": 85,
+   "author": "Sofía G.",
+   "rating": 5,
+   "date": "2026-10-16",
+   "verified": true,
+   "text": "los compré para el gimnasio. Envío rápido y la caja en perfecto estado. No se me caen ni corriendo. Muy buena compra 👌"
+  },
+  {
+   "id": 108,
+   "author": "Valentina N.",
+   "rating": 1,
+   "date": "2026-10-16",
+   "verified": true,
+   "text": "Los compré con muchas expectativas. Por lo que cuestan esperaba mejor calidad. El sonido es bastante plano, le faltan graves. No los volvería a comprar."
+  },
+  {
+   "id": 170,
+   "author": "Carolina T.",
+   "rating": 5,
+   "date": "2026-10-16",
+   "verified": false,
+   "text": "¡Me encantaron! La cancelación de ruido funciona bien en el bus y en la oficina."
+  },
+  {
+   "id": 210,
+   "author": "Lucía B.",
+   "rating": 5,
+   "date": "2026-10-16",
+   "verified": true,
+   "text": "los uso todos los días desde hace un mes. El estuche entra en cualquier bolsillo. La batería rinde muchísimo, los uso en el bus ida y vuelta y sobra. La app permite ajustar el ecualizador y los controles táctiles."
+  },
+  {
+   "id": 366,
+   "author": "Emilio A.",
+   "rating": 4,
+   "date": "2026-10-16",
+   "verified": true,
+   "text": "el estuche entra en cualquier bolsillo. Los compré en oferta y valen cada peso. El micrófono capta todo el ruido de alrededor, en la calle es imposible hablar."
+  },
+  {
+   "id": 444,
+   "author": "Natalia N.",
+   "rating": 1,
+   "date": "2026-10-16",
+   "verified": true,
+   "text": "el micrófono capta todo el ruido de alrededor, en la calle es imposible hablar. El sonido es bastante plano, le faltan graves. Para hacer la garantía me pidieron mil fotos y videos. Por lo que cuestan esperaba mejor calidad."
+  },
+  {
+   "id": 308,
+   "author": "Sara E.",
+   "rating": 3,
+   "date": "2026-10-14",
+   "verified": true,
+   "text": "Tienen cosas buenas y cosas malas. Tardaron 12 días en llegar a Medellín, el seguimiento no se actualizaba. Les doy tres estrellas por ahora."
+  },
+  {
+   "id": 405,
+   "author": "Tomás J.",
+   "rating": 2,
+   "date": "2026-10-14",
+   "verified": true,
+   "text": "Qué decepción. La batería dura todo el día, unas 6 horas seguidas y con el estuche me alcanza para la semana. Hay opciones más baratas que hacen lo mismo."
+  },
+  {
+   "id": 324,
+   "author": "Isabella D.",
+   "rating": 5,
+   "date": "2026-10-13",
+   "verified": false,
+   "text": "Cargo el estuche una vez por semana y listo. La cancelación de ruido funciona bien en el bus y en la oficina. El auricular izquierdo se desconecta y tengo que guardarlo en el estuche para que vuelva. La app permite ajustar el ecualizador y los controles táctiles."
+  },
+  {
+   "id": 393,
+   "author": "Sofía R.",
+   "rating": 1,
+   "date": "2026-10-13",
+   "verified": true,
+   "text": "Would not recommend. Great value for the money. The box arrived crushed, luckily the earbuds were fine. Since the latest firmware update the left earbud keeps disconnecting. Battery life is excellent, I charge the case once a week. Sound is pretty flat, not much bass."
+  },
+  {
+   "id": 31,
+   "author": "Mariana H.",
+   "rating": 3,
+   "date": "2026-10-12",
+   "verified": false,
+   "text": "Tuve un problema con el izquierdo y soporte me cambió la unidad sin vueltas."
+  },
+  {
+   "id": 130,
+   "author": "Diego F.",
+   "rating": 4,
+   "date": "2026-10-12",
+   "verified": true,
+   "text": "el sonido es bastante plano, le faltan graves. Cargo el estuche una vez por semana y listo. Los recomiendo."
+  },
+  {
+   "id": 270,
+   "author": "Mariana H.",
+   "rating": 4,
+   "date": "2026-10-12",
+   "verified": true,
+   "text": "¡Me encantaron! En las llamadas no me escuchan bien, sobre todo en la calle o con viento. Los compré en oferta y valen cada peso."
+  },
+  {
+   "id": 304,
+   "author": "Juan E.",
+   "rating": 5,
+   "date": "2026-10-12",
+   "verified": true,
+   "text": "El estuche entra en cualquier bolsillo. Vienen tres tamaños de almohadillas y con las chicas me quedan perfectos!!"
+  },
+  {
+   "id": 395,
+   "author": "Martín G.",
+   "rating": 2,
+   "date": "2026-10-12",
+   "verified": true,
+   "text": "La cancelación de ruido es bastante floja, no esperen milagros. El auricular izquierdo se desconecta y tengo que guardarlo en el estuche para que vuelva. Después de tres meses la batería dura bastante menos que al principio. El micrófono capta todo el ruido de alrededor, en la calle es imposible hablar. Por este precio no se puede pedir más. Son cómodos, los uso horas sin que me duelan los oídos."
+  },
+  {
+   "id": 32,
+   "author": "Santiago R.",
+   "rating": 5,
+   "date": "2026-10-11",
+   "verified": true,
+   "text": "tuve un problema con el izquierdo y soporte me cambió la unidad sin vueltas. Llegó antes de lo prometido."
+  },
+  {
+   "id": 118,
+   "author": "Valentina R.",
+   "rating": 4,
+   "date": "2026-10-11",
+   "verified": true,
+   "text": "Para el precio suenan increíble, escucho podcasts y música sin problema. La batería dura todo el día, unas 6 horas seguidas y con el estuche me alcanza para la semana. Por este precio no se puede pedir más."
+  },
+  {
+   "id": 228,
+   "author": "Nicolás T.",
+   "rating": 2,
+   "date": "2026-10-11",
+   "verified": true,
+   "text": "La app pide crear cuenta solo para cambiar el ecualizador. El auricular izquierdo se desconecta y tengo que guardarlo en el estuche para que vuelva. Con la cancelación de ruido se escucha un siseo leve."
+  },
+  {
+   "id": 276,
+   "author": "Daniela C.",
+   "rating": 3,
+   "date": "2026-10-11",
+   "verified": true,
+   "text": "los uso para trabajar desde casa. El izquierdo se corta varias veces al día desde que actualicé el firmware. Por lo que cuestan esperaba mejor calidad."
+  },
+  {
+   "id": 310,
+   "author": "Kevin T.",
+   "rating": 2,
+   "date": "2026-10-11",
+   "verified": true,
+   "text": "Se me caen al correr, tengo las orejas chicas. Para llamadas no sirven mucho, termino sacando el celular. Voy a pedir la devolución."
+  },
+  {
+   "id": 396,
+   "author": "Paula G.",
+   "rating": 4,
+   "date": "2026-10-11",
+   "verified": true,
+   "text": "Segunda vez que compro en esta tienda. No se me caen ni corriendo. Llegó antes de lo prometido. Los recomiendo."
+  },
+  {
+   "id": 438,
+   "author": "Isabella D.",
+   "rating": 4,
+   "date": "2026-10-11",
+   "verified": true,
+   "text": "La app permite ajustar el ecualizador y los controles táctiles. Los compré en oferta y valen cada peso."
+  },
+  {
+   "id": 334,
+   "author": "Emilio C.",
+   "rating": 5,
+   "date": "2026-10-10",
+   "verified": true,
+   "text": "Vienen tres tamaños de almohadillas y con las chicas me quedan perfectos. La app permite ajustar el ecualizador y los controles táctiles. Envío rápido y la caja en perfecto estado. Los recomiendo."
+  },
+  {
+   "id": 415,
+   "author": "Juan A.",
+   "rating": 4,
+   "date": "2026-10-10",
+   "verified": true,
+   "text": "El envío llegó en dos días, bien empacado. El estuche entra en cualquier bolsillo. Los recomiendo."
+  },
+  {
+   "id": 272,
+   "author": "Sebastián P.",
+   "rating": 5,
+   "date": "2026-10-09",
+   "verified": true,
+   "text": "¡Me encantaron! El estuche entra en cualquier bolsillo. Volvería a comprarlos."
+  },
+  {
+   "id": 497,
+   "author": "Tomás D.",
+   "rating": 5,
+   "date": "2026-10-09",
+   "verified": true,
+   "text": "Los compré para el gimnasio. Envío rápido y la caja en perfecto estado. Funcionaban perfecto hasta la actualización de septiembre, ahora el izquierdo pierde la conexión. Vienen tres tamaños de almohadillas y con las chicas me quedan perfectos. La batería dura todo el día, unas 6 horas seguidas y con el estuche me alcanza para la semana."
+  },
+  {
+   "id": 100,
+   "author": "Jimena T.",
+   "rating": 5,
+   "date": "2026-10-07",
+   "verified": false,
+   "text": "Llegó antes de lo prometido. La carga rápida funciona: 10 minutos y tengo para una hora. Muy buena compra 👌"
+  },
+  {
+   "id": 147,
+   "author": "Valentina P.",
+   "rating": 1,
+   "date": "2026-10-07",
+   "verified": true,
+   "text": "Después de tres meses la batería dura bastante menos que al principio. El envío se demoró muchísimo más de lo que decía la página. No los volvería a comprar."
+  },
+  {
+   "id": 297,
+   "author": "Andrés D.",
+   "rating": 4,
+   "date": "2026-10-07",
+   "verified": true,
+   "text": "Vienen tres tamaños de almohadillas y con las chicas me quedan perfectos. El estuche es grande para el bolsillo del jean."
+  },
+  {
+   "id": 498,
+   "author": "Isabella L.",
+   "rating": 2,
+   "date": "2026-10-07",
+   "verified": true,
+   "text": "Qué decepción. Con la cancelación de ruido activada la batería no pasa de 4 horas. Hay opciones más baratas que hacen lo mismo."
+  },
+  {
+   "id": 92,
+   "author": "Julián V.",
+   "rating": 5,
+   "date": "2026-10-06",
+   "verified": true,
+   "text": "the box arrived crushed, luckily the earbuds were fine. Sound is great for the price, punchy bass and clear vocals. Recommended!!"
+  },
+  {
+   "id": 149,
+   "author": "Laura G.",
+   "rating": 5,
+   "date": "2026-10-06",
+   "verified": true,
+   "text": "Llevo dos semanas con ellos. La app pide crear cuenta solo para cambiar el ecualizador. La batería rinde muchísimo, los uso en el bus ida y vuelta y sobra. Excelente relación calidad-precio."
+  },
+  {
+   "id": 213,
+   "author": "Megan N.",
+   "rating": 5,
+   "date": "2026-10-06",
+   "verified": true,
+   "text": "el estuche entra en cualquier bolsillo. Llegó antes de lo prometido."
+  },
+  {
+   "id": 461,
+   "author": "Alejandro J.",
+   "rating": 5,
+   "date": "2026-10-06",
+   "verified": true,
+   "text": "Llegó antes de lo prometido. Por este precio no se puede pedir más. El auricular izquierdo se desconecta y tengo que guardarlo en el estuche para que vuelva. 10/10."
+  },
+  {
+   "id": 190,
+   "author": "Kevin Z.",
+   "rating": 3,
+   "date": "2026-10-05",
+   "verified": true,
+   "text": "Los uso para trabajar desde casa. Por este precio no se puede pedir más. En las llamadas no me escuchan bien, sobre todo en la calle o con viento. Esperaba más calidad de sonido, son correctos y nada más. La batería del estuche se descarga sola aunque no los use. El auricular izquierdo se desconecta y tengo que guardarlo en el estuche para que vuelva."
+  },
+  {
+   "id": 223,
+   "author": "Sara J.",
+   "rating": 5,
+   "date": "2026-10-05",
+   "verified": false,
+   "text": "Los compré para el gimnasio. No se me caen ni corriendo."
+  },
+  {
+   "id": 295,
+   "author": "Gabriela R.",
+   "rating": 3,
+   "date": "2026-10-05",
+   "verified": true,
+   "text": "Para llamadas no sirven mucho, termino sacando el celular. El sonido es muy bueno, los graves se sienten sin tapar las voces. El auricular izquierdo se desconecta y tengo que guardarlo en el estuche para que vuelva. El estuche entra en cualquier bolsillo. El envío llegó en dos días, bien empacado!!"
+  },
+  {
+   "id": 296,
+   "author": "Gabriela B.",
+   "rating": 1,
+   "date": "2026-10-05",
+   "verified": true,
+   "text": "Funcionaban perfecto hasta la actualización de septiembre, ahora el izquierdo pierde la conexión. La cancelación de ruido es bastante floja, no esperen milagros. Hay opciones más baratas que hacen lo mismo. La app pide crear cuenta solo para cambiar el ecualizador. No los volvería a comprar."
+  },
+  {
+   "id": 301,
+   "author": "Sofía A.",
+   "rating": 5,
+   "date": "2026-10-05",
+   "verified": true,
+   "text": "Para el precio suenan increíble, escucho podcasts y música sin problema. El micrófono es lo peor: en las videollamadas del trabajo me dicen que sueno lejos. Son cómodos, los uso horas sin que me duelan los oídos."
+  },
+  {
+   "id": 348,
+   "author": "Nicolás M.",
+   "rating": 2,
+   "date": "2026-10-05",
+   "verified": true,
+   "text": "Con la cancelación de ruido se escucha un siseo leve. Hay opciones más baratas que hacen lo mismo. El micrófono capta todo el ruido de alrededor, en la calle es imposible hablar."
+  },
+  {
+   "id": 183,
+   "author": "Paula R.",
+   "rating": 2,
+   "date": "2026-10-04",
+   "verified": true,
+   "text": "El estuche se raya muy fácil. La cancelación de ruido es bastante floja, no esperen milagros. En las llamadas no me escuchan bien, sobre todo en la calle o con viento. Después de tres meses la batería dura bastante menos que al principio. Los controles táctiles se activan solos cuando me acomodo el auricular."
+  },
+  {
+   "id": 218,
+   "author": "Diego M.",
+   "rating": 1,
+   "date": "2026-10-04",
+   "verified": true,
+   "text": "Llevo un mes usándolos y no estoy conforme. El izquierdo se corta varias veces al día desde que actualicé el firmware. Son cómodos, los uso horas sin que me duelan los oídos. Con la cancelación de ruido activada la batería no pasa de 4 horas. No los volvería a comprar."
+  },
+  {
+   "id": 463,
+   "author": "Mateo L.",
+   "rating": 1,
+   "date": "2026-10-04",
+   "verified": false,
+   "text": "El estuche es lindo y cierra con un imán firme. El envío se demoró muchísimo más de lo que decía la página. El sonido es bastante plano, le faltan graves. Ni con las almohadillas más chicas quedan firmes, se salen solos. Funcionaban perfecto hasta la actualización de septiembre, ahora el izquierdo pierde la conexión."
+  },
+  {
+   "id": 466,
+   "author": "Camila T.",
+   "rating": 1,
+   "date": "2026-10-04",
+   "verified": true,
+   "text": "La app permite ajustar el ecualizador y los controles táctiles. La tapa del estuche quedó floja a las pocas semanas. No los volvería a comprar."
+  },
+  {
+   "id": 217,
+   "author": "Felipe N.",
+   "rating": 2,
+   "date": "2026-10-03",
+   "verified": false,
+   "text": "Shipping was fast, arrived in two days. Since the latest firmware update the left earbud keeps disconnecting. Very comfortable, I wear them for hours. People can barely hear me on calls, especially outside. Not buying this brand again."
+  },
+  {
+   "id": 221,
+   "author": "Andrés I.",
+   "rating": 4,
+   "date": "2026-10-03",
+   "verified": true,
+   "text": "Segunda vez que compro en esta tienda. La cancelación de ruido funciona bien en el bus y en la oficina. El estuche es lindo y cierra con un imán firme. Después de una hora me empiezan a molestar los oídos. El micrófono es lo peor: en las videollamadas del trabajo me dicen que sueno lejos. Por este precio no se puede pedir más."
+  },
+  {
+   "id": 479,
+   "author": "Mariana H.",
+   "rating": 5,
+   "date": "2026-10-03",
+   "verified": false,
+   "text": "Segunda vez que compro en esta tienda. Vienen tres tamaños de almohadillas y con las chicas me quedan perfectos. Excelente relación calidad-precio. La batería rinde muchísimo, los uso en el bus ida y vuelta y sobra. El estuche entra en cualquier bolsillo. Los recomiendo."
+  },
+  {
+   "id": 315,
+   "author": "Sebastián N.",
+   "rating": 4,
+   "date": "2026-10-02",
+   "verified": true,
+   "text": "la cancelación de ruido funciona bien en el bus y en la oficina. Muy buena compra 👌"
+  },
+  {
+   "id": 351,
+   "author": "Jimena N.",
+   "rating": 5,
+   "date": "2026-10-02",
+   "verified": true,
+   "text": "Really happy with these. Shipping was fast, arrived in two days."
+  },
+  {
+   "id": 164,
+   "author": "Tomás G.",
+   "rating": 4,
+   "date": "2026-10-01",
+   "verified": true,
+   "text": "Muy contento con la compra. El envío se demoró muchísimo más de lo que decía la página. Son cómodos, los uso horas sin que me duelan los oídos."
+  },
+  {
+   "id": 489,
+   "author": "Mateo G.",
+   "rating": 5,
+   "date": "2026-10-01",
+   "verified": true,
+   "text": "el estuche es lindo y cierra con un imán firme. Para el precio suenan increíble, escucho podcasts y música sin problema."
+  },
+  {
+   "id": 154,
+   "author": "Mariana P.",
+   "rating": 3,
+   "date": "2026-09-30",
+   "verified": true,
+   "text": "Los uso para trabajar desde casa. Vienen tres tamaños de almohadillas y con las chicas me quedan perfectos. Esperaba más calidad de sonido, son correctos y nada más. La batería del estuche se descarga sola aunque no los use. Les doy tres estrellas por ahora!!"
+  },
+  {
+   "id": 278,
+   "author": "Mateo N.",
+   "rating": 3,
+   "date": "2026-09-30",
+   "verified": false,
+   "text": "el izquierdo se corta varias veces al día desde que actualicé el firmware. La batería del estuche se descarga sola aunque no los use. Por lo que cuestan esperaba mejor calidad. Son un poco grandes, en mis orejas no terminan de calzar bien. Si arreglan eso, serían perfectos."
+  },
+  {
+   "id": 353,
+   "author": "Ricardo C.",
+   "rating": 5,
+   "date": "2026-09-30",
+   "verified": true,
+   "text": "Been using them daily for a month. The app lets you tweak the EQ and touch controls. Battery life is excellent, I charge the case once a week. Very comfortable, I wear them for hours. Would buy again."
+  },
+  {
+   "id": 44,
+   "author": "Paula O.",
+   "rating": 1,
+   "date": "2026-09-29",
+   "verified": true,
+   "text": "Después de tres meses la batería dura bastante menos que al principio. El estuche es grande para el bolsillo del jean. Voy a pedir la devolución."
+  },
+  {
+   "id": 90,
+   "author": "Santiago B.",
+   "rating": 1,
+   "date": "2026-09-29",
+   "verified": true,
+   "text": "Hay opciones más baratas que hacen lo mismo. Después de una hora me empiezan a molestar los oídos. La app pide crear cuenta solo para cambiar el ecualizador. A volumen alto distorsionan un poco. Voy a pedir la devolución."
+  },
+  {
+   "id": 124,
+   "author": "Juan I.",
+   "rating": 4,
+   "date": "2026-09-29",
+   "verified": false,
+   "text": "Llevo dos semanas con ellos. A volumen alto distorsionan un poco. Los recomiendo."
+  },
+  {
+   "id": 343,
+   "author": "Megan O.",
+   "rating": 5,
+   "date": "2026-09-29",
+   "verified": false,
+   "text": "Los compré para el gimnasio. Por este precio no se puede pedir más. Cargo el estuche una vez por semana y listo."
+  },
+  {
+   "id": 391,
+   "author": "Diego C.",
+   "rating": 3,
+   "date": "2026-09-29",
+   "verified": true,
+   "text": "el estuche es lindo y cierra con un imán firme. La cancelación de ruido es bastante floja, no esperen milagros. La batería dura todo el día, unas 6 horas seguidas y con el estuche me alcanza para la semana. El micrófono es lo peor: en las videollamadas del trabajo me dicen que sueno lejos. Para el precio suenan increíble, escucho podcasts y música sin problema. Les doy tres estrellas por ahora!!"
+  },
+  {
+   "id": 52,
+   "author": "Sofía D.",
+   "rating": 5,
+   "date": "2026-09-28",
+   "verified": false,
+   "text": "Los uso todos los días desde hace un mes. La tapa del estuche quedó floja a las pocas semanas."
+  },
+  {
+   "id": 161,
+   "author": "Jimena V.",
+   "rating": 3,
+   "date": "2026-09-28",
+   "verified": true,
+   "text": "Están bien, sin más. Escribí a soporte por el problema y nunca me respondieron. En las llamadas no me escuchan bien, sobre todo en la calle o con viento. El estuche entra en cualquier bolsillo."
+  },
+  {
+   "id": 207,
+   "author": "Alejandro D.",
+   "rating": 5,
+   "date": "2026-09-28",
+   "verified": true,
+   "text": "Segunda vez que compro en esta tienda. Por este precio no se puede pedir más. Tuve un problema con el izquierdo y soporte me cambió la unidad sin vueltas. La cancelación de ruido funciona bien en el bus y en la oficina."
+  },
+  {
+   "id": 261,
+   "author": "Laura I.",
+   "rating": 1,
+   "date": "2026-09-28",
+   "verified": true,
+   "text": "el sonido es bastante plano, le faltan graves. Para llamadas no sirven mucho, termino sacando el celular. Con la cancelación de ruido activada la batería no pasa de 4 horas. Voy a pedir la devolución."
+  },
+  {
+   "id": 447,
+   "author": "Valentina J.",
+   "rating": 5,
+   "date": "2026-09-28",
+   "verified": true,
+   "text": "La cancelación de ruido es bastante floja, no esperen milagros. No se me caen ni corriendo. La tapa del estuche quedó floja a las pocas semanas. En las llamadas no me escuchan bien, sobre todo en la calle o con viento. Volvería a comprarlos."
+  },
+  {
+   "id": 487,
+   "author": "Sofía S.",
+   "rating": 2,
+   "date": "2026-09-28",
+   "verified": true,
+   "text": "Qué decepción. Hay opciones más baratas que hacen lo mismo. Esperaba más calidad de sonido, son correctos y nada más. No los volvería a comprar."
+  },
+  {
+   "id": 47,
+   "author": "Fernanda B.",
+   "rating": 5,
+   "date": "2026-09-27",
+   "verified": true,
+   "text": "¡Me encantaron! El estuche es lindo y cierra con un imán firme. Para hacer la garantía me pidieron mil fotos y videos. Muy buena compra 👌"
+  },
+  {
+   "id": 116,
+   "author": "Paula Z.",
+   "rating": 4,
+   "date": "2026-09-27",
+   "verified": true,
+   "text": "Los compré para el gimnasio. Con la cancelación de ruido activada la batería no pasa de 4 horas. Los compré en oferta y valen cada peso."
+  },
+  {
+   "id": 129,
+   "author": "Carolina A.",
+   "rating": 5,
+   "date": "2026-09-27",
+   "verified": true,
+   "text": "Tuve un problema con el izquierdo y soporte me cambió la unidad sin vueltas. Para el precio suenan increíble, escucho podcasts y música sin problema."
+  },
+  {
+   "id": 200,
+   "author": "Juan J.",
+   "rating": 4,
+   "date": "2026-09-27",
+   "verified": false,
+   "text": "muy contento con la compra. El estuche entra en cualquier bolsillo. La cancelación de ruido funciona bien en el bus y en la oficina. La batería dura todo el día, unas 6 horas seguidas y con el estuche me alcanza para la semana."
+  },
+  {
+   "id": 235,
+   "author": "Emily B.",
+   "rating": 5,
+   "date": "2026-09-27",
+   "verified": true,
+   "text": "¡Me encantaron! El modo ambiente es útil para escuchar los anuncios en el metro. El micrófono es lo peor: en las videollamadas del trabajo me dicen que sueno lejos."
+  },
+  {
+   "id": 465,
+   "author": "Felipe B.",
+   "rating": 5,
+   "date": "2026-09-27",
+   "verified": true,
+   "text": "Los compré para el gimnasio. Para el precio suenan increíble, escucho podcasts y música sin problema. El auricular izquierdo se desconecta y tengo que guardarlo en el estuche para que vuelva. Con la cancelación de ruido se escucha un siseo leve."
+  },
+  {
+   "id": 101,
+   "author": "Megan R.",
+   "rating": 2,
+   "date": "2026-09-26",
+   "verified": true,
+   "text": "La caja llegó aplastada, por suerte los auriculares estaban bien. Una lástima."
+  },
+  {
+   "id": 193,
+   "author": "Kevin L.",
+   "rating": 4,
+   "date": "2026-09-26",
+   "verified": true,
+   "text": "Segunda vez que compro en esta tienda. El modo ambiente es útil para escuchar los anuncios en el metro. Suenan claros y con buen volumen, en el gimnasio los subo a la mitad y alcanza."
+  },
+  {
+   "id": 450,
+   "author": "Laura R.",
+   "rating": 4,
+   "date": "2026-09-26",
+   "verified": true,
+   "text": "Llevo dos semanas con ellos. El envío se demoró muchísimo más de lo que decía la página. Los compré en oferta y valen cada peso."
+  },
+  {
+   "id": 141,
+   "author": "Andrés R.",
+   "rating": 2,
+   "date": "2026-09-25",
+   "verified": false,
+   "text": "Llevo un mes usándolos y no estoy conforme. El izquierdo se corta varias veces al día desde que actualicé el firmware. Ni con las almohadillas más chicas quedan firmes, se salen solos. Mis compañeros se quejan de que en las reuniones sueno como en un túnel."
+  },
+  {
+   "id": 208,
+   "author": "Pablo F.",
+   "rating": 3,
+   "date": "2026-09-25",
+   "verified": true,
+   "text": "Con la cancelación de ruido se escucha un siseo leve. Esperaba más calidad de sonido, son correctos y nada más. Funcionaban perfecto hasta la actualización de septiembre, ahora el izquierdo pierde la conexión. La batería dura todo el día, unas 6 horas seguidas y con el estuche me alcanza para la semana. Por lo que cuestan esperaba mejor calidad."
+  },
+  {
+   "id": 259,
+   "author": "Pablo O.",
+   "rating": 5,
+   "date": "2026-09-25",
+   "verified": true,
+   "text": "El modo ambiente es útil para escuchar los anuncios en el metro. Volvería a comprarlos."
+  },
+  {
+   "id": 298,
+   "author": "Emily D.",
+   "rating": 1,
+   "date": "2026-09-25",
+   "verified": true,
+   "text": "Los compré con muchas expectativas. Se me caen al correr, tengo las orejas chicas. La batería del estuche se descarga sola aunque no los use. Excelente relación calidad-precio. El auricular izquierdo se desconecta y tengo que guardarlo en el estuche para que vuelva."
+  },
+  {
+   "id": 339,
+   "author": "Chris F.",
+   "rating": 5,
+   "date": "2026-09-25",
+   "verified": true,
+   "text": "La cancelación de ruido funciona bien en el bus y en la oficina. Son cómodos, los uso horas sin que me duelan los oídos. Llegó antes de lo prometido. Muy buena compra 👌"
+  },
+  {
+   "id": 407,
+   "author": "Laura J.",
+   "rating": 5,
+   "date": "2026-09-25",
+   "verified": true,
+   "text": "Los compré en oferta y valen cada peso. El sonido es muy bueno, los graves se sienten sin tapar las voces!!"
+  },
+  {
+   "id": 493,
+   "author": "Juan V.",
+   "rating": 1,
+   "date": "2026-09-25",
+   "verified": true,
+   "text": "Los compré con muchas expectativas. La tapa del estuche quedó floja a las pocas semanas. La caja llegó aplastada, por suerte los auriculares estaban bien. Una lástima."
+  },
+  {
+   "id": 397,
+   "author": "Martín L.",
+   "rating": 5,
+   "date": "2026-09-24",
+   "verified": true,
+   "text": "Since the latest firmware update the left earbud keeps disconnecting. Sound is great for the price, punchy bass and clear vocals. Noise cancelling works well on the bus. Recommended."
+  },
+  {
+   "id": 35,
+   "author": "Mariana J.",
+   "rating": 2,
+   "date": "2026-09-23",
+   "verified": true,
+   "text": "No los recomiendo. La cancelación de ruido funciona bien en el bus y en la oficina. En las llamadas no me escuchan bien, sobre todo en la calle o con viento."
+  },
+  {
+   "id": 177,
+   "author": "Emilio C.",
+   "rating": 4,
+   "date": "2026-09-23",
+   "verified": true,
+   "text": "Muy contento con la compra. Por este precio no se puede pedir más. A volumen alto distorsionan un poco."
+  },
+  {
+   "id": 294,
+   "author": "Gabriela D.",
+   "rating": 5,
+   "date": "2026-09-23",
+   "verified": true,
+   "text": "¡Me encantaron! Con la cancelación de ruido activada la batería no pasa de 4 horas. El izquierdo se corta varias veces al día desde que actualicé el firmware. No se me caen ni corriendo."
+  },
+  {
+   "id": 321,
+   "author": "Camila G.",
+   "rating": 2,
+   "date": "2026-09-23",
+   "verified": true,
+   "text": "Los compré con muchas expectativas. La batería del estuche se descarga sola aunque no los use. El auricular izquierdo se desconecta y tengo que guardarlo en el estuche para que vuelva. Se me caen al correr, tengo las orejas chicas."
+  },
+  {
+   "id": 25,
+   "author": "Mateo I.",
+   "rating": 5,
+   "date": "2026-09-22",
+   "verified": true,
+   "text": "Segunda vez que compro en esta tienda. La batería rinde muchísimo, los uso en el bus ida y vuelta y sobra. Envío rápido y la caja en perfecto estado. Funcionaban perfecto hasta la actualización de septiembre, ahora el izquierdo pierde la conexión."
+  },
+  {
+   "id": 152,
+   "author": "Sofía N.",
+   "rating": 2,
+   "date": "2026-09-22",
+   "verified": true,
+   "text": "Noise cancelling is weak, don’t expect miracles. Since the latest firmware update the left earbud keeps disconnecting. They get uncomfortable after an hour. Returning them."
+  },
+  {
+   "id": 271,
+   "author": "Tomás R.",
+   "rating": 1,
+   "date": "2026-09-22",
+   "verified": true,
+   "text": "funcionaban perfecto hasta la actualización de septiembre, ahora el izquierdo pierde la conexión. Se me caen al correr, tengo las orejas chicas. El sonido es bastante plano, le faltan graves. El envío tardó casi dos semanas, y nadie me avisaba nada. Una lástima."
+  },
+  {
+   "id": 448,
+   "author": "Martín C.",
+   "rating": 5,
+   "date": "2026-09-22",
+   "verified": false,
+   "text": "The app lets you tweak the EQ and touch controls. Since the latest firmware update the left earbud keeps disconnecting."
+  },
+  {
+   "id": 460,
+   "author": "Chris S.",
+   "rating": 3,
+   "date": "2026-09-22",
+   "verified": true,
+   "text": "Están bien, sin más. Vienen tres tamaños de almohadillas y con las chicas me quedan perfectos. Mis compañeros se quejan de que en las reuniones sueno como en un túnel."
+  },
+  {
+   "id": 19,
+   "author": "Gabriela F.",
+   "rating": 4,
+   "date": "2026-09-21",
+   "verified": true,
+   "text": "Muy contento con la compra. El modo ambiente es útil para escuchar los anuncios en el metro. Esperaba más calidad de sonido, son correctos y nada más. El micrófono es lo peor: en las videollamadas del trabajo me dicen que sueno lejos. Muy buena compra 👌"
+  },
+  {
+   "id": 197,
+   "author": "Ana E.",
+   "rating": 5,
+   "date": "2026-09-21",
+   "verified": true,
+   "text": "La cancelación de ruido funciona bien en el bus y en la oficina. La calidad de audio me sorprendió, mucho mejor que mis auriculares anteriores. 10/10."
+  },
+  {
+   "id": 249,
+   "author": "Martín O.",
+   "rating": 5,
+   "date": "2026-09-21",
+   "verified": true,
+   "text": "Llevo dos semanas con ellos. Los compré en oferta y valen cada peso. El modo ambiente es útil para escuchar los anuncios en el metro. La app permite ajustar el ecualizador y los controles táctiles. Cargo el estuche una vez por semana y listo. Volvería a comprarlos."
+  },
+  {
+   "id": 421,
+   "author": "Paula L.",
+   "rating": 4,
+   "date": "2026-09-21",
+   "verified": true,
+   "text": "Llegó antes de lo prometido. En las llamadas no me escuchan bien, sobre todo en la calle o con viento."
+  },
+  {
+   "id": 456,
+   "author": "Isabella D.",
+   "rating": 5,
+   "date": "2026-09-21",
+   "verified": true,
+   "text": "Para el precio suenan increíble, escucho podcasts y música sin problema. La batería dura todo el día, unas 6 horas seguidas y con el estuche me alcanza para la semana. 10/10."
+  },
+  {
+   "id": 7,
+   "author": "Sofía B.",
+   "rating": 3,
+   "date": "2026-09-19",
+   "verified": true,
+   "text": "Los uso para trabajar desde casa. Después de tres meses la batería dura bastante menos que al principio. El estuche es grande para el bolsillo del jean. El auricular izquierdo se desconecta y tengo que guardarlo en el estuche para que vuelva. No se me caen ni corriendo."
+  },
+  {
+   "id": 265,
+   "author": "Nicolás S.",
+   "rating": 2,
+   "date": "2026-09-19",
+   "verified": true,
+   "text": "El auricular izquierdo se desconecta y tengo que guardarlo en el estuche para que vuelva. Tardaron 12 días en llegar a Medellín, el seguimiento no se actualizaba. Hay opciones más baratas que hacen lo mismo."
+  },
+  {
+   "id": 427,
+   "author": "Mariana D.",
+   "rating": 3,
+   "date": "2026-09-19",
+   "verified": true,
+   "text": "Por este precio no se puede pedir más. No se me caen ni corriendo. El izquierdo se corta varias veces al día desde que actualicé el firmware."
+  },
+  {
+   "id": 446,
+   "author": "Jimena G.",
+   "rating": 4,
+   "date": "2026-09-19",
+   "verified": true,
+   "text": "Llevo dos semanas con ellos. La cancelación de ruido funciona bien en el bus y en la oficina. El sonido es muy bueno, los graves se sienten sin tapar las voces."
+  },
+  {
+   "id": 255,
+   "author": "Sofía D.",
+   "rating": 3,
+   "date": "2026-09-18",
+   "verified": true,
+   "text": "están bien, sin más. El micrófono capta todo el ruido de alrededor, en la calle es imposible hablar. El modo ambiente es útil para escuchar los anuncios en el metro. Vienen tres tamaños de almohadillas y con las chicas me quedan perfectos."
+  },
+  {
+   "id": 168,
+   "author": "David R.",
+   "rating": 5,
+   "date": "2026-09-17",
+   "verified": true,
+   "text": "El envío llegó en dos días, bien empacado. Vienen tres tamaños de almohadillas y con las chicas me quedan perfectos."
+  },
+  {
+   "id": 232,
+   "author": "Camila R.",
+   "rating": 2,
+   "date": "2026-09-17",
+   "verified": true,
+   "text": "Suenan claros y con buen volumen, en el gimnasio los subo a la mitad y alcanza. Los controles táctiles se activan solos cuando me acomodo el auricular. La carga rápida funciona: 10 minutos y tengo para una hora."
+  },
+  {
+   "id": 73,
+   "author": "Nicolás D.",
+   "rating": 3,
+   "date": "2026-09-16",
+   "verified": true,
+   "text": "Los uso para trabajar desde casa. El estuche se raya muy fácil. La tienda respondió rapidísimo por WhatsApp."
+  },
+  {
+   "id": 107,
+   "author": "Sofía H.",
+   "rating": 1,
+   "date": "2026-09-16",
+   "verified": false,
+   "text": "No los recomiendo. Funcionaban perfecto hasta la actualización de septiembre, ahora el izquierdo pierde la conexión. Por lo que cuestan esperaba mejor calidad. Voy a pedir la devolución."
+  },
+  {
+   "id": 175,
+   "author": "Laura M.",
+   "rating": 5,
+   "date": "2026-09-16",
+   "verified": true,
+   "text": "Segunda vez que compro en esta tienda. El modo ambiente es útil para escuchar los anuncios en el metro. Envío rápido y la caja en perfecto estado. Muy buena compra 👌"
+  },
+  {
+   "id": 199,
+   "author": "Laura B.",
+   "rating": 4,
+   "date": "2026-09-16",
+   "verified": true,
+   "text": "La calidad de audio me sorprendió, mucho mejor que mis auriculares anteriores. Muy buena compra 👌"
+  },
+  {
+   "id": 474,
+   "author": "Laura P.",
+   "rating": 5,
+   "date": "2026-09-16",
+   "verified": true,
+   "text": "Muy contento con la compra. La cancelación de ruido funciona bien en el bus y en la oficina. No se me caen ni corriendo. Para el precio suenan increíble, escucho podcasts y música sin problema!!"
+  },
+  {
+   "id": 131,
+   "author": "Carolina F.",
+   "rating": 4,
+   "date": "2026-09-14",
+   "verified": true,
+   "text": "Los compré para el gimnasio. El modo ambiente es útil para escuchar los anuncios en el metro. Por este precio no se puede pedir más. Muy buena compra 👌"
+  },
+  {
+   "id": 311,
+   "author": "Carolina P.",
+   "rating": 1,
+   "date": "2026-09-14",
+   "verified": true,
+   "text": "Con la cancelación de ruido se escucha un siseo leve. El envío se demoró muchísimo más de lo que decía la página. Suenan claros y con buen volumen, en el gimnasio los subo a la mitad y alcanza. El estuche es lindo y cierra con un imán firme. Para llamadas no sirven mucho, termino sacando el celular. Voy a pedir la devolución."
+  },
+  {
+   "id": 453,
+   "author": "Gabriela J.",
+   "rating": 5,
+   "date": "2026-09-14",
+   "verified": true,
+   "text": "Para hacer la garantía me pidieron mil fotos y videos. El estuche es lindo y cierra con un imán firme. La batería dura todo el día, unas 6 horas seguidas y con el estuche me alcanza para la semana."
+  },
+  {
+   "id": 380,
+   "author": "Isabella L.",
+   "rating": 3,
+   "date": "2026-09-13",
+   "verified": true,
+   "text": "Los uso para trabajar desde casa. La cancelación de ruido es bastante floja, no esperen milagros."
+  },
+  {
+   "id": 411,
+   "author": "Camila E.",
+   "rating": 4,
+   "date": "2026-09-13",
+   "verified": false,
+   "text": "Segunda vez que compro en esta tienda. Excelente relación calidad-precio. En las llamadas no me escuchan bien, sobre todo en la calle o con viento."
+  },
+  {
+   "id": 11,
+   "author": "Pablo C.",
+   "rating": 2,
+   "date": "2026-09-12",
+   "verified": true,
+   "text": "Hay opciones más baratas que hacen lo mismo."
+  },
+  {
+   "id": 43,
+   "author": "Tomás Z.",
+   "rating": 5,
+   "date": "2026-09-12",
+   "verified": false,
+   "text": "La batería rinde muchísimo, los uso en el bus ida y vuelta y sobra. Tuve un problema con el izquierdo y soporte me cambió la unidad sin vueltas. Para el precio suenan increíble, escucho podcasts y música sin problema."
+  },
+  {
+   "id": 178,
+   "author": "Sara L.",
+   "rating": 1,
+   "date": "2026-09-12",
+   "verified": true,
+   "text": "Qué decepción. Después de tres meses la batería dura bastante menos que al principio. Hay opciones más baratas que hacen lo mismo. La caja llegó aplastada, por suerte los auriculares estaban bien. Con la cancelación de ruido se escucha un siseo leve. Una lástima."
+  },
+  {
+   "id": 203,
+   "author": "Sara F.",
+   "rating": 3,
+   "date": "2026-09-12",
+   "verified": false,
+   "text": "They are okay. Great value for the money."
+  },
+  {
+   "id": 192,
+   "author": "Diego M.",
+   "rating": 3,
+   "date": "2026-09-11",
+   "verified": true,
+   "text": "Tienen cosas buenas y cosas malas. Mis compañeros se quejan de que en las reuniones sueno como en un túnel. La cancelación de ruido es bastante floja, no esperen milagros."
+  },
+  {
+   "id": 167,
+   "author": "Sofía B.",
+   "rating": 5,
+   "date": "2026-09-09",
+   "verified": true,
+   "text": "El sonido es muy bueno, los graves se sienten sin tapar las voces."
+  },
+  {
+   "id": 226,
+   "author": "Diego C.",
+   "rating": 2,
+   "date": "2026-09-09",
+   "verified": true,
+   "text": "Los compré con muchas expectativas. La calidad de audio me sorprendió, mucho mejor que mis auriculares anteriores. Excelente relación calidad-precio. Después de tres meses la batería dura bastante menos que al principio."
+  },
+  {
+   "id": 230,
+   "author": "David G.",
+   "rating": 3,
+   "date": "2026-09-09",
+   "verified": true,
+   "text": "Tienen cosas buenas y cosas malas. Se me caen al correr, tengo las orejas chicas. Excelente relación calidad-precio. Tuve un problema con el izquierdo y soporte me cambió la unidad sin vueltas. En las llamadas no me escuchan bien, sobre todo en la calle o con viento. Esperaba más calidad de sonido, son correctos y nada más!!"
+  },
+  {
+   "id": 82,
+   "author": "Chris B.",
+   "rating": 5,
+   "date": "2026-09-08",
+   "verified": true,
+   "text": "El modo ambiente es útil para escuchar los anuncios en el metro. El envío llegó en dos días, bien empacado. Muy buena compra 👌"
+  },
+  {
+   "id": 140,
+   "author": "Kevin L.",
+   "rating": 4,
+   "date": "2026-09-08",
+   "verified": true,
+   "text": "Los uso todos los días desde hace un mes. La batería dura todo el día, unas 6 horas seguidas y con el estuche me alcanza para la semana. Volvería a comprarlos."
+  },
+  {
+   "id": 238,
+   "author": "Isabella F.",
+   "rating": 4,
+   "date": "2026-09-08",
+   "verified": true,
+   "text": "El modo ambiente es útil para escuchar los anuncios en el metro. Cargo el estuche una vez por semana y listo. El sonido es muy bueno, los graves se sienten sin tapar las voces."
+  },
+  {
+   "id": 406,
+   "author": "Daniela C.",
+   "rating": 4,
+   "date": "2026-09-08",
+   "verified": true,
+   "text": "Con la cancelación de ruido se escucha un siseo leve. La batería del estuche se descarga sola aunque no los use."
+  },
+  {
+   "id": 413,
+   "author": "Gabriela H.",
+   "rating": 2,
+   "date": "2026-09-07",
+   "verified": true,
+   "text": "No los recomiendo. Con la cancelación de ruido activada la batería no pasa de 4 horas. El envío llegó en dos días, bien empacado."
+  },
+  {
+   "id": 169,
+   "author": "Gabriela R.",
+   "rating": 5,
+   "date": "2026-09-06",
+   "verified": true,
+   "text": "El estuche entra en cualquier bolsillo. Vienen tres tamaños de almohadillas y con las chicas me quedan perfectos."
+  },
+  {
+   "id": 16,
+   "author": "Jimena D.",
+   "rating": 1,
+   "date": "2026-09-05",
+   "verified": true,
+   "text": "The microphone is the weak point, I sound far away in meetings. They fall out when I run, I have small ears. The box arrived crushed, luckily the earbuds were fine."
+  },
+  {
+   "id": 61,
+   "author": "Mateo B.",
+   "rating": 4,
+   "date": "2026-09-05",
+   "verified": true,
+   "text": "La tapa del estuche quedó floja a las pocas semanas. El micrófono es lo peor: en las videollamadas del trabajo me dicen que sueno lejos. Cargo el estuche una vez por semana y listo."
+  },
+  {
+   "id": 93,
+   "author": "Andrés B.",
+   "rating": 3,
+   "date": "2026-09-05",
+   "verified": true,
+   "text": "Tienen cosas buenas y cosas malas. Mis compañeros se quejan de que en las reuniones sueno como en un túnel. Los controles táctiles se activan solos cuando me acomodo el auricular. Si arreglan eso, serían perfectos."
+  },
+  {
+   "id": 64,
+   "author": "Carolina I.",
+   "rating": 2,
+   "date": "2026-09-04",
+   "verified": true,
+   "text": "Por lo que cuestan esperaba mejor calidad. Con la cancelación de ruido se escucha un siseo leve. Para el precio suenan increíble, escucho podcasts y música sin problema. El estuche es lindo y cierra con un imán firme. Una lástima!!"
+  },
+  {
+   "id": 212,
+   "author": "Julián L.",
+   "rating": 4,
+   "date": "2026-09-03",
+   "verified": false,
+   "text": "Muy contento con la compra. La carga rápida funciona: 10 minutos y tengo para una hora. En las llamadas no me escuchan bien, sobre todo en la calle o con viento. El estuche entra en cualquier bolsillo. La cancelación de ruido funciona bien en el bus y en la oficina."
+  },
+  {
+   "id": 34,
+   "author": "Natalia L.",
+   "rating": 2,
+   "date": "2026-09-02",
+   "verified": true,
+   "text": "Llevo un mes usándolos y no estoy conforme. Suenan claros y con buen volumen, en el gimnasio los subo a la mitad y alcanza. El micrófono capta todo el ruido de alrededor, en la calle es imposible hablar. El estuche es grande para el bolsillo del jean. Una lástima."
+  },
+  {
+   "id": 184,
+   "author": "Lucía C.",
+   "rating": 1,
+   "date": "2026-09-02",
+   "verified": false,
+   "text": "El sonido es bastante plano, le faltan graves. Con la cancelación de ruido se escucha un siseo leve. La tapa del estuche quedó floja a las pocas semanas."
+  },
+  {
+   "id": 390,
+   "author": "Felipe T.",
+   "rating": 4,
+   "date": "2026-09-02",
+   "verified": true,
+   "text": "La carga rápida funciona: 10 minutos y tengo para una hora."
+  },
+  {
+   "id": 419,
+   "author": "Andrés C.",
+   "rating": 4,
+   "date": "2026-09-02",
+   "verified": true,
+   "text": "Con la cancelación de ruido se escucha un siseo leve."
+  },
+  {
+   "id": 2,
+   "author": "Mateo F.",
+   "rating": 5,
+   "date": "2026-09-01",
+   "verified": true,
+   "text": "cargo el estuche una vez por semana y listo."
+  },
+  {
+   "id": 251,
+   "author": "Mateo E.",
+   "rating": 5,
+   "date": "2026-09-01",
+   "verified": true,
+   "text": "Los compré para el gimnasio. Para el precio suenan increíble, escucho podcasts y música sin problema. Por este precio no se puede pedir más. El modo ambiente es útil para escuchar los anuncios en el metro. 10/10."
+  },
+  {
+   "id": 148,
+   "author": "Tomás P.",
+   "rating": 4,
+   "date": "2026-08-30",
+   "verified": false,
+   "text": "el micrófono capta todo el ruido de alrededor, en la calle es imposible hablar. Los compré en oferta y valen cada peso."
+  },
+  {
+   "id": 286,
+   "author": "Santiago Z.",
+   "rating": 5,
+   "date": "2026-08-30",
+   "verified": true,
+   "text": "¡Me encantaron! El envío llegó en dos días, bien empacado. La tienda respondió rapidísimo por WhatsApp. Muy buena compra 👌"
+  },
+  {
+   "id": 105,
+   "author": "Kevin M.",
+   "rating": 2,
+   "date": "2026-08-29",
+   "verified": true,
+   "text": "Hay opciones más baratas que hacen lo mismo. En las llamadas no me escuchan bien, sobre todo en la calle o con viento."
+  },
+  {
+   "id": 250,
+   "author": "Daniela P.",
+   "rating": 4,
+   "date": "2026-08-29",
+   "verified": true,
+   "text": "Después de una hora me empiezan a molestar los oídos. Los recomiendo."
+  },
+  {
+   "id": 309,
+   "author": "Paula Z.",
+   "rating": 2,
+   "date": "2026-08-29",
+   "verified": true,
+   "text": "los compré con muchas expectativas. A volumen alto distorsionan un poco. El estuche es grande para el bolsillo del jean."
+  },
+  {
+   "id": 333,
+   "author": "Camila P.",
+   "rating": 3,
+   "date": "2026-08-29",
+   "verified": true,
+   "text": "El estuche es lindo y cierra con un imán firme. El sonido es bastante plano, le faltan graves. Por el precio, están bien."
+  },
+  {
+   "id": 378,
+   "author": "Megan R.",
+   "rating": 1,
+   "date": "2026-08-29",
+   "verified": true,
+   "text": "Pretty disappointed. They get uncomfortable after an hour. Shipping took almost two weeks with no tracking updates. Noise cancelling is weak, don’t expect miracles. The case is too bulky for jeans pockets. Not buying this brand again."
+  },
+  {
+   "id": 435,
+   "author": "Mariana I.",
+   "rating": 4,
+   "date": "2026-08-29",
+   "verified": false,
+   "text": "Cargo el estuche una vez por semana y listo. Son cómodos, los uso horas sin que me duelan los oídos. El micrófono capta todo el ruido de alrededor, en la calle es imposible hablar."
+  },
+  {
+   "id": 9,
+   "author": "David I.",
+   "rating": 2,
+   "date": "2026-08-28",
+   "verified": true,
+   "text": "los compré con muchas expectativas. En las llamadas no me escuchan bien, sobre todo en la calle o con viento. Después de tres meses la batería dura bastante menos que al principio. Los controles táctiles se activan solos cuando me acomodo el auricular. Voy a pedir la devolución."
+  },
+  {
+   "id": 29,
+   "author": "Fernanda L.",
+   "rating": 1,
+   "date": "2026-08-28",
+   "verified": true,
+   "text": "Llevo un mes usándolos y no estoy conforme. Se me caen al correr, tengo las orejas chicas. No los volvería a comprar."
+  },
+  {
+   "id": 236,
+   "author": "Emilio C.",
+   "rating": 5,
+   "date": "2026-08-28",
+   "verified": false,
+   "text": "Cargo el estuche una vez por semana y listo. 10/10."
+  },
+  {
+   "id": 242,
+   "author": "Laura S.",
+   "rating": 5,
+   "date": "2026-08-28",
+   "verified": true,
+   "text": "Muy contento con la compra. El estuche entra en cualquier bolsillo. Volvería a comprarlos."
+  },
+  {
+   "id": 434,
+   "author": "Ricardo H.",
+   "rating": 5,
+   "date": "2026-08-28",
+   "verified": true,
+   "text": "Los uso todos los días desde hace un mes. Tuve un problema con el izquierdo y soporte me cambió la unidad sin vueltas. 10/10!!"
+  },
+  {
+   "id": 454,
+   "author": "Jimena E.",
+   "rating": 4,
+   "date": "2026-08-28",
+   "verified": true,
+   "text": "The case drains even when I am not using them. Shipping was fast, arrived in two days. The case feels solid and the magnet is strong."
+  },
+  {
+   "id": 103,
+   "author": "Isabella G.",
+   "rating": 5,
+   "date": "2026-08-27",
+   "verified": false,
+   "text": "los uso todos los días desde hace un mes. Suenan claros y con buen volumen, en el gimnasio los subo a la mitad y alcanza. 10/10."
+  },
+  {
+   "id": 191,
+   "author": "Juan J.",
+   "rating": 3,
+   "date": "2026-08-27",
+   "verified": false,
+   "text": "Están bien, sin más. La batería del estuche se descarga sola aunque no los use. El estuche es lindo y cierra con un imán firme."
+  },
+  {
+   "id": 224,
+   "author": "Felipe O.",
+   "rating": 1,
+   "date": "2026-08-27",
+   "verified": false,
+   "text": "The case drains even when I am not using them. People can barely hear me on calls, especially outside. The case lid got loose after a few weeks."
+  },
+  {
+   "id": 20,
+   "author": "Carolina I.",
+   "rating": 5,
+   "date": "2026-08-26",
+   "verified": true,
+   "text": "Muy contento con la compra. Tuve un problema con el izquierdo y soporte me cambió la unidad sin vueltas."
+  },
+  {
+   "id": 153,
+   "author": "Gabriela P.",
+   "rating": 5,
+   "date": "2026-08-26",
+   "verified": true,
+   "text": "¡Me encantaron! Vienen tres tamaños de almohadillas y con las chicas me quedan perfectos."
+  },
+  {
+   "id": 174,
+   "author": "Chris Z.",
+   "rating": 5,
+   "date": "2026-08-26",
+   "verified": true,
+   "text": "La batería dura todo el día, unas 6 horas seguidas y con el estuche me alcanza para la semana."
+  },
+  {
+   "id": 299,
+   "author": "Julián R.",
+   "rating": 4,
+   "date": "2026-08-26",
+   "verified": true,
+   "text": "Excelente relación calidad-precio. La carga rápida funciona: 10 minutos y tengo para una hora. Mis compañeros se quejan de que en las reuniones sueno como en un túnel."
+  },
+  {
+   "id": 314,
+   "author": "Laura S.",
+   "rating": 1,
+   "date": "2026-08-26",
+   "verified": true,
+   "text": "Después de una hora me empiezan a molestar los oídos. Hay opciones más baratas que hacen lo mismo. El sonido es bastante plano, le faltan graves. Voy a pedir la devolución."
+  },
+  {
+   "id": 475,
+   "author": "Fernanda J.",
+   "rating": 5,
+   "date": "2026-08-26",
+   "verified": true,
+   "text": "La batería rinde muchísimo, los uso en el bus ida y vuelta y sobra. Suenan claros y con buen volumen, en el gimnasio los subo a la mitad y alcanza. La cancelación de ruido funciona bien en el bus y en la oficina. Volvería a comprarlos."
+  },
+  {
+   "id": 495,
+   "author": "Juan N.",
+   "rating": 5,
+   "date": "2026-08-26",
+   "verified": true,
+   "text": "Los compré para el gimnasio. El modo ambiente es útil para escuchar los anuncios en el metro. El estuche es lindo y cierra con un imán firme. El envío llegó en dos días, bien empacado. La carga rápida funciona: 10 minutos y tengo para una hora. 10/10."
+  },
+  {
+   "id": 78,
+   "author": "Juan O.",
+   "rating": 5,
+   "date": "2026-08-25",
+   "verified": false,
+   "text": "Segunda vez que compro en esta tienda. La app permite ajustar el ecualizador y los controles táctiles. Excelente relación calidad-precio. Para el precio suenan increíble, escucho podcasts y música sin problema. Muy buena compra 👌"
+  },
+  {
+   "id": 306,
+   "author": "Sara H.",
+   "rating": 5,
+   "date": "2026-08-25",
+   "verified": true,
+   "text": "La cancelación de ruido funciona bien en el bus y en la oficina. La carga rápida funciona: 10 minutos y tengo para una hora."
+  },
+  {
+   "id": 316,
+   "author": "Pablo C.",
+   "rating": 1,
+   "date": "2026-08-25",
+   "verified": true,
+   "text": "Los compré con muchas expectativas. Tardaron 12 días en llegar a Medellín, el seguimiento no se actualizaba. Con la cancelación de ruido se escucha un siseo leve. Escribí a soporte por el problema y nunca me respondieron!!"
+  },
+  {
+   "id": 374,
+   "author": "Mariana O.",
+   "rating": 2,
+   "date": "2026-08-25",
+   "verified": true,
+   "text": "Llevo un mes usándolos y no estoy conforme. A volumen alto distorsionan un poco. Son un poco grandes, en mis orejas no terminan de calzar bien."
+  },
+  {
+   "id": 469,
+   "author": "Gabriela R.",
+   "rating": 3,
+   "date": "2026-08-25",
+   "verified": true,
+   "text": "El sonido es bastante plano, le faltan graves. El estuche entra en cualquier bolsillo. Por el precio, están bien."
+  },
+  {
+   "id": 266,
+   "author": "Pablo E.",
+   "rating": 4,
+   "date": "2026-08-24",
+   "verified": true,
+   "text": "La cancelación de ruido funciona bien en el bus y en la oficina."
+  },
+  {
+   "id": 482,
+   "author": "Emilio S.",
+   "rating": 4,
+   "date": "2026-08-24",
+   "verified": false,
+   "text": "La tienda respondió rapidísimo por WhatsApp. La batería rinde muchísimo, los uso en el bus ida y vuelta y sobra. El sonido es muy bueno, los graves se sienten sin tapar las voces. Vienen tres tamaños de almohadillas y con las chicas me quedan perfectos."
+  },
+  {
+   "id": 402,
+   "author": "Laura V.",
+   "rating": 4,
+   "date": "2026-08-23",
+   "verified": false,
+   "text": "El estuche es lindo y cierra con un imán firme. A volumen alto distorsionan un poco. El micrófono es lo peor: en las videollamadas del trabajo me dicen que sueno lejos. Por este precio no se puede pedir más. 10/10."
+  },
+  {
+   "id": 478,
+   "author": "Pablo M.",
+   "rating": 5,
+   "date": "2026-08-23",
+   "verified": true,
+   "text": "La cancelación de ruido funciona bien en el bus y en la oficina. La app permite ajustar el ecualizador y los controles táctiles. No se me caen ni corriendo."
+  },
+  {
+   "id": 21,
+   "author": "Felipe H.",
+   "rating": 1,
+   "date": "2026-08-22",
+   "verified": true,
+   "text": "Los compré con muchas expectativas. A volumen alto distorsionan un poco. Por lo que cuestan esperaba mejor calidad."
+  },
+  {
+   "id": 119,
+   "author": "Natalia E.",
+   "rating": 2,
+   "date": "2026-08-22",
+   "verified": true,
+   "text": "la app permite ajustar el ecualizador y los controles táctiles. El estuche entra en cualquier bolsillo."
+  },
+  {
+   "id": 484,
+   "author": "Lucía R.",
+   "rating": 5,
+   "date": "2026-08-22",
+   "verified": true,
+   "text": "La batería rinde muchísimo, los uso en el bus ida y vuelta y sobra. Suenan claros y con buen volumen, en el gimnasio los subo a la mitad y alcanza."
+  },
+  {
+   "id": 114,
+   "author": "Martín P.",
+   "rating": 5,
+   "date": "2026-08-21",
+   "verified": true,
+   "text": "¡Me encantaron! Envío rápido y la caja en perfecto estado. Cargo el estuche una vez por semana y listo."
+  },
+  {
+   "id": 237,
+   "author": "Ana G.",
+   "rating": 4,
+   "date": "2026-08-21",
+   "verified": true,
+   "text": "Vienen tres tamaños de almohadillas y con las chicas me quedan perfectos."
+  },
+  {
+   "id": 72,
+   "author": "Felipe J.",
+   "rating": 1,
+   "date": "2026-08-20",
+   "verified": false,
+   "text": "Overpriced for what you get. Not buying this brand again."
+  },
+  {
+   "id": 144,
+   "author": "Carolina V.",
+   "rating": 5,
+   "date": "2026-08-20",
+   "verified": true,
+   "text": "¡Me encantaron! Para el precio suenan increíble, escucho podcasts y música sin problema. Para hacer la garantía me pidieron mil fotos y videos. Por este precio no se puede pedir más. 10/10."
+  },
+  {
+   "id": 219,
+   "author": "Gabriela L.",
+   "rating": 5,
+   "date": "2026-08-20",
+   "verified": true,
+   "text": "Muy contento con la compra. No se me caen ni corriendo. Volvería a comprarlos."
+  },
+  {
+   "id": 94,
+   "author": "Juan I.",
+   "rating": 5,
+   "date": "2026-08-19",
+   "verified": true,
+   "text": "Vienen tres tamaños de almohadillas y con las chicas me quedan perfectos. Tuve un problema con el izquierdo y soporte me cambió la unidad sin vueltas. La carga rápida funciona: 10 minutos y tengo para una hora."
+  },
+  {
+   "id": 282,
+   "author": "Alejandro H.",
+   "rating": 5,
+   "date": "2026-08-19",
+   "verified": false,
+   "text": "Los compré para el gimnasio. La calidad de audio me sorprendió, mucho mejor que mis auriculares anteriores. Por este precio no se puede pedir más. La app permite ajustar el ecualizador y los controles táctiles."
+  },
+  {
+   "id": 422,
+   "author": "Ana I.",
+   "rating": 4,
+   "date": "2026-08-19",
+   "verified": true,
+   "text": "Llegó antes de lo prometido. La batería dura todo el día, unas 6 horas seguidas y con el estuche me alcanza para la semana. El sonido es muy bueno, los graves se sienten sin tapar las voces."
+  },
+  {
+   "id": 14,
+   "author": "Sebastián M.",
+   "rating": 4,
+   "date": "2026-08-18",
+   "verified": true,
+   "text": "The app lets you tweak the EQ and touch controls. The case drains even when I am not using them. Would buy again."
+  },
+  {
+   "id": 132,
+   "author": "Lucía A.",
+   "rating": 3,
+   "date": "2026-08-18",
+   "verified": true,
+   "text": "They get uncomfortable after an hour. They distort a bit at high volume."
+  },
+  {
+   "id": 202,
+   "author": "Pablo S.",
+   "rating": 2,
+   "date": "2026-08-17",
+   "verified": true,
+   "text": "Qué decepción. El envío se demoró muchísimo más de lo que decía la página. Voy a pedir la devolución."
+  },
+  {
+   "id": 26,
+   "author": "Sara C.",
+   "rating": 5,
+   "date": "2026-08-16",
+   "verified": false,
+   "text": "El modo ambiente es útil para escuchar los anuncios en el metro. La batería dura todo el día, unas 6 horas seguidas y con el estuche me alcanza para la semana."
+  },
+  {
+   "id": 104,
+   "author": "Juan L.",
+   "rating": 3,
+   "date": "2026-08-16",
+   "verified": true,
+   "text": "envío rápido y la caja en perfecto estado. La app pide crear cuenta solo para cambiar el ecualizador. Por el precio, están bien."
+  },
+  {
+   "id": 186,
+   "author": "Santiago R.",
+   "rating": 5,
+   "date": "2026-08-16",
+   "verified": true,
+   "text": "Llevo dos semanas con ellos. Vienen tres tamaños de almohadillas y con las chicas me quedan perfectos. La batería rinde muchísimo, los uso en el bus ida y vuelta y sobra. 10/10."
+  },
+  {
+   "id": 198,
+   "author": "Kevin S.",
+   "rating": 4,
+   "date": "2026-08-16",
+   "verified": false,
+   "text": "Los uso todos los días desde hace un mes. Esperaba más calidad de sonido, son correctos y nada más. El envío se demoró muchísimo más de lo que decía la página. El estuche entra en cualquier bolsillo!!"
+  },
+  {
+   "id": 365,
+   "author": "Valentina M.",
+   "rating": 1,
+   "date": "2026-08-16",
+   "verified": false,
+   "text": "Con la cancelación de ruido activada la batería no pasa de 4 horas. El envío se demoró muchísimo más de lo que decía la página."
+  },
+  {
+   "id": 392,
+   "author": "Ana S.",
+   "rating": 4,
+   "date": "2026-08-16",
+   "verified": true,
+   "text": "Envío rápido y la caja en perfecto estado. Son cómodos, los uso horas sin que me duelan los oídos. La calidad de audio me sorprendió, mucho mejor que mis auriculares anteriores. Funcionaban perfecto hasta la actualización de septiembre, ahora el izquierdo pierde la conexión. Volvería a comprarlos."
+  },
+  {
+   "id": 70,
+   "author": "Paula V.",
+   "rating": 4,
+   "date": "2026-08-15",
+   "verified": true,
+   "text": "Tuve un problema con el izquierdo y soporte me cambió la unidad sin vueltas. Por lo que cuestan esperaba mejor calidad!!"
+  },
+  {
+   "id": 75,
+   "author": "Mateo R.",
+   "rating": 4,
+   "date": "2026-08-15",
+   "verified": true,
+   "text": "Segunda vez que compro en esta tienda. No se me caen ni corriendo. Para el precio suenan increíble, escucho podcasts y música sin problema. Funcionaban perfecto hasta la actualización de septiembre, ahora el izquierdo pierde la conexión. Volvería a comprarlos."
+  },
+  {
+   "id": 13,
+   "author": "Nicolás J.",
+   "rating": 4,
+   "date": "2026-08-12",
+   "verified": true,
+   "text": "Los compré para el gimnasio. No se me caen ni corriendo. La cancelación de ruido funciona bien en el bus y en la oficina. 10/10."
+  },
+  {
+   "id": 441,
+   "author": "Camila B.",
+   "rating": 4,
+   "date": "2026-08-12",
+   "verified": true,
+   "text": "Para el precio suenan increíble, escucho podcasts y música sin problema. Muy buena compra 👌"
+  },
+  {
+   "id": 325,
+   "author": "David V.",
+   "rating": 1,
+   "date": "2026-08-11",
+   "verified": true,
+   "text": "La batería del estuche se descarga sola aunque no los use. A volumen alto distorsionan un poco. Son cómodos, los uso horas sin que me duelan los oídos. Voy a pedir la devolución."
+  },
+  {
+   "id": 410,
+   "author": "Camila T.",
+   "rating": 4,
+   "date": "2026-08-11",
+   "verified": true,
+   "text": "Very comfortable, I wear them for hours."
+  },
+  {
+   "id": 417,
+   "author": "Ana I.",
+   "rating": 5,
+   "date": "2026-08-10",
+   "verified": true,
+   "text": "Los compré para el gimnasio. La tienda respondió rapidísimo por WhatsApp. La cancelación de ruido funciona bien en el bus y en la oficina. Muy buena compra 👌"
+  },
+  {
+   "id": 215,
+   "author": "Valentina C.",
+   "rating": 3,
+   "date": "2026-08-09",
+   "verified": true,
+   "text": "Están bien, sin más. La cancelación de ruido es bastante floja, no esperen milagros. Vienen tres tamaños de almohadillas y con las chicas me quedan perfectos. La batería del estuche se descarga sola aunque no los use."
+  },
+  {
+   "id": 22,
+   "author": "Nicolás V.",
+   "rating": 5,
+   "date": "2026-08-08",
+   "verified": true,
+   "text": "Great value for the money. Easily lasts a full workday."
+  },
+  {
+   "id": 89,
+   "author": "Isabella H.",
+   "rating": 5,
+   "date": "2026-08-08",
+   "verified": true,
+   "text": "la app permite ajustar el ecualizador y los controles táctiles."
+  },
+  {
+   "id": 121,
+   "author": "Alejandro J.",
+   "rating": 3,
+   "date": "2026-08-06",
+   "verified": true,
+   "text": "Para el precio suenan increíble, escucho podcasts y música sin problema. La batería rinde muchísimo, los uso en el bus ida y vuelta y sobra. Envío rápido y la caja en perfecto estado."
+  },
+  {
+   "id": 172,
+   "author": "Emilio L.",
+   "rating": 4,
+   "date": "2026-08-06",
+   "verified": true,
+   "text": "El sonido es bastante plano, le faltan graves. La batería dura todo el día, unas 6 horas seguidas y con el estuche me alcanza para la semana."
+  },
+  {
+   "id": 182,
+   "author": "Gabriela B.",
+   "rating": 5,
+   "date": "2026-08-06",
+   "verified": true,
+   "text": "¡Me encantaron! Por este precio no se puede pedir más. El estuche es lindo y cierra con un imán firme."
+  },
+  {
+   "id": 240,
+   "author": "Chris S.",
+   "rating": 2,
+   "date": "2026-08-06",
+   "verified": true,
+   "text": "La batería dura todo el día, unas 6 horas seguidas y con el estuche me alcanza para la semana. En las llamadas no me escuchan bien, sobre todo en la calle o con viento. El estuche es grande para el bolsillo del jean."
+  },
+  {
+   "id": 367,
+   "author": "Mariana C.",
+   "rating": 5,
+   "date": "2026-08-06",
+   "verified": true,
+   "text": "La batería dura todo el día, unas 6 horas seguidas y con el estuche me alcanza para la semana. La calidad de audio me sorprendió, mucho mejor que mis auriculares anteriores. La cancelación de ruido funciona bien en el bus y en la oficina. Volvería a comprarlos."
+  },
+  {
+   "id": 394,
+   "author": "Chris D.",
+   "rating": 4,
+   "date": "2026-08-06",
+   "verified": true,
+   "text": "La calidad de audio me sorprendió, mucho mejor que mis auriculares anteriores."
+  },
+  {
+   "id": 403,
+   "author": "Megan N.",
+   "rating": 5,
+   "date": "2026-08-05",
+   "verified": true,
+   "text": "Suenan claros y con buen volumen, en el gimnasio los subo a la mitad y alcanza. El estuche es lindo y cierra con un imán firme. La batería dura todo el día, unas 6 horas seguidas y con el estuche me alcanza para la semana. Volvería a comprarlos."
+  },
+  {
+   "id": 412,
+   "author": "Andrés C.",
+   "rating": 5,
+   "date": "2026-08-05",
+   "verified": false,
+   "text": "Segunda vez que compro en esta tienda. La cancelación de ruido funciona bien en el bus y en la oficina."
+  },
+  {
+   "id": 445,
+   "author": "Martín T.",
+   "rating": 4,
+   "date": "2026-08-05",
+   "verified": true,
+   "text": "The case is too bulky for jeans pockets. The case drains even when I am not using them. Would buy again!!"
+  },
+  {
+   "id": 496,
+   "author": "Ana C.",
+   "rating": 5,
+   "date": "2026-08-05",
+   "verified": true,
+   "text": "La cancelación de ruido funciona bien en el bus y en la oficina. Los controles táctiles se activan solos cuando me acomodo el auricular."
+  },
+  {
+   "id": 269,
+   "author": "Carolina P.",
+   "rating": 2,
+   "date": "2026-08-04",
+   "verified": true,
+   "text": "Qué decepción. Mis compañeros se quejan de que en las reuniones sueno como en un túnel. Después de tres meses la batería dura bastante menos que al principio. Hay opciones más baratas que hacen lo mismo."
+  },
+  {
+   "id": 46,
+   "author": "Sofía P.",
+   "rating": 2,
+   "date": "2026-08-03",
+   "verified": true,
+   "text": "Llevo un mes usándolos y no estoy conforme. La caja llegó aplastada, por suerte los auriculares estaban bien. No los volvería a comprar."
+  },
+  {
+   "id": 398,
+   "author": "Andrés H.",
+   "rating": 3,
+   "date": "2026-08-02",
+   "verified": true,
+   "text": "Para el precio suenan increíble, escucho podcasts y música sin problema. Los compré en oferta y valen cada peso."
+  },
+  {
+   "id": 50,
+   "author": "Carolina T.",
+   "rating": 5,
+   "date": "2026-08-01",
+   "verified": true,
+   "text": "Been using them daily for a month. The case drains even when I am not using them. Very comfortable, I wear them for hours. Support replaced my unit with no hassle. Recommended."
+  },
+  {
+   "id": 40,
+   "author": "Lucía J.",
+   "rating": 4,
+   "date": "2026-07-31",
+   "verified": true,
+   "text": "Segunda vez que compro en esta tienda. El estuche es lindo y cierra con un imán firme. Vienen tres tamaños de almohadillas y con las chicas me quedan perfectos!!"
+  },
+  {
+   "id": 280,
+   "author": "Natalia A.",
+   "rating": 2,
+   "date": "2026-07-31",
+   "verified": false,
+   "text": "Qué decepción. En las llamadas no me escuchan bien, sobre todo en la calle o con viento. Con la cancelación de ruido se escucha un siseo leve. Hay opciones más baratas que hacen lo mismo. Los controles táctiles se activan solos cuando me acomodo el auricular."
+  },
+  {
+   "id": 204,
+   "author": "Emily G.",
+   "rating": 5,
+   "date": "2026-07-30",
+   "verified": true,
+   "text": "Llevo dos semanas con ellos. El estuche entra en cualquier bolsillo. El envío llegó en dos días, bien empacado. Excelente relación calidad-precio. Esperaba más calidad de sonido, son correctos y nada más. Muy buena compra 👌"
+  },
+  {
+   "id": 214,
+   "author": "Fernanda F.",
+   "rating": 4,
+   "date": "2026-07-30",
+   "verified": true,
+   "text": "son cómodos, los uso horas sin que me duelan los oídos. El estuche es grande para el bolsillo del jean. Por este precio no se puede pedir más. Cargo el estuche una vez por semana y listo. Los recomiendo."
+  },
+  {
+   "id": 225,
+   "author": "Natalia B.",
+   "rating": 4,
+   "date": "2026-07-29",
+   "verified": true,
+   "text": "Por este precio no se puede pedir más!!"
+  },
+  {
+   "id": 329,
+   "author": "Lucía V.",
+   "rating": 1,
+   "date": "2026-07-29",
+   "verified": true,
+   "text": "Qué decepción. El envío tardó casi dos semanas, y nadie me avisaba nada. A volumen alto distorsionan un poco. En las llamadas no me escuchan bien, sobre todo en la calle o con viento. El estuche es grande para el bolsillo del jean. No los volvería a comprar."
+  },
+  {
+   "id": 376,
+   "author": "Ricardo M.",
+   "rating": 4,
+   "date": "2026-07-29",
+   "verified": true,
+   "text": "El estuche entra en cualquier bolsillo. Para llamadas no sirven mucho, termino sacando el celular."
+  },
+  {
+   "id": 432,
+   "author": "Jimena B.",
+   "rating": 5,
+   "date": "2026-07-28",
+   "verified": true,
+   "text": "Muy contento con la compra. Hay opciones más baratas que hacen lo mismo."
+  },
+  {
+   "id": 60,
+   "author": "Diego I.",
+   "rating": 2,
+   "date": "2026-07-27",
+   "verified": false,
+   "text": "los compré con muchas expectativas. La app permite ajustar el ecualizador y los controles táctiles. La batería del estuche se descarga sola aunque no los use."
+  },
+  {
+   "id": 247,
+   "author": "Andrés E.",
+   "rating": 5,
+   "date": "2026-07-27",
+   "verified": true,
+   "text": "Segunda vez que compro en esta tienda. Por este precio no se puede pedir más. Llegó antes de lo prometido. La calidad de audio me sorprendió, mucho mejor que mis auriculares anteriores. 10/10."
+  },
+  {
+   "id": 117,
+   "author": "Gabriela S.",
+   "rating": 3,
+   "date": "2026-07-25",
+   "verified": false,
+   "text": "Los uso para trabajar desde casa. El envío se demoró muchísimo más de lo que decía la página. Hay opciones más baratas que hacen lo mismo."
+  },
+  {
+   "id": 160,
+   "author": "Juan J.",
+   "rating": 4,
+   "date": "2026-07-25",
+   "verified": true,
+   "text": "el modo ambiente es útil para escuchar los anuncios en el metro. Tardaron 12 días en llegar a Medellín, el seguimiento no se actualizaba. El sonido es bastante plano, le faltan graves."
+  },
+  {
+   "id": 370,
+   "author": "Fernanda Z.",
+   "rating": 3,
+   "date": "2026-07-25",
+   "verified": true,
+   "text": "los uso para trabajar desde casa. Con la cancelación de ruido se escucha un siseo leve. La carga rápida funciona: 10 minutos y tengo para una hora. Los compré en oferta y valen cada peso."
+  },
+  {
+   "id": 317,
+   "author": "Carolina P.",
+   "rating": 1,
+   "date": "2026-07-24",
+   "verified": true,
+   "text": "Tardaron 12 días en llegar a Medellín, el seguimiento no se actualizaba. Para llamadas no sirven mucho, termino sacando el celular. La batería del estuche se descarga sola aunque no los use. Una lástima."
+  },
+  {
+   "id": 23,
+   "author": "Megan O.",
+   "rating": 1,
+   "date": "2026-07-23",
+   "verified": true,
+   "text": "Shipping took almost two weeks with no tracking updates. Noise cancelling is weak, don’t expect miracles. Easily lasts a full workday. Returning them!!"
+  },
+  {
+   "id": 257,
+   "author": "David H.",
+   "rating": 5,
+   "date": "2026-07-23",
+   "verified": true,
+   "text": "Para llamadas no sirven mucho, termino sacando el celular. La batería rinde muchísimo, los uso en el bus ida y vuelta y sobra. Volvería a comprarlos."
+  },
+  {
+   "id": 358,
+   "author": "Camila V.",
+   "rating": 4,
+   "date": "2026-07-23",
+   "verified": false,
+   "text": "Para hacer la garantía me pidieron mil fotos y videos. Esperaba más calidad de sonido, son correctos y nada más. En las llamadas no me escuchan bien, sobre todo en la calle o con viento."
+  },
+  {
+   "id": 371,
+   "author": "Felipe J.",
+   "rating": 4,
+   "date": "2026-07-22",
+   "verified": true,
+   "text": "El sonido es muy bueno, los graves se sienten sin tapar las voces. El modo ambiente es útil para escuchar los anuncios en el metro. Cargo el estuche una vez por semana y listo."
+  },
+  {
+   "id": 113,
+   "author": "David S.",
+   "rating": 4,
+   "date": "2026-07-21",
+   "verified": true,
+   "text": "Ni con las almohadillas más chicas quedan firmes, se salen solos. Envío rápido y la caja en perfecto estado."
+  },
+  {
+   "id": 313,
+   "author": "Chris H.",
+   "rating": 4,
+   "date": "2026-07-21",
+   "verified": true,
+   "text": "Envío rápido y la caja en perfecto estado."
+  },
+  {
+   "id": 357,
+   "author": "Gabriela O.",
+   "rating": 4,
+   "date": "2026-07-21",
+   "verified": true,
+   "text": "Los compré para el gimnasio. El estuche es grande para el bolsillo del jean. Suenan claros y con buen volumen, en el gimnasio los subo a la mitad y alcanza. Volvería a comprarlos."
+  },
+  {
+   "id": 48,
+   "author": "Mateo T.",
+   "rating": 5,
+   "date": "2026-07-20",
+   "verified": false,
+   "text": "El estuche entra en cualquier bolsillo. La carga rápida funciona: 10 minutos y tengo para una hora. No se me caen ni corriendo. El sonido es muy bueno, los graves se sienten sin tapar las voces. 10/10."
+  },
+  {
+   "id": 66,
+   "author": "Santiago T.",
+   "rating": 2,
+   "date": "2026-07-20",
+   "verified": true,
+   "text": "Llevo un mes usándolos y no estoy conforme. Por este precio no se puede pedir más. El envío llegó en dos días, bien empacado. El micrófono es lo peor: en las videollamadas del trabajo me dicen que sueno lejos. Voy a pedir la devolución."
+  },
+  {
+   "id": 327,
+   "author": "Natalia J.",
+   "rating": 4,
+   "date": "2026-07-20",
+   "verified": true,
+   "text": "Son cómodos, los uso horas sin que me duelan los oídos. Esperaba más calidad de sonido, son correctos y nada más. 10/10."
+  },
+  {
+   "id": 481,
+   "author": "Lucía J.",
+   "rating": 1,
+   "date": "2026-07-19",
+   "verified": true,
+   "text": "No los recomiendo. El envío se demoró muchísimo más de lo que decía la página. Se me caen al correr, tengo las orejas chicas. Voy a pedir la devolución."
+  },
+  {
+   "id": 347,
+   "author": "Paula N.",
+   "rating": 5,
+   "date": "2026-07-17",
+   "verified": true,
+   "text": "Los uso todos los días desde hace un mes. Cargo el estuche una vez por semana y listo. La cancelación de ruido funciona bien en el bus y en la oficina."
+  },
+  {
+   "id": 379,
+   "author": "Santiago I.",
+   "rating": 5,
+   "date": "2026-07-16",
+   "verified": true,
+   "text": "el estuche es lindo y cierra con un imán firme. Se me caen al correr, tengo las orejas chicas. 10/10."
+  },
+  {
+   "id": 326,
+   "author": "Mariana T.",
+   "rating": 4,
+   "date": "2026-07-15",
+   "verified": true,
+   "text": "Vienen tres tamaños de almohadillas y con las chicas me quedan perfectos. La app permite ajustar el ecualizador y los controles táctiles. Muy buena compra 👌"
+  },
+  {
+   "id": 425,
+   "author": "Fernanda R.",
+   "rating": 4,
+   "date": "2026-07-15",
+   "verified": true,
+   "text": "Muy contento con la compra. Para llamadas no sirven mucho, termino sacando el celular. Suenan claros y con buen volumen, en el gimnasio los subo a la mitad y alcanza. 10/10."
+  },
+  {
+   "id": 356,
+   "author": "Jimena V.",
+   "rating": 2,
+   "date": "2026-07-14",
+   "verified": true,
+   "text": "Para llamadas no sirven mucho, termino sacando el celular. El sonido es bastante plano, le faltan graves. Con la cancelación de ruido activada la batería no pasa de 4 horas. Se me caen al correr, tengo las orejas chicas. Voy a pedir la devolución."
+  },
+  {
+   "id": 476,
+   "author": "Martín O.",
+   "rating": 4,
+   "date": "2026-07-14",
+   "verified": true,
+   "text": "la carga rápida funciona: 10 minutos y tengo para una hora. Los compré en oferta y valen cada peso. Son un poco grandes, en mis orejas no terminan de calzar bien. Esperaba más calidad de sonido, son correctos y nada más. 10/10."
+  },
+  {
+   "id": 246,
+   "author": "Juan G.",
+   "rating": 5,
+   "date": "2026-07-12",
+   "verified": true,
+   "text": "El envío llegó en dos días, bien empacado. Muy buena compra 👌"
+  },
+  {
+   "id": 179,
+   "author": "Kevin S.",
+   "rating": 4,
+   "date": "2026-07-11",
+   "verified": false,
+   "text": "¡Me encantaron! Llegó antes de lo prometido. Son un poco grandes, en mis orejas no terminan de calzar bien. Para el precio suenan increíble, escucho podcasts y música sin problema. Volvería a comprarlos."
+  },
+  {
+   "id": 256,
+   "author": "Nicolás G.",
+   "rating": 5,
+   "date": "2026-07-11",
+   "verified": false,
+   "text": "¡Me encantaron! La batería rinde muchísimo, los uso en el bus ida y vuelta y sobra. El estuche es lindo y cierra con un imán firme. La app permite ajustar el ecualizador y los controles táctiles."
+  },
+  {
+   "id": 470,
+   "author": "Fernanda L.",
+   "rating": 3,
+   "date": "2026-07-11",
+   "verified": true,
+   "text": "Ni con las almohadillas más chicas quedan firmes, se salen solos. La calidad de audio me sorprendió, mucho mejor que mis auriculares anteriores. La batería rinde muchísimo, los uso en el bus ida y vuelta y sobra. El envío tardó casi dos semanas, y nadie me avisaba nada."
+  },
+  {
+   "id": 337,
+   "author": "Daniela G.",
+   "rating": 4,
+   "date": "2026-07-10",
+   "verified": true,
+   "text": "Support replaced my unit with no hassle. They distort a bit at high volume. Would buy again."
+  },
+  {
+   "id": 360,
+   "author": "Sebastián H.",
+   "rating": 5,
+   "date": "2026-07-10",
+   "verified": true,
+   "text": "El modo ambiente es útil para escuchar los anuncios en el metro."
+  },
+  {
+   "id": 245,
+   "author": "Julián A.",
+   "rating": 4,
+   "date": "2026-07-06",
+   "verified": false,
+   "text": "Llevo dos semanas con ellos. Hay opciones más baratas que hacen lo mismo. La batería dura todo el día, unas 6 horas seguidas y con el estuche me alcanza para la semana. La tienda respondió rapidísimo por WhatsApp. El sonido es muy bueno, los graves se sienten sin tapar las voces."
+  },
+  {
+   "id": 400,
+   "author": "Carolina N.",
+   "rating": 5,
+   "date": "2026-07-06",
+   "verified": true,
+   "text": "¡Me encantaron! Los compré en oferta y valen cada peso. Son cómodos, los uso horas sin que me duelan los oídos."
+  },
+  {
+   "id": 409,
+   "author": "Sofía I.",
+   "rating": 1,
+   "date": "2026-07-06",
+   "verified": true,
+   "text": "El micrófono capta todo el ruido de alrededor, en la calle es imposible hablar. Tardaron 12 días en llegar a Medellín, el seguimiento no se actualizaba. El sonido es bastante plano, le faltan graves."
+  },
+  {
+   "id": 440,
+   "author": "Carolina A.",
+   "rating": 4,
+   "date": "2026-07-06",
+   "verified": true,
+   "text": "Segunda vez que compro en esta tienda. Con la cancelación de ruido se escucha un siseo leve. El sonido es bastante plano, le faltan graves. Son cómodos, los uso horas sin que me duelan los oídos. El envío llegó en dos días, bien empacado."
+  },
+  {
+   "id": 81,
+   "author": "Kevin N.",
+   "rating": 5,
+   "date": "2026-07-05",
+   "verified": false,
+   "text": "La app permite ajustar el ecualizador y los controles táctiles. La carga rápida funciona: 10 minutos y tengo para una hora. El estuche es lindo y cierra con un imán firme. Vienen tres tamaños de almohadillas y con las chicas me quedan perfectos."
+  },
+  {
+   "id": 76,
+   "author": "Camila G.",
+   "rating": 5,
+   "date": "2026-07-03",
+   "verified": true,
+   "text": "Cargo el estuche una vez por semana y listo. Muy buena compra 👌"
+  },
+  {
+   "id": 442,
+   "author": "Martín G.",
+   "rating": 4,
+   "date": "2026-06-30",
+   "verified": true,
+   "text": "Muy contento con la compra. El estuche entra en cualquier bolsillo."
+  },
+  {
+   "id": 143,
+   "author": "Felipe J.",
+   "rating": 5,
+   "date": "2026-06-29",
+   "verified": true,
+   "text": "La carga rápida funciona: 10 minutos y tengo para una hora. Llegó antes de lo prometido. 10/10."
+  },
+  {
+   "id": 162,
+   "author": "Ana P.",
+   "rating": 5,
+   "date": "2026-06-29",
+   "verified": true,
+   "text": "Llegó antes de lo prometido."
+  },
+  {
+   "id": 258,
+   "author": "Andrés D.",
+   "rating": 4,
+   "date": "2026-06-29",
+   "verified": true,
+   "text": "Muy contento con la compra. No se me caen ni corriendo. Para el precio suenan increíble, escucho podcasts y música sin problema. Volvería a comprarlos."
+  },
+  {
+   "id": 387,
+   "author": "Laura G.",
+   "rating": 5,
+   "date": "2026-06-26",
+   "verified": true,
+   "text": "Llevo dos semanas con ellos. El estuche entra en cualquier bolsillo. La batería dura todo el día, unas 6 horas seguidas y con el estuche me alcanza para la semana. Son cómodos, los uso horas sin que me duelan los oídos."
+  },
+  {
+   "id": 439,
+   "author": "Emily L.",
+   "rating": 3,
+   "date": "2026-06-26",
+   "verified": true,
+   "text": "Vienen tres tamaños de almohadillas y con las chicas me quedan perfectos."
+  },
+  {
+   "id": 27,
+   "author": "Julián H.",
+   "rating": 5,
+   "date": "2026-06-25",
+   "verified": true,
+   "text": "Los compré para el gimnasio. Envío rápido y la caja en perfecto estado. Mis compañeros se quejan de que en las reuniones sueno como en un túnel."
+  },
+  {
+   "id": 303,
+   "author": "Natalia F.",
+   "rating": 4,
+   "date": "2026-06-25",
+   "verified": true,
+   "text": "La cancelación de ruido funciona bien en el bus y en la oficina. La batería dura todo el día, unas 6 horas seguidas y con el estuche me alcanza para la semana."
+  },
+  {
+   "id": 352,
+   "author": "Emilio R.",
+   "rating": 5,
+   "date": "2026-06-25",
+   "verified": true,
+   "text": "El estuche entra en cualquier bolsillo. El izquierdo se corta varias veces al día desde que actualicé el firmware. Suenan claros y con buen volumen, en el gimnasio los subo a la mitad y alcanza. La batería dura todo el día, unas 6 horas seguidas y con el estuche me alcanza para la semana. Volvería a comprarlos."
+  },
+  {
+   "id": 273,
+   "author": "Mateo I.",
+   "rating": 1,
+   "date": "2026-06-24",
+   "verified": true,
+   "text": "Los compré con muchas expectativas. Escribí a soporte por el problema y nunca me respondieron. El estuche se raya muy fácil. El sonido es bastante plano, le faltan graves."
+  },
+  {
+   "id": 429,
+   "author": "Sara R.",
+   "rating": 5,
+   "date": "2026-06-24",
+   "verified": true,
+   "text": "Los uso todos los días desde hace un mes. Para el precio suenan increíble, escucho podcasts y música sin problema. Excelente relación calidad-precio."
+  },
+  {
+   "id": 239,
+   "author": "Fernanda H.",
+   "rating": 4,
+   "date": "2026-06-22",
+   "verified": true,
+   "text": "Los compré para el gimnasio. Suenan claros y con buen volumen, en el gimnasio los subo a la mitad y alcanza. El envío llegó en dos días, bien empacado. Los recomiendo."
+  },
+  {
+   "id": 361,
+   "author": "Lucía J.",
+   "rating": 4,
+   "date": "2026-06-21",
+   "verified": false,
+   "text": "El sonido es muy bueno, los graves se sienten sin tapar las voces. Por este precio no se puede pedir más. La caja llegó aplastada, por suerte los auriculares estaban bien."
+  },
+  {
+   "id": 471,
+   "author": "Gabriela G.",
+   "rating": 1,
+   "date": "2026-06-19",
+   "verified": true,
+   "text": "El estuche se raya muy fácil. La app pide crear cuenta solo para cambiar el ecualizador. El envío tardó casi dos semanas, y nadie me avisaba nada."
+  },
+  {
+   "id": 404,
+   "author": "Pablo O.",
+   "rating": 4,
+   "date": "2026-06-18",
+   "verified": false,
+   "text": "Sound is great for the price, punchy bass and clear vocals. The case feels solid and the magnet is strong. Recommended."
+  },
+  {
+   "id": 216,
+   "author": "Natalia D.",
+   "rating": 5,
+   "date": "2026-06-17",
+   "verified": true,
+   "text": "Son cómodos, los uso horas sin que me duelan los oídos. La calidad de audio me sorprendió, mucho mejor que mis auriculares anteriores. En las llamadas no me escuchan bien, sobre todo en la calle o con viento."
+  },
+  {
+   "id": 437,
+   "author": "Ana V.",
+   "rating": 2,
+   "date": "2026-06-17",
+   "verified": true,
+   "text": "qué decepción. El sonido es bastante plano, le faltan graves. Ni con las almohadillas más chicas quedan firmes, se salen solos."
+  },
+  {
+   "id": 10,
+   "author": "Fernanda N.",
+   "rating": 1,
+   "date": "2026-06-15",
+   "verified": true,
+   "text": "llevo un mes usándolos y no estoy conforme. Para hacer la garantía me pidieron mil fotos y videos. El sonido es bastante plano, le faltan graves."
+  },
+  {
+   "id": 33,
+   "author": "Emilio A.",
+   "rating": 3,
+   "date": "2026-06-15",
+   "verified": true,
+   "text": "Para llamadas no sirven mucho, termino sacando el celular. Tardaron 12 días en llegar a Medellín, el seguimiento no se actualizaba."
+  },
+  {
+   "id": 386,
+   "author": "Santiago B.",
+   "rating": 5,
+   "date": "2026-06-14",
+   "verified": true,
+   "text": "La cancelación de ruido funciona bien en el bus y en la oficina. La batería rinde muchísimo, los uso en el bus ida y vuelta y sobra. Después de una hora me empiezan a molestar los oídos. Para el precio suenan increíble, escucho podcasts y música sin problema."
+  },
+  {
+   "id": 45,
+   "author": "Sofía V.",
+   "rating": 4,
+   "date": "2026-06-13",
+   "verified": true,
+   "text": "Segunda vez que compro en esta tienda. La carga rápida funciona: 10 minutos y tengo para una hora. La app permite ajustar el ecualizador y los controles táctiles. Volvería a comprarlos."
+  },
+  {
+   "id": 279,
+   "author": "Daniela Z.",
+   "rating": 4,
+   "date": "2026-06-10",
+   "verified": true,
+   "text": "envío rápido y la caja en perfecto estado. Los recomiendo."
+  },
+  {
+   "id": 15,
+   "author": "Tomás P.",
+   "rating": 3,
+   "date": "2026-06-07",
+   "verified": true,
+   "text": "they are okay. Overpriced for what you get. The case drains even when I am not using them. They distort a bit at high volume. If they fix that, they would be great."
+  }
+ ]
+}
