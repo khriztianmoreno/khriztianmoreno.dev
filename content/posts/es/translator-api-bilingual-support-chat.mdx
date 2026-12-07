@@ -1,0 +1,363 @@
+---
+title: "Translator API: soporte al cliente en cualquier idioma, sin salir del navegador"
+tags:
+  - chrome-ai
+  - translator-api
+  - language-detector-api
+  - on-device-ai
+  - i18n
+  - web-platform
+  - javascript
+  - typescript
+date: 2026-12-10 09:30:00
+updated: 2026-12-10 09:30:00
+---
+
+Martes, once de la mañana. Andrés atiende el chat de Café Alto Andino, una tostadora chica de Manizales que vende café de especialidad por internet. Desde que un influencer de Lisboa los recomendó, el chat se llenó de mensajes que no entiende: uno en portugués dice que el paquete llegó abierto, otro en inglés pregunta por un número de seguimiento, alguien de Montreal escribe en francés. Andrés habla español y nada más. Y el cliente que espera diez minutos una respuesta en el chat de una tienda online no espera once: cierra la pestaña.
+
+Lo que hace Andrés hoy es lo que haría cualquiera: copia el mensaje, lo pega en un traductor web, lee, escribe la respuesta, la traduce, la copia de vuelta al chat. Cuatro cambios de pestaña por mensaje. Y en cada copiar y pegar viajan a un tercero el nombre del cliente, su dirección, su número de pedido. La alternativa "seria" es una API de traducción en la nube: cobra por carácter, necesitás un backend para esconder la API key, y los mensajes de tus clientes igual pasan por los servidores de otra empresa. Para una tostadora de cuatro personas, es mucha infraestructura para entender "o pacote chegou aberto".
+
+Chrome trae dos APIs que resuelven esto **en el dispositivo del agente**: la [Language Detector API](https://developer.chrome.com/docs/ai/language-detection) averigua en qué idioma escribió el cliente, y la [Translator API](https://developer.chrome.com/docs/ai/translator-api) lo traduce al español. La respuesta de Andrés hace el camino inverso. Sin servidor, sin API key, sin costo por carácter, y sin que el mensaje del cliente salga de la máquina. Las dos son estables desde Chrome 138.
+
+Traducir, en sí, es una línea: `translator.translate(text)`. Lo interesante es todo lo que la rodea. ¿En qué idioma está un mensaje que dice "ok"? ¿Por qué cada idioma nuevo necesita un clic del agente? ¿Y qué pasa cuando el detector duda y vos traducís igual? (Spoiler: "hola" termina convertido en "escondite").
+
+Es el cuarto post de la serie sobre las APIs de IA integradas en Chrome. El [primero](/es/blog/language-detector-lang-attribute-a11y) fue sobre la Language Detector API y el atributo `lang`, el [segundo](/es/blog/prompt-api-structured-output-json-schema) sobre salida estructurada con la Prompt API, y el [tercero](/es/blog/summarizer-api-summarize-reviews) sobre resumir 500 reseñas con la Summarizer API. El demo está en [`demos/translator-api-bilingual-support-chat`](https://github.com/khriztianmoreno/khriztianmoreno.dev/tree/main/demos/translator-api-bilingual-support-chat) (en el [README](https://github.com/khriztianmoreno/khriztianmoreno.dev/blob/main/demos/translator-api-bilingual-support-chat/README.md) tenés cómo correrlo). Sin build: módulos ES y nada más.
+
+## Cómo funciona el demo
+
+Es un chat de soporte partido en dos: a la izquierda, el cliente; a la derecha, el agente, que solo lee y escribe en español. El flujo es:
+
+1. **Mirá los badges.** Te dicen qué devuelve `LanguageDetector.availability()` en tu navegador y si existe `Translator`.
+2. **Mandá un mensaje como cliente.** Hay presets en inglés, portugués, francés, alemán e italiano, y otros tramposos a propósito: `ok`, `hola`, `obrigado!!`, `merci`, `👍` y uno en spanglish. También podés escribir el tuyo.
+3. **Mirá el lado del agente.** Cada mensaje muestra el idioma detectado y la confianza. La primera vez que llega un idioma nuevo, aparece un botón **Translate Portuguese → Spanish**: ese clic crea el traductor. Después, los mensajes en ese idioma se traducen solos.
+4. **Respondé en español.** Hay respuestas rápidas, o escribí la tuya y apretá **Send**. El cliente la recibe en su idioma, y vos ves qué se mandó y una retrotraducción al español.
+5. **Apretá "Show original"** en cualquiera de los dos lados para ver el texto sin traducir.
+
+Acá lo tenés en vivo. Necesita Chrome de escritorio 138 o posterior; si las APIs no están, el chat funciona igual, sin traducir, y el demo te dice por qué:
+
+<LiveDemo
+  name="translator-api-bilingual-support-chat"
+  title="Demo de chat de soporte bilingüe con la Translator API"
+  caption="El demo real del repo, corriendo en tu navegador. Necesita Chrome de escritorio 138+; en otros navegadores los mensajes se muestran sin traducir."
+  openLabel="Abrir en otra pestaña"
+/>
+
+## Pieza 1: ¿está la API? ¿está el par?
+
+Como en el resto de la serie, primero chequeás que la API exista y después preguntás si se puede usar. La diferencia con las otras APIs es que **la disponibilidad es por par de idiomas**:
+
+```js
+export function isTranslatorSupported() {
+  return 'Translator' in self;
+}
+
+export async function getPairAvailability(sourceLanguage, targetLanguage) {
+  if (!isTranslatorSupported()) return 'unsupported';
+  try {
+    return await Translator.availability({ sourceLanguage, targetLanguage });
+  } catch {
+    return 'unavailable'; // e.g. an invalid language tag
+  }
+}
+```
+
+Los idiomas van como etiquetas **BCP 47** (`'pt'`, `'es'`, `'zh-Hant'`), el mismo formato que devuelve el detector, así que no hay que convertir nada. Los cuatro valores son los de siempre: `"unavailable"`, `"downloadable"`, `"downloading"` y `"available"`. Un par que el navegador no sabe traducir devuelve `"unavailable"` (la promesa no se rechaza), y si igual llamás a `create()` con ese par, se rechaza con `NotSupportedError`. En Chrome 158 lo comprobé con `tlh` (klingon): `"unavailable"` y `NotSupportedError`, como dice la spec.
+
+### `"downloadable"` no significa lo que parece
+
+Acá está la primera sorpresa. La [documentación](https://developer.chrome.com/docs/ai/translator-api) dice que la Translator API oculta el estado de descarga de cada par para proteger la privacidad del usuario: **todos los pares figuran como `"downloadable"` hasta que tu sitio crea un traductor para ese par**. Aunque el paquete de idioma ya esté en el disco porque otro sitio lo usó.
+
+En mi prueba se vio tal cual. Antes de hacer cualquier cosa, `pt→es` y `en→es` decían `"downloadable"`. Después de crear `pt→es`, ese par pasó a `"available"`, y siguió así al recargar la página. `es→pt`, la dirección contraria, siguió en `"downloadable"` hasta que la creé también.
+
+La consecuencia práctica es grande, y la vemos en la próxima pieza: **`"downloadable"` es la respuesta normal para cualquier par que tu sitio no usó nunca**, así que tu diseño tiene que asumir que el primer uso de cada par necesita un clic.
+
+Un detalle raro: según la [spec](https://webmachinelearning.github.io/translation-api/), un par que se resuelve con la "traducción identidad" (por ejemplo `en-US` a `en-GB`) siempre está disponible. Pero en Chrome 158, `Translator.availability({ sourceLanguage: 'es', targetLanguage: 'es' })` me devolvió `"unavailable"`. No te apoyes en eso: si el mensaje ya está en el idioma del agente, no llames al traductor. Para comparar, quedate con la parte principal de la etiqueta:
+
+```js
+export function primaryLanguage(tag) {
+  return String(tag ?? '').toLowerCase().split('-')[0];
+}
+
+export function sameLanguage(a, b) {
+  return Boolean(a && b) && primaryLanguage(a) === primaryLanguage(b);
+}
+```
+
+## Pieza 2: un traductor por dirección, y un clic por par nuevo
+
+Un traductor va en **una sola dirección**. `pt→es` (para leer al cliente) y `es→pt` (para responderle) son dos objetos distintos, y cada `create()` puede descargar un paquete de idioma. Así que se cachean, uno por dirección, guardando la promesa para que dos mensajes que llegan juntos no creen dos traductores:
+
+```js
+const translators = new Map();
+
+export function getTranslator(sourceLanguage, targetLanguage, { onProgress } = {}) {
+  const key = pairKey(sourceLanguage, targetLanguage);
+  if (!translators.has(key)) {
+    const promise = Translator.create({
+      sourceLanguage,
+      targetLanguage,
+      monitor(m) {
+        m.addEventListener('downloadprogress', (e) => onProgress?.(e.loaded));
+      },
+    }).catch((error) => {
+      translators.delete(key); // NotAllowedError, NetworkError…: let the next click retry
+      throw error;
+    });
+    translators.set(key, promise);
+  }
+  return translators.get(key);
+}
+```
+
+El `monitor` y el `downloadprogress` funcionan igual que en el [primer post](/es/blog/language-detector-lang-attribute-a11y): `loaded` es una fracción entre 0 y 1, y siempre llegan al menos los eventos `0` y `1`, aunque no se descargue nada.
+
+### La activación de usuario, otra vez, pero por par
+
+Si el par está en `"downloadable"`, `create()` necesita **activación transitoria**: un clic o una tecla recientes. Sin eso, se rechaza con `NotAllowedError`. Hasta acá, nada nuevo. Pero hay dos detalles de la [spec](https://webmachinelearning.github.io/writing-assistance-apis/) que en un chat cambian el diseño:
+
+- **La activación se consume.** El algoritmo de creación dice literalmente *consume user activation*. Un clic alcanza para empezar **un** `create()` que descarga, no dos. En mi prueba, después de crear `pt→es` desde un clic, un `create()` para `it→es` sin clic nuevo se rechazó con `NotAllowedError`.
+- **Los mensajes del cliente no son clics.** En un chat real, el mensaje llega por un WebSocket. No hay gesto del usuario en ese momento, así que no podés crear el traductor ahí.
+
+Juntando eso con la pieza anterior (todo par nuevo figura como `"downloadable"`), el diseño queda así:
+
+- **Mensaje entrante en un idioma nuevo:** se detecta y se muestra el original con un botón **Translate Portuguese → Spanish**. El clic del agente crea `pt→es` y traduce todos los mensajes pendientes en portugués. De ahí en adelante, los mensajes en portugués se traducen solos.
+- **Respuesta del agente:** el traductor `es→pt` se crea **dentro del clic en Send** (o el Enter), antes de cualquier `await`. Ese gesto ya existe; no hace falta un botón extra.
+
+```js
+function agentSends(text) {
+  const target = customerLanguage();
+  const needsTranslation = Boolean(target) && !sameLanguage(target, AGENT_LANGUAGE) && isTranslatorSupported();
+
+  // Start create() before any await: the Send click (or Enter) is the user
+  // activation it may need for a new language pair.
+  const translatorPromise = needsTranslation ? getTranslator(AGENT_LANGUAGE, target, { onProgress }) : null;
+  // …
+}
+```
+
+Para decidir si un mensaje entrante se puede traducir sin clic, el demo pregunta dos cosas: ¿ya tengo el traductor en esta página?, o ¿`availability()` dice `"available"` (es decir, este sitio ya creó ese par antes)?
+
+```js
+export async function canTranslateWithoutClick(sourceLanguage, targetLanguage) {
+  if (getCachedTranslator(sourceLanguage, targetLanguage)) return true;
+  return (await getPairAvailability(sourceLanguage, targetLanguage)) === 'available';
+}
+```
+
+El detector, en cambio, es uno solo para toda la página, y en mi Chrome ya estaba en `"available"` sin hacer nada (según Google, puede que ya esté en el dispositivo porque otras features de Chrome lo usan). Si en tu navegador dice `"downloadable"`, el demo muestra un botón para descargarlo.
+
+## Pieza 3: ¿en qué idioma escribió?
+
+Cómo funciona `detect()` lo conté en el [primer post](/es/blog/language-detector-lang-attribute-a11y): devuelve candidatos ordenados por confianza, con `und` al final. Acá la pregunta es otra: **qué hacer con la respuesta en un chat**, donde la mitad de los mensajes son cortos.
+
+Estos son los primeros candidatos que me devolvió Chrome 158 para los presets tramposos del demo:
+
+| Mensaje | Primer candidato | Segundo |
+| --- | --- | --- |
+| `ok` | `en` · 0.38 | `ar-Latn` · 0.23 |
+| `hola` | `es` · 0.37 | `pt` · 0.10 |
+| `merci` | `fr` · 0.60 | `ro` · 0.08 |
+| `obrigado!!` | `pt` · 0.92 | `es` · 0.06 |
+| `Hi, mi pedido no ha llegado yet` | `es` · 1.00 | `und` · 0.00 |
+
+Dos cosas saltan a la vista. Las palabras sueltas casi nunca pasan un umbral razonable (la doc de Chrome ya avisa que la precisión baja con frases cortas). Y el spanglish no reparte la confianza como uno esperaría: sale español con 1.00.
+
+### La conversación tiene idioma, el mensaje no siempre
+
+La idea que me sirvió es simple: **un mensaje corto hereda el idioma de la conversación**. Si el cliente escribió dos párrafos en portugués y después manda "ok", ese "ok" se trata como portugués. Si es el primer mensaje del chat y nadie sabe en qué está, el demo no adivina: muestra el original y le pide al agente que elija el idioma en un `<select>`.
+
+```js
+export function pickLanguage(results, { minConfidence = DEFAULT_MIN_CONFIDENCE, conversationLanguage = null } = {}) {
+  const top = results?.find((r) => r.detectedLanguage && r.detectedLanguage !== 'und') ?? null;
+  const translatable = toTranslatableLanguage(top?.detectedLanguage);
+
+  if (top && translatable && top.confidence >= minConfidence) {
+    return { language: translatable, source: 'detected', top };
+  }
+  if (conversationLanguage) {
+    return { language: conversationLanguage, source: 'conversation', top };
+  }
+  return { language: null, source: 'unknown', top };
+}
+```
+
+El umbral es `0.7`, el mismo que usé en el primer post, y otra vez es una decisión mía: el ejemplo del [explainer](https://github.com/webmachinelearning/translation-api) usa `0.4` para decidir si traduce. `toTranslatableLanguage()` descarta las etiquetas romanizadas como `ar-Latn` o `hi-Latn` (árabe o hindi escritos con letras latinas): un traductor de `ar` espera escritura árabe, y con eso no hay traducción que valga. Y los mensajes sin letras (`👍`, `!!!`, `123`) ni pasan por el modelo.
+
+### Cuando la herencia se equivoca: "hola" → "escondite"
+
+La primera versión del demo hacía exactamente eso, y en la prueba pasó esto: el cliente venía hablando en portugués, mandó `hola`, el detector dudó (`es` con 0.37), el mensaje heredó el portugués, y el traductor `pt→es` lo convirtió en **"escondite"**. Un saludo en español, "traducido" al español, terminó siendo otra palabra.
+
+El arreglo sale de mirar qué cuesta cada error. Si el agente ve un mensaje sin traducir, lo peor que pasa es que no lo entiende y lo pregunta. Si ve una traducción inventada, actúa sobre algo que el cliente nunca dijo. Así que, cuando el detector duda **y su mejor candidato es el idioma del agente**, el mensaje se muestra tal cual:
+
+```js
+export function planIncoming(decision, text, agentLanguage = AGENT_LANGUAGE) {
+  if (!hasWords(text)) return 'nothing';
+  if (!decision.language) return 'unclear';
+  if (sameLanguage(decision.language, agentLanguage)) return 'same';
+  // Unsure, but the best guess is the agent's own language ("hola" in a
+  // Portuguese chat): showing the original costs nothing, a wrong translation does.
+  if (decision.source !== 'detected' && sameLanguage(decision.top?.detectedLanguage, agentLanguage)) return 'same';
+  return 'translate';
+}
+```
+
+Y cuando un mensaje se tradujo con un idioma heredado (es decir, sobre una suposición), el demo muestra el original al lado de la traducción, sin tener que apretar nada. `ok` heredado como portugués se tradujo como "Bueno": correcto, pero el agente igual ve `Original: ok`.
+
+### Un mensaje en español no cambia el idioma del cliente
+
+El spanglish trajo el otro problema. `Hi, mi pedido no ha llegado yet` sale `es` con 1.00, y en la primera versión eso cambiaba el idioma de la conversación a español: las respuestas siguientes le llegaban sin traducir a un cliente que venía escribiendo en portugués. La regla que quedó: solo las detecciones seguras mueven el idioma de la conversación, y una detección del idioma del agente no pisa uno que ya existía:
+
+```js
+export function nextConversationLanguage(current, decision, agentLanguage = AGENT_LANGUAGE) {
+  if (decision.source !== 'detected') return current;
+  if (current && sameLanguage(decision.language, agentLanguage)) return current;
+  return decision.language;
+}
+```
+
+Si el cliente de verdad se pasó al español, el agente lo cambia en el `<select>`. Es una decisión humana barata; equivocarse en automático no lo es.
+
+## Pieza 4: `translate()` y `translateStreaming()`
+
+Con el traductor creado, hay dos formas de traducir. Las dos reciben el texto y, opcionalmente, un `signal`:
+
+```js
+// Todo de una vez
+const translated = await translator.translate(text, { signal });
+
+// En streaming
+let translated = '';
+for await (const chunk of translator.translateStreaming(longText, { signal })) {
+  translated += chunk;
+  render(translated);
+}
+```
+
+En Chrome 158, cada chunk de `translateStreaming()` fue una **oración nueva**, no el texto acumulado: para un mensaje de cuatro oraciones en portugués llegaron cuatro chunks, cada uno con la traducción de una. Por eso se concatenan, igual que en la Summarizer API.
+
+¿Cuál usar en un chat? Para mensajes del tamaño de un chat, `translate()`: son una o dos oraciones y el streaming no gana nada. Para algo largo (un cliente que pega un reclamo de tres párrafos), `translateStreaming()` deja que el agente empiece a leer antes. El demo usa streaming a partir de 400 caracteres, que es un número mío.
+
+Y un dato de la doc que importa en un chat con mucho tráfico: **las traducciones se procesan en secuencia**. Si llegan cinco mensajes juntos, el quinto espera a que terminen los cuatro anteriores. No ganás nada con `Promise.all`; la doc recomienda partir los textos grandes y mostrar un indicador de carga mientras tanto.
+
+## Pieza 5: textos largos (`inputQuota` y `measureInputUsage()`)
+
+Igual que el Summarizer, cada traductor tiene `inputQuota` y `measureInputUsage(text)`, y si te pasás de la cuota, la llamada se rechaza con `QuotaExceededError`. El demo lo maneja así:
+
+- **Mensajes cortos:** directo a `translate()`, sin medir. `measureInputUsage()` es un viaje al modelo en sí mismo, y para dos oraciones no tiene sentido.
+- **Textos de más de 1000 caracteres:** mide primero y, si no entra, parte el texto en oraciones con `Intl.Segmenter` y las agrupa en pedazos que entren.
+- **Un `QuotaExceededError` igual:** parte y reintenta.
+
+```js
+export async function translateText(translator, text, { signal, onChunk } = {}) {
+  if (!hasWords(text)) return text;
+
+  try {
+    if (text.length > LONG_TEXT_CHARS && Number.isFinite(translator.inputQuota)) {
+      const usage = await translator.measureInputUsage(text, { signal });
+      if (usage > translator.inputQuota) return await translateInPieces(translator, text, { signal, onChunk });
+    }
+    return await translateWhole(translator, text, { signal, onChunk });
+  } catch (error) {
+    if (error?.name !== 'QuotaExceededError') throw error;
+    return translateInPieces(translator, text, { signal, onChunk });
+  }
+}
+```
+
+Ahora, la parte honesta: **en Chrome 158, `inputQuota` fue `Infinity`** tanto en el traductor como en el detector, y el `measureInputUsage()` del traductor devolvió `0`. El [explainer](https://github.com/webmachinelearning/translation-api) contempla exactamente eso: si la implementación no tiene límites, la cuota es infinita y el uso siempre da 0. Así que hoy, en mi equipo, esa rama no se ejecuta nunca. La dejo porque la cuota es de la implementación, no de la API: otro navegador, u otra versión de Chrome, puede tener un número finito, y tu código tiene que aguantarlo sin romperse. Lo probé con traductores falsos en Node, con cuota chica, no en un navegador real.
+
+## Pieza 6: la respuesta, el original y la retrotraducción
+
+La respuesta del agente sale en español, se traduce con `es→pt` y llega al cliente en portugués. Dos detalles hacen que esto sea soporte y no una lotería.
+
+**Siempre se puede ver el original.** Los dos lados tienen un "Show original". El cliente que lee portugués y algo de español puede comparar; el agente que sospecha de una traducción puede mirar el texto que escribió el cliente. Una traducción automática no es un documento legal: si el agente promete un reembolso, el cliente tiene que poder ver qué se prometió de verdad.
+
+**La retrotraducción, gratis.** Para leer al cliente ya creaste `pt→es`. Cuando el agente responde, el demo traduce la respuesta a portugués con `es→pt` y después la vuelve a pasar a español con `pt→es`, que ya existe. Si la vuelta dice algo muy distinto a lo que escribiste, algo se perdió en el camino. En mi prueba, "Lamentamos mucho lo que pasó. Te enviamos un paquete nuevo sin costo esta semana." salió como "Sentimos muito pelo que aconteceu. Enviamos um novo pacote sem nenhum custo esta semana.", y la vuelta fue "Lamentamos lo que pasó. Enviamos un nuevo paquete sin costo esta semana.". No es una garantía (dos errores pueden cancelarse), pero es un chequeo barato.
+
+```js
+// Sanity check with the reverse direction, only if it already exists
+// (creating it here would need another click).
+const back = getCachedTranslator(target, AGENT_LANGUAGE);
+if (back) {
+  const backTranslation = await translateText(await back, translated);
+  // show it under the agent's message
+}
+```
+
+Fijate el `getCachedTranslator()`: nunca crea. Después del primer `await`, la activación del clic en Send ya se usó, así que crear `pt→es` en ese punto podría fallar con `NotAllowedError`.
+
+Y una regla que la [spec](https://webmachinelearning.github.io/translation-api/) pone en su sección de seguridad: **la salida del traductor no es confiable**. Si el cliente escribe markup en su mensaje, la traducción puede traer markup. Nada de `innerHTML`: el demo arma todo con `textContent`.
+
+Tampoco es perfecta la traducción del mensaje entrante. El preset en portugués ("o café derramou dentro da caixa") salió como "el café se vierte en la caja": se entiende, pero el tiempo verbal cambió. Para soporte alcanza; para un contrato, no.
+
+## Pieza 7: tipado con TypeScript
+
+[`@types/dom-chromium-ai`](https://www.npmjs.com/package/@types/dom-chromium-ai) tipa las dos APIs:
+
+```bash
+npm install --save-dev @types/dom-chromium-ai
+```
+
+Lo útil: `Translator.availability()` recibe `TranslatorCreateCoreOptions`, donde `sourceLanguage` y `targetLanguage` son **obligatorios**, y `create()` recibe `TranslatorCreateOptions`, que suma `signal` y `monitor`. `translate()` devuelve `Promise<string>`, `translateStreaming()` un `ReadableStream<string>`, y el traductor expone `sourceLanguage`, `targetLanguage` e `inputQuota` como propiedades de solo lectura. Del lado del detector, `detect()` devuelve `LanguageDetectionResult[]`.
+
+Un detalle que te va a obligar a escribir un chequeo: en `LanguageDetectionResult`, tanto `detectedLanguage` como `confidence` son **opcionales**. Por eso `pickLanguage()` filtra con `r.detectedLanguage && …` antes de usarlos.
+
+## Privacidad: lo que la API cuida y lo que te toca a vos
+
+El argumento de privacidad de este post es fuerte, pero conviene decir exactamente dónde termina.
+
+**Lo que la API cuida.** Qué paquetes de idioma tiene instalados un usuario dice mucho de él. La [spec de las writing assistance APIs](https://webmachinelearning.github.io/writing-assistance-apis/), que es donde están centralizadas las consideraciones de privacidad de estas APIs, lo trata en dos niveles:
+
+- **Fingerprinting.** El estado de descarga de los modelos es un vector de fingerprinting. La mitigación sugerida es la que vimos en la pieza 1: reportar `"downloadable"` aunque el modelo esté, hasta que el sitio haga algo más caro, como crear el traductor con un clic. Crear consume la activación de usuario, y la spec pide que abortar un `create()` no cancele la descarga, para que una página no pueda ir y volver entre estados y medir de nuevo.
+- **Idiomas sensibles.** Aun sin fingerprinting, saber que alguien descargó un traductor del inglés a un idioma minoritario puede ser información sensible. Por eso la spec permite que el navegador **finja una descarga**: que `create()` tarde un par de segundos y emita `downloadprogress` aunque el paquete ya estuviera. Moraleja para tu UI: una barra de progreso no prueba que se haya descargado algo.
+
+**Lo que te toca a vos.**
+
+- **No mandes la disponibilidad a tu analítica.** Si registrás qué pares tiene "available" cada usuario, estás reconstruyendo justo lo que la API se esfuerza en esconder.
+- **El chat sigue pasando por tu backend.** La traducción es local, pero el mensaje del cliente igual viaja por tu servidor de chat y queda guardado ahí. Lo que ganás es que **no se suma un tercero** (el traductor web, la API en la nube). No es cifrado de extremo a extremo.
+- **Decile al cliente que su mensaje se traduce automáticamente.** El demo lo marca en cada respuesta ("Translated from Spanish on your device"). Es honesto, y además explica de antemano una frase rara.
+
+## Disponibilidad, idiomas y hardware
+
+En corto (el detalle de la descarga y el `monitor` está en el [primer post](/es/blog/language-detector-lang-attribute-a11y)):
+
+- **Versión:** la Translator API y la Language Detector API son estables desde **Chrome 138** ([documentación](https://developer.chrome.com/docs/ai/translator-api)). No hay soporte en Firefox ni Safari.
+- **Plataformas:** solo **escritorio**. La doc es explícita: estas APIs no funcionan en dispositivos móviles.
+- **Modelo:** la doc de la Translator API no habla de Gemini Nano sino de **paquetes de idioma** que se descargan bajo demanda, la primera vez que un sitio usa un par.
+- **Idiomas:** la doc lista 39 códigos para la implementación de Chrome, entre ellos `en`, `es`, `pt`, `fr`, `de`, `it`, `ja`, `ko`, `zh` y `zh-Hant`, y aclara que la lista puede cambiar. No dice qué combinaciones están disponibles ni si los pares sin inglés pasan por el inglés como idioma intermedio; la spec deja abierta esa posibilidad ("material for multiple language arcs if an intermediate language is used"). Preguntá con `availability()` por cada par, no asumas.
+- **Activación de usuario:** el primer `create()` de cada par necesita un clic reciente, y lo consume. La doc sugiere chequear `navigator.userActivation.isActive` antes.
+- **Dónde corre:** ventanas de nivel superior e iframes del mismo origen. Para un iframe de otro origen, `allow="translator language-detector"`. **No están disponibles en Web Workers.**
+- **Liberá memoria:** `translator.destroy()` cuando el chat se cierra. El paquete de idioma queda en el disco; lo que se libera es el modelo cargado. El botón "End chat" del demo lo hace.
+
+## Una advertencia honesta: lo que este demo no prueba
+
+- **Lo probé en Chrome 158 de escritorio (macOS).** Las confianzas de la tabla, las traducciones citadas, `inputQuota` infinita y el `"unavailable"` de `es→es` son de ese equipo y esa versión. Puede variar en el tuyo.
+- **No te doy tiempos.** Cuánto tarda la primera descarga de un par, o cada traducción, depende del equipo, la red y el par.
+- **El umbral de 0.7, la herencia del idioma de la conversación y la retrotraducción son decisiones mías.** No vienen de la documentación. Con tus mensajes reales, ajustalas.
+- **El código de cuota no corrió en un navegador real.** Con `inputQuota` infinita no hay forma de dispararlo en Chrome 158. Lo probé con objetos falsos en Node.
+- **Un mensaje en dos idiomas sigue siendo un problema.** El spanglish del demo se trata como español; la parte en inglés le llega al agente tal cual. El demo no lo arregla, solo evita que cambie el idioma de la conversación.
+- **El "cliente" del demo hace clic.** En el demo, el mensaje del cliente se dispara desde un botón de la misma página. Para que sea realista, el lado del agente lo procesa en un `setTimeout`, fuera del clic, como si llegara por la red.
+
+## Lo que aprendí armando esto
+
+1. **Traducir es una línea; decidir qué traducir es el trabajo.** `translate()` no tiene vueltas. El umbral, la herencia del idioma de la conversación y cuándo no traducir son lo que separa una herramienta útil de un generador de malentendidos.
+2. **En la Translator API, la activación de usuario es por par.** Todo par nuevo figura como `"downloadable"` y cada `create()` que descarga consume el clic. Diseñá para eso: un botón por idioma nuevo de entrada, y el traductor de salida dentro del Send.
+3. **Un traductor por dirección, cacheado como promesa.** `pt→es` y `es→pt` son dos objetos. Y si `create()` falla, sacalo del caché para que el próximo clic reintente.
+4. **Mostrar el original es más barato que equivocarse.** Si el detector duda y apuesta por el idioma del agente, no traduzcas. Si traducís sobre una suposición, mostrá el original al lado.
+5. **La privacidad on-device tiene un borde.** La API esconde qué paquetes tenés; tu backend de chat sigue viendo los mensajes. Lo que se va es el tercero que traducía.
+
+Este es el cuarto post de la serie sobre las APIs de IA integradas en Chrome. Seguimos con más APIs de la familia, y con el post pendiente sobre cuándo no confiar en el detector de idioma, que este chat dejó todavía más claro.
+
+---
+
+### Para seguir explorando
+
+- **Las guías oficiales:** [Translator API](https://developer.chrome.com/docs/ai/translator-api) y [Language Detector API](https://developer.chrome.com/docs/ai/language-detection) en Chrome for Developers, y el resumen de [todas las APIs integradas](https://developer.chrome.com/docs/ai/built-in-apis).
+- **El explainer y la spec:** [webmachinelearning/translation-api](https://github.com/webmachinelearning/translation-api) y la [spec](https://webmachinelearning.github.io/translation-api/), con la traducción identidad, el best-fit de etiquetas y la sección sobre salida no confiable.
+- **Privacidad:** la sección *Privacy considerations* de la [spec de las writing assistance APIs](https://webmachinelearning.github.io/writing-assistance-apis/), con el enmascarado de descargas y las descargas fingidas para idiomas sensibles.
+- **Tipos:** [`@types/dom-chromium-ai`](https://www.npmjs.com/package/@types/dom-chromium-ai).
+- **El demo completo:** [`demos/translator-api-bilingual-support-chat`](https://github.com/khriztianmoreno/khriztianmoreno.dev/tree/main/demos/translator-api-bilingual-support-chat). Mandá un mensaje en portugués, después `hola`, y fijate qué decide el agente.
+
+¿Atendés clientes en más de un idioma? Contame cómo lo resuelven hoy y si te animarías a dejar la traducción en el navegador del agente. Charlemos por [X/Twitter](https://twitter.com/khriztianmoreno) o [LinkedIn](https://www.linkedin.com/in/khriztianmoreno/).
+
+![Profile](https://res.cloudinary.com/khriztianmoreno/image/upload/c_scale,w_148/v1591324337/KM-brand/stickers/sticker-3_2x.png)
