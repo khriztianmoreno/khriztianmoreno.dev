@@ -232,7 +232,7 @@ Ahora, lo que sigue es **inferencia mía, no spec**: el explainer no dice cómo 
 
 Como todo es HTML, el demo se puede usar sin JavaScript. Los dos formularios hacen un `GET` a `submitted.html`, una página estática que te muestra qué llegó. El stepper también tiene su plan B: en el markup envuelve un `<input type="number" name="passengers">` común, y cuando el custom element se activa, copia su contrato (`name`, `min`, `max` y `toolparamdescription`) y lo reemplaza. Sin JavaScript, el elemento nunca se activa y el formulario envía el input de siempre.
 
-Para probarlo sin tocar la configuración del navegador, el link "View without the page script" carga la página con `?nojs`, y [`main.js`](https://github.com/khriztianmoreno/khriztianmoreno.dev/blob/main/demos/webmcp-declarative-forms/main.js) se detiene antes de hacer nada:
+Para probarlo sin tocar la configuración del navegador, el link "View without the page script" carga la página con `?nojs`, y [`main.js`](https://github.com/khriztianmoreno/khriztianmoreno.dev/blob/main/demos/webmcp-declarative-forms/main.js) se detiene antes de hacer cualquier cosa:
 
 ```js
 if (new URLSearchParams(location.search).has('nojs')) {
