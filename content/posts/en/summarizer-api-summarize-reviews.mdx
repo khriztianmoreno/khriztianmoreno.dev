@@ -9,7 +9,7 @@ tags:
   - javascript
   - typescript
 date: 2026-12-07 09:30:00
-updated: 2026-12-07 09:30:00
+updated: 2026-12-10 09:30:00
 series: chrome-built-in-ai
 seriesPart: 3
 ---
@@ -182,7 +182,7 @@ Three details from the explainer worth knowing before you build on top of this:
 - **`measureInputUsage()` makes a round trip to the model.** It isn't free: measuring each review separately would be 500 calls.
 - **`inputQuota` can be `Infinity`.** If an implementation splits the input on its own, the quota is infinite and usage is always 0. Your code has to handle that case (with `Infinity`, the demo makes a single call).
 
-The explainer doesn't say whether `measureInputUsage()` counts the `sharedContext`. Since I couldn't confirm it, the demo leaves a margin: it budgets 90% of the quota, and if a `QuotaExceededError` still comes back, it splits that batch and retries.
+The [spec](https://webmachinelearning.github.io/writing-assistance-apis/) makes it clear that `measureInputUsage()` measures the input together with the `sharedContext` and the other options, using the same count `summarize()` uses to decide whether to reject. The demo still leaves a margin, because batches are first built from an estimate: it budgets 90% of the quota, and if a `QuotaExceededError` still comes back, it splits that batch and retries.
 
 I'm deliberately not giving you an `inputQuota` number: it depends on the browser, the version, and the model. The demo's "Map-reduce" panel shows yours.
 
@@ -334,7 +334,7 @@ Briefly (the details on downloading and `monitor` are in the [first post](/blog/
 
 - **The reviews are synthetic.** I generated them from templates, so they're more uniform and repetitive than real ones. Real reviews come with irony, typos, replies to other reviews, and spam. Try it with yours before drawing conclusions.
 - **I'm not showing you a "sample" summary.** The output depends on the model version, your `inputQuota`, and each run. What matters is that the pipeline holds up under any quota, not one particular result.
-- **The 90% margin is my call, not the spec's.** I added it because I couldn't confirm whether `measureInputUsage()` counts the `sharedContext`. The `QuotaExceededError` fallback is there for when the margin isn't enough.
+- **The 90% margin is my call, not the spec's.** I first added it because I didn't know whether `measureInputUsage()` counted the `sharedContext`; the spec confirms it does. I keep it as a cushion for the estimate batches are built from, and the `QuotaExceededError` fallback is there for when the margin isn't enough.
 - **The tokens-per-character estimate comes from a sample.** If the first 20 reviews are very different from the rest (say, all in English), the estimate drifts. Measuring each batch for real corrects it, but with more calls.
 - **Map-reduce loses frequencies.** I said it above and I'll say it again: the final summary doesn't know how many people said each thing.
 

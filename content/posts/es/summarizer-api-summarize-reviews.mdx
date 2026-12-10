@@ -9,7 +9,7 @@ tags:
   - javascript
   - typescript
 date: 2026-12-07 09:30:00
-updated: 2026-12-07 09:30:00
+updated: 2026-12-10 09:30:00
 series: chrome-built-in-ai
 seriesPart: 3
 ---
@@ -183,7 +183,7 @@ Tres detalles del explainer que conviene saber antes de escribir código encima:
 - **`measureInputUsage()` hace un viaje al modelo.** No es gratis: medir cada reseña por separado serían 500 llamadas.
 - **`inputQuota` puede ser `Infinity`.** Si una implementación parte la entrada por su cuenta, la cuota es infinita y el uso siempre da 0. Tu código tiene que aguantar ese caso (con `Infinity`, el demo hace una sola llamada).
 
-El explainer no dice si `measureInputUsage()` incluye el `sharedContext` en la cuenta. Como no lo pude confirmar, el demo deja un margen: usa como presupuesto el 90% de la cuota, y si igual llega un `QuotaExceededError`, parte ese lote y reintenta.
+La [spec](https://webmachinelearning.github.io/writing-assistance-apis/) aclara que `measureInputUsage()` mide el input junto con el `sharedContext` y el resto de las opciones, con la misma cuenta que usa `summarize()` para decidir si rechaza. Igual el demo deja un margen, porque los lotes se arman primero con una estimación: usa como presupuesto el 90% de la cuota, y si igual llega un `QuotaExceededError`, parte ese lote y reintenta.
 
 No te doy un número de `inputQuota` a propósito: depende del navegador, la versión y el modelo. En el panel "Map-reduce" del demo ves el de tu equipo.
 
@@ -335,7 +335,7 @@ En corto (el detalle de la descarga y el `monitor` está en el [primer post](/es
 
 - **Las reseñas son sintéticas.** Las generé con plantillas, así que son más parejas y repetitivas que las reales. Las reseñas de verdad traen ironía, faltas de ortografía, respuestas a otras reseñas y spam. Probalo con las tuyas antes de sacar conclusiones.
 - **No te muestro un resumen "de ejemplo".** La salida depende de la versión del modelo, de tu `inputQuota` y de cada corrida. Lo que vale es que el pipeline aguante cualquier cuota, no un resultado puntual.
-- **El margen del 90% es una decisión mía, no de la spec.** Lo puse porque no pude confirmar si `measureInputUsage()` cuenta el `sharedContext`. El fallback con `QuotaExceededError` está para cuando el margen no alcance.
+- **El margen del 90% es una decisión mía, no de la spec.** Al principio lo puse porque no sabía si `measureInputUsage()` contaba el `sharedContext`; la spec confirma que sí. Lo dejo como colchón para la estimación con la que se arman los lotes, y el fallback con `QuotaExceededError` está para cuando el margen no alcance.
 - **La estimación de tokens por carácter sale de una muestra.** Si las primeras 20 reseñas son muy distintas al resto (por ejemplo, todas en inglés), la estimación se desvía. La medición real de cada lote corrige el error, pero con más llamadas.
 - **Map-reduce pierde frecuencias.** Lo dije arriba y lo repito: el resumen final no sabe cuánta gente dijo cada cosa.
 
