@@ -67,7 +67,12 @@ function inputSchema(el) {
 function selectSchema(el) {
   // A required <select> with an empty placeholder option: the placeholder isn't a real choice.
   const options = [...el.options].filter((o) => !(o.value === '' && el.required));
-  return { type: 'string', oneOf: options.map((o) => ({ const: o.value, title: o.label.trim() })) };
+  // Same shape as the example in Chrome's Declarative API docs: anyOf (const + title) plus enum.
+  return {
+    type: 'string',
+    anyOf: options.map((o) => ({ type: 'string', const: o.value, title: o.label.trim() })),
+    enum: options.map((o) => o.value),
+  };
 }
 
 function controlSchema(el) {

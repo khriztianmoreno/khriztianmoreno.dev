@@ -8,8 +8,10 @@ tags:
   - web-platform
   - javascript
 date: 2026-10-09 09:30:00
-updated: 2026-10-09 09:30:00
+updated: 2026-12-10 09:30:00
 ---
+
+> **Update (December 2026):** Chrome published a [WebMCP updates page](https://developer.chrome.com/docs/ai/webmcp/updates) that tracks every API change. The one that affected this demo landed in Chrome 160: `getTools()` returns `Tool` objects instead of plain dictionaries, the `window` member is now called `source`, and `{...tool}` or `JSON.stringify(tool)` copy nothing. The demo's agent now reads each property explicitly. Also new since this post: an optional `outputSchema` in `registerTool()` (Chrome 159), a `debugging` annotation for developer-only tools (Chrome 156), and `document.modelContext.waitForToolsUntil()` (Chrome 160). Chrome's docs also confirm that the origin trial started in Chrome 149, so I updated the "honest caveat" section.
 
 You ask a browser agent to book the cheapest nonstop flight from Bogotá to Madrid. The agent takes a screenshot, sends it to the model, the model decides the "Origin" field is roughly in the top-left corner, clicks… and the click lands on a cookie banner that showed up half a second after the page loaded. New screenshot. New round of reasoning. "Looks like there's a modal, I'll look for a button that says Accept." Another screenshot to confirm the modal is gone. Step by step, every look at the screen costs thousands of tokens, and it hasn't even typed "BOG" yet.
 
@@ -182,6 +184,8 @@ Compare that with the actuation agent, which has to parse `"$689"` out of render
 
 One part of the contract worth being clear on: your `execute` can return **any JSON-serializable value**. The browser stringifies it, and `executeTool()` resolves to **that string** — never a live object. Hence the `JSON.parse(raw)`. It makes sense: what travels to a model is text, and this way your page never hands the agent a reference into its internal state.
 
+On the consumer side there's one more detail: since Chrome 160, `getTools()` returns `Tool` objects, not plain dictionaries. Read the properties you need (`name`, `description`, `inputSchema`, `annotations`…) one by one, because `{...tool}` and `JSON.stringify(tool)` come back empty, and `structuredClone(tool)` throws. That's what the demo's agent does before it shows the catalog.
+
 ## Building block 4: the browser as mediator
 
 What sets WebMCP apart from "exposing functions on `window`" is that the browser sits in the middle and enforces rules:
@@ -214,9 +218,9 @@ Hit **Deny** and nothing gets booked. Note that the approval here is implemented
 Before you rush to put WebMCP in production, some context:
 
 - **The spec is a Draft Community Group Report** from the W3C Web Machine Learning Community Group, with editors from Microsoft and Google. **It is not on the standards track.** It's a serious proposal, but a proposal.
-- **The API moved.** It started out as `navigator.modelContext` and now lives at `document.modelContext`. In Chrome 152 Canary, `navigator.modelContext` is gone. Many tutorials you'll find online use the old location, and they won't work.
-- **The declarative `<form>` API** (annotating HTML forms so they become tools) **exists only in an explainer**, not in the spec. The demo doesn't use it.
-- **Chrome is testing it in an origin trial.** Sources report it started in Chrome 149; treat that as reported, not confirmed. To enable it locally, check the demo's README and the spec repo's [implementation status](https://github.com/webmachinelearning/webmcp/blob/main/implementation-status.md), because flag and trial names change quickly.
+- **The API moved.** It started out as `navigator.modelContext` and now lives at `document.modelContext`. `navigator.modelContext` was deprecated in Chrome 150 and removed in Chrome 152. Many tutorials you'll find online use the old location, and they won't work.
+- **The declarative `<form>` API** (annotating HTML forms so they become tools) **isn't in the spec**: it lives in an explainer, although Chrome now documents it as part of its origin trial. The demo doesn't use it.
+- **Chrome is testing it in an origin trial** that started in Chrome 149, according to [Chrome's WebMCP docs](https://developer.chrome.com/docs/ai/webmcp). For local development, those docs point to the `chrome://flags/#enable-webmcp-testing` flag. Check the demo's README and the spec repo's [implementation status](https://github.com/webmachinelearning/webmcp/blob/main/implementation-status.md) too, because flag and trial names change quickly.
 
 That's why the demo does feature detection and ships a fallback. [`webmcp-shim.js`](https://github.com/khriztianmoreno/khriztianmoreno.dev/blob/main/demos/webmcp-fundamentals/webmcp-shim.js) chooses between the native API and an in-page shim:
 
@@ -268,6 +272,7 @@ In the next posts in the series, we'll look at what happens when state lives in 
 - **The WebMCP spec:** [webmachinelearning.github.io/webmcp](https://webmachinelearning.github.io/webmcp/), the Draft Community Group Report.
 - **The spec repo:** [github.com/webmachinelearning/webmcp](https://github.com/webmachinelearning/webmcp), with open issues and discussions.
 - **Implementation status:** [`implementation-status.md`](https://github.com/webmachinelearning/webmcp/blob/main/implementation-status.md), to see what's available in which browser and how to enable it.
+- **Chrome's WebMCP docs:** [developer.chrome.com/docs/ai/webmcp](https://developer.chrome.com/docs/ai/webmcp), with the [updates page](https://developer.chrome.com/docs/ai/webmcp/updates) that tracks every API change, and testing tools like the Model Context Tool Inspector extension.
 - **The declarative API explainer:** [`declarative-api-explainer.md`](https://github.com/webmachinelearning/webmcp/blob/main/declarative-api-explainer.md), the proposal for `<form>`-based tools (still outside the spec).
 - **The full demo:** [`demos/webmcp-fundamentals`](https://github.com/khriztianmoreno/khriztianmoreno.dev/tree/main/demos/webmcp-fundamentals) — clone it, run both agents, and flip the redesign toggle.
 

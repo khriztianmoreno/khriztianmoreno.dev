@@ -8,8 +8,10 @@ tags:
   - web-platform
   - javascript
 date: 2026-10-09 09:30:00
-updated: 2026-10-09 09:30:00
+updated: 2026-12-10 09:30:00
 ---
+
+> **Actualización (diciembre 2026):** Chrome publicó una [página de novedades de WebMCP](https://developer.chrome.com/docs/ai/webmcp/updates) que registra cada cambio de la API. El que afectó a este demo llegó en Chrome 160: `getTools()` devuelve objetos `Tool` en lugar de diccionarios planos, el miembro `window` ahora se llama `source`, y `{...tool}` o `JSON.stringify(tool)` no copian nada. El agente del demo ahora lee cada propiedad de forma explícita. También hay novedades desde este post: un `outputSchema` opcional en `registerTool()` (Chrome 159), una anotación `debugging` para tools pensadas solo para desarrollo (Chrome 156) y `document.modelContext.waitForToolsUntil()` (Chrome 160). Además, la documentación de Chrome confirma que el origin trial arrancó en Chrome 149, así que actualicé la sección "Una advertencia honesta".
 
 Le pedís a un agente de navegador que te reserve el vuelo más barato sin escalas de Bogotá a Madrid. El agente saca una captura de pantalla, la manda al modelo, el modelo decide que el campo "Origen" está más o menos en la esquina superior izquierda, hace click… y el click cae sobre un banner de cookies que apareció medio segundo después de cargar la página. Nueva captura. Nuevo razonamiento. "Parece que hay un modal, voy a buscar un botón que diga Aceptar". Otra captura para confirmar que el modal se fue. Y así, paso a paso, cada mirada a la pantalla cuesta miles de tokens, y todavía ni siquiera escribió "BOG".
 
@@ -183,6 +185,8 @@ Compará eso con el agente de actuación, que tiene que parsear `"$689"` del tex
 
 Un detalle del contrato que vale la pena tener claro: tu `execute` puede devolver **cualquier valor serializable a JSON**. El navegador lo pasa a string, y `executeTool()` resuelve con **ese string**, nunca con un objeto vivo. Por eso el `JSON.parse(raw)`. Tiene sentido: lo que viaja hacia un modelo es texto, y así tu página nunca le entrega al agente una referencia a su estado interno.
 
+Del lado del consumidor hay un detalle más: desde Chrome 160, `getTools()` devuelve objetos `Tool`, no diccionarios planos. Leé una por una las propiedades que necesitás (`name`, `description`, `inputSchema`, `annotations`…), porque `{...tool}` y `JSON.stringify(tool)` vuelven vacíos, y `structuredClone(tool)` lanza un error. Eso es lo que hace el agente del demo antes de mostrar el catálogo.
+
 ## Pieza 4: el navegador como mediador
 
 Lo que diferencia a WebMCP de "exponer funciones en `window`" es que el navegador está en el medio y aplica reglas:
@@ -215,9 +219,9 @@ Apretá **Deny** y no se reserva nada. Ojo: acá la aprobación la implementa mi
 Antes de que salgas corriendo a meter WebMCP en producción, el contexto:
 
 - **La spec es un Draft Community Group Report** del W3C Web Machine Learning Community Group, con editores de Microsoft y Google. **No está en el standards track.** Es una propuesta seria, pero una propuesta.
-- **La API se mudó.** Arrancó como `navigator.modelContext` y ahora vive en `document.modelContext`. En Chrome 152 Canary, `navigator.modelContext` ya no existe. Muchos tutoriales que vas a encontrar online usan la ubicación vieja, y no van a funcionar.
-- **La API declarativa con `<form>`** (anotar formularios HTML para que se vuelvan tools) **solo existe en un explainer**, no en la spec. El demo no la usa.
-- **Chrome la está probando en un origin trial.** Según lo que reportan las fuentes, arrancó en Chrome 149; tomalo como reportado, no como confirmado. Para habilitarla localmente, mirá el README del demo y el [implementation status](https://github.com/webmachinelearning/webmcp/blob/main/implementation-status.md) del repo de la spec, porque los nombres de flags y trials cambian rápido.
+- **La API se mudó.** Arrancó como `navigator.modelContext` y ahora vive en `document.modelContext`. `navigator.modelContext` quedó deprecado en Chrome 150 y se eliminó en Chrome 152. Muchos tutoriales que vas a encontrar online usan la ubicación vieja, y no van a funcionar.
+- **La API declarativa con `<form>`** (anotar formularios HTML para que se vuelvan tools) **no está en la spec**: vive en un explainer, aunque Chrome ahora la documenta como parte de su origin trial. El demo no la usa.
+- **Chrome la está probando en un origin trial** que arrancó en Chrome 149, según la [documentación de WebMCP de Chrome](https://developer.chrome.com/docs/ai/webmcp). Para desarrollo local, esa documentación indica el flag `chrome://flags/#enable-webmcp-testing`. Mirá también el README del demo y el [implementation status](https://github.com/webmachinelearning/webmcp/blob/main/implementation-status.md) del repo de la spec, porque los nombres de flags y trials cambian rápido.
 
 Por todo eso, el demo hace feature detection y tiene un fallback. [`webmcp-shim.js`](https://github.com/khriztianmoreno/khriztianmoreno.dev/blob/main/demos/webmcp-fundamentals/webmcp-shim.js) elige entre la API nativa y un shim en la página:
 
@@ -269,6 +273,7 @@ En los próximos posts de la serie vamos a ver qué pasa cuando el estado vive e
 - **La spec de WebMCP:** [webmachinelearning.github.io/webmcp](https://webmachinelearning.github.io/webmcp/), el Draft Community Group Report.
 - **El repositorio de la spec:** [github.com/webmachinelearning/webmcp](https://github.com/webmachinelearning/webmcp), con issues y discusiones abiertas.
 - **Implementation status:** [`implementation-status.md`](https://github.com/webmachinelearning/webmcp/blob/main/implementation-status.md), para ver qué está disponible en qué navegador y cómo habilitarlo.
+- **La documentación de WebMCP de Chrome:** [developer.chrome.com/docs/ai/webmcp](https://developer.chrome.com/docs/ai/webmcp), con la [página de novedades](https://developer.chrome.com/docs/ai/webmcp/updates) que registra cada cambio de la API, y herramientas de prueba como la extensión Model Context Tool Inspector.
 - **El explainer de la API declarativa:** [`declarative-api-explainer.md`](https://github.com/webmachinelearning/webmcp/blob/main/declarative-api-explainer.md), la propuesta de tools basadas en `<form>` (todavía fuera de la spec).
 - **El demo completo:** [`demos/webmcp-fundamentals`](https://github.com/khriztianmoreno/khriztianmoreno.dev/tree/main/demos/webmcp-fundamentals): clonalo, corré los dos agentes y apretá el toggle de rediseño.
 

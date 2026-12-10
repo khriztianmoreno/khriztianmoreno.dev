@@ -170,8 +170,8 @@ Para que no te lleves sorpresas:
 
 - WebMCP es un **borrador** del [W3C Web Machine Learning Community Group](https://webmachinelearning.github.io/webmcp/), **no un estándar**. El taller sigue el borrador del 13 de noviembre de 2026.
 - La API vive en `document.modelContext` (solo en contextos seguros) y se usa con `registerTool(tool, { signal, exposedTo })`. No existe `unregisterTool()`: abortas la señal.
-- `navigator.modelContext` está obsoleto desde Chrome 150. El código detecta ambos.
-- Para producción hay un **origin trial** en Chrome 149 a 156. Para probar en local, activa `chrome://flags/#enable-webmcp-testing`.
+- `navigator.modelContext` quedó obsoleto en Chrome 150 y se eliminó en Chrome 152. El código detecta ambos.
+- Para producción hay un **origin trial** en Chrome 149 a 156, que [Chrome Status](https://chromestatus.com/feature/5117755740913664) ahora lista como extendido hasta Chrome 162. Para probar en local, activa `chrome://flags/#enable-webmcp-testing`.
 - No necesitas la flag para el taller: el repo trae un **polyfill** con la misma forma de la spec, así que funciona en cualquier navegador moderno. Con la flag activa puedes forzar el polyfill con `?webmcp=polyfill` para comparar.
 
 ## Hazlo en casa

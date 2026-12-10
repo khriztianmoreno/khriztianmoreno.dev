@@ -9,8 +9,10 @@ tags:
   - react
   - javascript
 date: 2026-10-28 09:30:00
-updated: 2026-10-28 09:30:00
+updated: 2026-12-10 09:30:00
 ---
+
+> **Actualización (diciembre 2026):** la [página de novedades de WebMCP](https://developer.chrome.com/docs/ai/webmcp/updates) de Chrome lista dos cambios que importan para las SPA. Chrome 160 agrega `document.modelContext.waitForToolsUntil(promise)`, que les avisa a los agentes del navegador que esperen mientras la página todavía está registrando sus tools, por ejemplo cuando un cambio de ruta las reemplaza (Chrome deja de esperar a los 10 segundos). También desde Chrome 160, `getTools()` devuelve objetos `Tool` cuyo miembro `window` ahora se llama `source`; el shim del demo sigue esa forma. Lo demás sigue en pie: no hay `unregisterTool()`, abortar el signal desregistra la tool, y desregistrar no cancela una ejecución que ya está en curso.
 
 En el [primer post de la serie](/es/blog/webmcp-fundamentals) las tools se registraban una vez, al cargar la página, contra un store escrito en JavaScript plano. En el [segundo](/es/blog/webmcp-declarative-forms) ni siquiera había JavaScript: las tools eran formularios HTML. Los dos demos tienen algo en común que tu app probablemente no tiene: **nada se monta ni se desmonta.** La página carga, las tools existen, fin.
 
@@ -99,7 +101,7 @@ Las dos trampas vienen del mismo error: tratar la tool como **un snapshot del es
 
 ## Pieza 1: no existe `unregisterTool()`, el ciclo de vida es un `AbortSignal`
 
-Antes del hook, un detalle que vas a ver mal en muchos lados (estaba también en mi plan original para este post): **la spec no tiene `unregisterTool()`.** El IDL de `ModelContext` tiene exactamente `registerTool(tool, { signal, exposedTo })`, `getTools()`, `executeTool()` y tres eventos: `toolchange`, `toolactivated` y `toolcancel`. Nada más.
+Antes del hook, un detalle que vas a ver mal en muchos lados (estaba también en mi plan original para este post): **la spec no tiene `unregisterTool()`.** El IDL de `ModelContext` tiene exactamente `registerTool(tool, { signal, exposedTo })`, `getTools()`, `executeTool()`, `waitForToolsUntil()` (nuevo desde que escribí este post) y tres eventos: `toolchange`, `toolactivated` y `toolcancel`. Nada más.
 
 Desregistrás abortando el `signal` que pasaste al registrar. El [algoritmo de `registerTool()`](https://webmachinelearning.github.io/webmcp/) de la spec le agrega al signal estos pasos de aborto: *desregistrar la tool*, y *rechazar la promesa con el motivo del aborto*. Las dos cosas pasan de forma sincrónica, cuando llamás a `abort()`. En el shim del demo, [`webmcp-shim.js`](https://github.com/khriztianmoreno/khriztianmoreno.dev/blob/main/demos/webmcp-react-state/webmcp-shim.js), se ve así:
 

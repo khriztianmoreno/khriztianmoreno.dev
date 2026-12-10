@@ -9,8 +9,10 @@ tags:
   - html
   - forms
 date: 2026-10-13 09:30:00
-updated: 2026-10-19 09:30:00
+updated: 2026-12-10 09:30:00
 ---
+
+> **Update (December 2026):** Chrome now documents the declarative API in its [Declarative API docs](https://developer.chrome.com/docs/ai/webmcp/declarative-api), as part of the WebMCP origin trial, and its [updates page](https://developer.chrome.com/docs/ai/webmcp/updates) lists two changes that touch this post: since Chrome 156, `toolactivated` and `toolcancel` fire on `document.modelContext` (no longer on `window`), and Chrome 148 removed the `toolparamtitle` attribute. Chrome's docs also show the schema it synthesizes for a `<select>` (`anyOf` plus `enum`), so the demo now uses that shape instead of `oneOf`. I updated the schema table and the "An honest caveat" section. The declarative API is still not in the spec.
 
 > **UPDATE (October 19, 2026):** on October 16 the declarative explainer was synced with the spec and renamed the `toolcanceled` event to `toolcancel`, the same name the IDL defines. The naming mismatch is gone, so I updated the "An honest caveat" section and the demo, which now fires only `toolcancel`.
 
@@ -117,13 +119,13 @@ The pattern comes straight from the [declarative API explainer](https://github.c
 - **On the `<form>`:** `toolname` (the equivalent of the imperative tool's `name`), `tooldescription` (the equivalent of `description`), and `toolautosubmit`, a boolean attribute we'll get to in building block 3.
 - **On each control:** the usual `name` becomes the property name, and `toolparamdescription` provides its description.
 
-One detail you'll see wrong in a few places: **there is no `toolparam` attribute**. The property name is the control's `name`, the same one that already travels with the form submission. The only new thing per control is the description.
+One detail you'll see wrong in a few places: **there is no `toolparam` attribute**. The property name is the control's `name`, the same one that already travels with the form submission. The only new thing per control is the description. (Chrome also had a `toolparamtitle` attribute, and removed it in Chrome 148.)
 
 And notice what *isn't* there: no `execute`, no `registerTool()`, no `AbortController` to unregister. According to the explainer, when a form with these attributes is inserted, removed, or has those attributes changed, the browser creates a new declarative tool. The tool's lifecycle is the element's lifecycle.
 
 ## Building block 2: from form to JSON Schema (and why it's TBD)
 
-For the agent to know how to fill the form, the browser has to "compile" it into an `inputSchema`. The explainer calls this *input schema synthesis*, and here's the part I most want to be clear about: **the algorithm doesn't exist in the spec yet.** The section literally says TODO: it still needs to specify how `<input>`, `<select>`, and attributes like `step` and `min` reduce to a JSON Schema with `anyOf`, `oneOf`, `minimum`, and `maximum`. Chromium is implementing "a loose version" of it to trial.
+For the agent to know how to fill the form, the browser has to "compile" it into an `inputSchema`. The explainer calls this *input schema synthesis*, and here's the part I most want to be clear about: **the algorithm doesn't exist in the spec yet.** The section literally says TODO: it still needs to specify how `<input>`, `<select>`, and attributes like `step` and `min` reduce to a JSON Schema with `anyOf`, `oneOf`, `minimum`, and `maximum`. Chromium is implementing "a loose version" of it to trial, and [Chrome's Declarative API docs](https://developer.chrome.com/docs/ai/webmcp/declarative-api) now show one example of its output.
 
 So the demo ships **our own approximation**, in [`schema-synthesis.js`](https://github.com/khriztianmoreno/khriztianmoreno.dev/blob/main/demos/webmcp-declarative-forms/schema-synthesis.js), and the inspector shows it with a label that says so. This table is what I'd *expect* to happen, not what a standard says:
 
@@ -136,7 +138,7 @@ So the demo ships **our own approximation**, in [`schema-synthesis.js`](https://
 | `type="date"` with `min` / `max` | `"format": "date"`; the range goes into a `$comment`, because JSON Schema has no standard keyword for date ranges |
 | `type="number" min="0" max="3"` | `"type": "integer", "minimum": 0, "maximum": 3` (the default `step` is 1, hence integer) |
 | `type="checkbox"` | `"type": "boolean"` |
-| `<select>` | `"oneOf": [{ "const": "economy", "title": "Economy" }, …]`; the empty placeholder is dropped when the select is `required` |
+| `<select>` | `"anyOf": [{ "type": "string", "const": "economy", "title": "Economy" }, …]` plus an `"enum"` with the values, the same shape as Chrome's documented example; the empty placeholder is dropped when the select is `required` |
 | Form-associated custom element | `"type": "string"` with a `$comment`: the mapping is unspecified |
 
 Building this taught me two things. First, **your HTML validation becomes documentation for the agent**. That `pattern` you added for the user now also tells the model what format the field expects. Second, some things don't translate well: a date range has no standard keyword, and a custom control is opaque. Validation still runs when the form is submitted (it's HTML, after all), but the agent can't see it ahead of time.
@@ -249,10 +251,10 @@ That's the underlying argument: **declarative attributes cost nobody anything.**
 
 If the imperative API is a proposal, the declarative one is a step further back:
 
-- **It only exists in an explainer.** It's not in the [spec](https://webmachinelearning.github.io/webmcp/), which is itself a Draft Community Group Report off the standards track.
-- **Schema synthesis is TBD.** Everything in the table is our approximation. Chromium is trialing its own loose version, and the result may differ.
+- **It's still not in the spec.** It lives in an explainer and, now, in [Chrome's docs](https://developer.chrome.com/docs/ai/webmcp/declarative-api), as part of its origin trial. The [spec](https://webmachinelearning.github.io/webmcp/) is itself a Draft Community Group Report off the standards track.
+- **Schema synthesis is TBD.** Everything in the table is our approximation. Chromium is trialing its own loose version; its docs show one example, whose `<select>` mapping the demo now follows, and the rest may differ.
 - **How the response gets back to the agent is under debate** ([issue #135](https://github.com/webmachinelearning/webmcp/issues/135)). `respondWith()` is in the explainer, but the no-JavaScript path (`application/ld+json` on the destination page) is still being discussed.
-- **Where the events fire is still open.** The explainer and the spec IDL now agree on the names: `toolactivated` and `toolcancel`. What isn't settled is whether, for declarative tools, they fire at the `ModelContext` or at the `<form>` that registered the tool ([issue #126](https://github.com/webmachinelearning/webmcp/issues/126)). The shim fires them on its own object.
+- **The events can still change.** The explainer and the spec IDL agree on the names, `toolactivated` and `toolcancel`, and on firing them at the `ModelContext`. Since Chrome 156, Chrome fires them on `document.modelContext` (no longer on `window`). But [issue #126](https://github.com/webmachinelearning/webmcp/issues/126) was reopened in November 2026 to discuss whether the first version of the API needs these events at all. The shim fires them on its own object.
 - **Integration with `getTools()` / `executeTool()` is TBD.** The explainer says declarative tools will almost certainly be invokable through them, but the details aren't there. That's why the shim exposes its own `getTools()` / `executeTool()` and leaves `document.modelContext` alone.
 - **I haven't tested the native path.** There's no documented way to detect support for the declarative API, so the demo doesn't invent one: the declarative behavior is **always** the shim. If your browser exposes the imperative `document.modelContext`, the badge shows it, but that tells you nothing about forms.
 

@@ -42,16 +42,18 @@ The page detects the runtime automatically, and the badge under the goal tells y
 - **`native document.modelContext`**: the browser implements WebMCP. The tools are registered with the real API, so a browser-level agent or DevTools could see them too.
 - **`shim (no native WebMCP)`**: the API is missing (or `registerTool()` was rejected, e.g. by Permissions Policy). In this case [`webmcp-shim.js`](./webmcp-shim.js) provides the same surface in-page.
 
-Detection checks `document.modelContext` first, then falls back to the legacy `navigator.modelContext`, which was removed in Chrome 152 Canary. Either one is used only if it has `registerTool`, `getTools` and `executeTool`. The demo code is identical in both modes.
+Detection checks `document.modelContext` first, then falls back to the legacy `navigator.modelContext`, which was deprecated in Chrome 150 and removed in Chrome 152. Either one is used only if it has `registerTool`, `getTools` and `executeTool`. The demo code is identical in both modes.
 
-To try the native API in Chrome, check the WebMCP spec's [implementation status](https://github.com/webmachinelearning/webmcp/blob/main/implementation-status.md). When this demo was written, that page listed:
+To try the native API in Chrome, check [Chrome's WebMCP docs](https://developer.chrome.com/docs/ai/webmcp) and the WebMCP spec's [implementation status](https://github.com/webmachinelearning/webmcp/blob/main/implementation-status.md). As of December 2026, Chrome's docs list:
 
 - an origin trial (Chrome 149+)
 - the `chrome://flags/#enable-webmcp-testing` flag for local development
 
+Chrome tracks API changes on its [WebMCP updates page](https://developer.chrome.com/docs/ai/webmcp/updates). For example, since Chrome 160 `getTools()` returns `Tool` objects (the old `window` member is now `source`), so the WebMCP agent reads each tool property explicitly instead of spreading the object.
+
 Flag and trial names change fast. If the link above doesn't match, search `chrome://flags` for "WebMCP" and restart Chrome.
 
-The API follows the [WebMCP spec](https://webmachinelearning.github.io/webmcp/) (Draft Community Group Report, 9 October 2026). It is gated by the `tools` Permissions Policy feature (default allowlist: `'self'`). This demo doesn't use the declarative `<form>` API: it appears only in the explainer and is not in the spec.
+The API follows the [WebMCP spec](https://webmachinelearning.github.io/webmcp/) (Draft Community Group Report, 8 December 2026). It is gated by the `tools` Permissions Policy feature (default allowlist: `'self'`). This demo doesn't use the declarative `<form>` API: it lives in the explainer and Chrome's docs, but it is not in the spec.
 
 ## What to try
 

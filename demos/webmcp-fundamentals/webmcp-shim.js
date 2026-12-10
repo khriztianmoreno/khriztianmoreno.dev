@@ -1,11 +1,11 @@
 /**
  * A minimal, in-page stand-in for `document.modelContext` so the demo runs
  * in any browser. It implements only the surface this demo uses, following
- * the WebMCP spec (Draft CG Report, 9 Oct 2026):
+ * the WebMCP spec (Draft CG Report, 8 Dec 2026):
  *
  *   registerTool(tool, { signal, exposedTo })  -> Promise<undefined>
- *   getTools()                                  -> Promise<RegisteredTool[]>
- *   executeTool(registeredTool, input, { signal }) -> Promise<DOMString>
+ *   getTools()                                  -> Promise<Tool[]>
+ *   executeTool(tool, input, { signal })        -> Promise<DOMString>
  *   events: toolchange, toolactivated, toolcancel
  *
  * It is NOT a polyfill: no cross-frame discovery, no origin checks, no
@@ -29,7 +29,7 @@ export class ModelContextShim extends EventTarget {
   #tools = new Map();
 
   async registerTool(tool, { signal } = {}) {
-    const { name, title, description, inputSchema, execute, annotations } = tool ?? {};
+    const { name, title, description, inputSchema, outputSchema, execute, annotations } = tool ?? {};
 
     // Same checks, same order, same error names as the spec's algorithm.
     if (this.#tools.has(name)) throw domError(`A tool named "${name}" is already registered.`, 'InvalidStateError');
@@ -38,6 +38,7 @@ export class ModelContextShim extends EventTarget {
     if (typeof execute !== 'function') throw new TypeError('Tool execute must be a function.');
 
     const serializedSchema = inputSchema === undefined ? undefined : JSON.stringify(inputSchema);
+    const serializedOutputSchema = outputSchema === undefined ? undefined : JSON.stringify(outputSchema);
     signal?.throwIfAborted();
 
     this.#tools.set(name, {
@@ -45,6 +46,7 @@ export class ModelContextShim extends EventTarget {
       title,
       description,
       inputSchema: serializedSchema,
+      outputSchema: serializedOutputSchema,
       execute,
       annotations: { readOnlyHint: false, untrustedContentHint: false, consequentialHint: false, debugging: false, ...annotations },
     });
@@ -63,8 +65,10 @@ export class ModelContextShim extends EventTarget {
       name: t.name,
       title: t.title,
       description: t.description,
-      inputSchema: t.inputSchema === undefined ? undefined : JSON.parse(t.inputSchema),
-      window,
+      // Like the spec's `Tool`: empty schemas are null, and `window` is now `source`.
+      inputSchema: t.inputSchema === undefined ? null : JSON.parse(t.inputSchema),
+      outputSchema: t.outputSchema === undefined ? null : JSON.parse(t.outputSchema),
+      source: window,
       origin: location.origin,
       annotations: { ...t.annotations },
     }));
@@ -98,7 +102,7 @@ export class ModelContextShim extends EventTarget {
 
 /**
  * `document.modelContext` is the spec's entry point. `navigator.modelContext`
- * is the legacy location (removed in Chrome 152 Canary) — still checked so
+ * is the legacy location (deprecated in Chrome 150, removed in Chrome 152) — still checked so
  * older builds don't fall back for no reason, but only if it has the same
  * getTools()/executeTool() surface this demo needs.
  */

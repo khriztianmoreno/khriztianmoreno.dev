@@ -13,7 +13,8 @@
  *     promise resolves after `toolchange` fires.
  *
  * There is no unregisterTool(): the IDL only has registerTool(), getTools(),
- * executeTool() and the toolchange / toolactivated / toolcancel events.
+ * executeTool(), waitForToolsUntil() (not shimmed: this demo doesn't use it)
+ * and the toolchange / toolactivated / toolcancel events.
  *
  * It is NOT a polyfill: no cross-frame discovery, no origin checks, no
  * Permissions Policy, no "fully active" check. When the browser ships the
@@ -100,8 +101,9 @@ export class ModelContextShim extends EventTarget {
       name: t.name,
       title: t.title,
       description: t.description,
-      inputSchema: t.inputSchema === undefined ? undefined : JSON.parse(t.inputSchema),
-      window,
+      // Like the spec's `Tool`: an empty schema is null, and `window` is now `source`.
+      inputSchema: t.inputSchema === undefined ? null : JSON.parse(t.inputSchema),
+      source: window,
       origin: location.origin,
       annotations: { ...t.annotations },
     }));

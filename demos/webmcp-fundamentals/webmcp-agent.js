@@ -5,8 +5,17 @@
  * notice what it depends on: tool names and JSON, not markup.
  */
 
-// RegisteredTool carries a `window` reference — not something you'd send to a model.
-const describeTool = ({ window: _window, ...meta }) => meta;
+// Since Chrome 160, getTools() returns `Tool` objects: `{...tool}` and
+// JSON.stringify(tool) copy nothing, so read each property explicitly. The
+// `source` member (formerly `window`) is left out: not something you'd send to a model.
+const describeTool = (tool) => ({
+  name: tool.name,
+  title: tool.title,
+  description: tool.description,
+  inputSchema: tool.inputSchema ?? null,
+  origin: tool.origin,
+  annotations: tool.annotations ?? null,
+});
 
 export async function runWebMcpAgent({ modelContext, goal, ui }) {
   ui.reset();

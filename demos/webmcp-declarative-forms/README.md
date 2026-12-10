@@ -42,11 +42,11 @@ The shim's tools are not wired into `document.modelContext.getTools()` / `execut
 
 Things the shim decides because the explainer doesn't (yet):
 
-- **Schema synthesis.** The explainer says the algorithm is TODO/TBD, and that Chromium is trialing "a loose version". [`schema-synthesis.js`](./schema-synthesis.js) maps `required`, `pattern`, `minlength`/`maxlength`, `min`/`max`/`step`, `type="email"`/`"date"`, checkboxes and `<select>` (→ `oneOf`) to the keywords you'd expect. The custom element becomes an opaque string. None of this is spec.
+- **Schema synthesis.** The explainer says the algorithm is TODO/TBD, and that Chromium is trialing "a loose version". [`schema-synthesis.js`](./schema-synthesis.js) maps `required`, `pattern`, `minlength`/`maxlength`, `min`/`max`/`step`, `type="email"`/`"date"`, checkboxes and `<select>` (→ `anyOf` plus `enum`, the shape shown in [Chrome's Declarative API docs](https://developer.chrome.com/docs/ai/webmcp/declarative-api)) to the keywords you'd expect. The custom element becomes an opaque string. None of this is spec.
 - **Pseudo-classes.** A script can't make `:tool-form-active` / `:tool-submit-active` match, so the shim sets `data-tool-form-active` on the form and `data-tool-submit-active` on its submit button. [`style.css`](./style.css) has rules for both the real pseudo-classes and the data attributes.
 - **Human submit of an agent-filled form.** The explainer doesn't say whether that submission is `agentInvoked`. The shim treats it as completing the agent's call, so the agent gets the `respondWith()` result.
 - **Result format.** The shim resolves `executeTool()` with a JSON string, like the imperative API in part 1. How a declarative tool's response reaches the agent is [under debate (issue #135)](https://github.com/webmachinelearning/webmcp/issues/135).
-- **Event names.** The explainer (synced with the spec on 2026-10-16) and the spec IDL both use `toolactivated` and `toolcancel`. The shim fires `toolcancel` when the agent cancels. Whether declarative tools fire them at `ModelContext` or at the `<form>` is still open (issue #126).
+- **Event names.** The explainer (synced with the spec on 2026-10-16) and the spec IDL both use `toolactivated` and `toolcancel`. The shim fires `toolcancel` when the agent cancels. The explainer fires both at the `ModelContext`, and since Chrome 156 Chrome fires them on `document.modelContext` (no longer on `window`). Issue #126 was reopened in November 2026 to discuss whether the first version of the API needs these events at all.
 
 The native declarative API has **not** been tested with this demo.
 
