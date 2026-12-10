@@ -1,0 +1,418 @@
+---
+title: "Summarizer API: resumí documentos que no entran en la ventana de contexto"
+tags:
+  - chrome-ai
+  - summarizer-api
+  - gemini-nano
+  - web-platform
+  - summarization
+  - on-device-ai
+  - javascript
+  - typescript
+date: 2026-12-14 09:30:00
+updated: 2026-12-14 09:30:00
+series: chrome-built-in-ai
+seriesPart: 5
+---
+
+Miércoles, siete y media de la mañana. Joaquín sale de una guardia nocturna de doce horas en el hospital y, en el colectivo, abre el mail de la administración de su edificio: mañana a las 19 hay asamblea, y se vota el nuevo **reglamento interno**. Adjunto, el texto completo: catorce capítulos, cincuenta y nueve artículos. Joaquín compró el departamento hace tres meses y tiene tres preguntas concretas. ¿Puede seguir subiendo a Tero, su perro de veinticinco kilos, por el ascensor? ¿Puede tirar la pared de la cocina? ¿Y puede alquilar el departamento por Airbnb los meses que se va a trabajar afuera? Las respuestas están ahí adentro. Lo que no tiene es una hora para encontrarlas.
+
+Leerlo entero, hoy, no va a pasar. Pegarlo en un chat de IA en la nube funciona, pero es un documento interno de un consorcio, con nombres, montos y reglas de un edificio que no son de nadie más, y se lo estás pasando a un tercero. La opción que vimos en el [tercer post](/es/blog/summarizer-api-summarize-reviews), la Summarizer API de Chrome, lo resume en el dispositivo, sin servidor y sin costo por token. Pero si le pasás el documento entero de una vez, y es más largo que la cuota de entrada del modelo, `summarize()` se rechaza con un `QuotaExceededError`. Y el map-reduce de aquel post, que partía 500 reseñas en lotes, tampoco alcanza tal cual: un reglamento no es una pila de opiniones sueltas. Tiene capítulos, artículos que dependen de otros, excepciones en el párrafo siguiente. Si lo partís cada tantos caracteres, cortás un artículo al medio. Y si resumís los pedazos sin orden, el resumen final te dice que "hay multas", pero no por qué.
+
+La solución sigue siendo partir y resumir, pero con otras reglas. Partir **por la estructura** del documento (capítulos, párrafos, oraciones), medir cada pedazo contra la cuota, y elegir cómo juntar: un **resumen de resúmenes** por sección, que deja un resultado navegable, o un **refine**, que va llevando un resumen acumulado de principio a fin. Todo en el navegador, todo cacheado, y con un botón de Stop que no tira el trabajo hecho.
+
+Y hay una trampa más, que es la que más me interesa del post: cada nivel de resumen pierde algo, y lo que se pierde no es al azar. La tercera pregunta de Joaquín, la del Airbnb, es justo el tipo de cosa que se cae en el camino. Vamos a ver por qué.
+
+Es el quinto post de la serie sobre las APIs de IA integradas en Chrome. El [primero](/es/blog/language-detector-lang-attribute-a11y) fue sobre la Language Detector API y el atributo `lang`, el [segundo](/es/blog/prompt-api-structured-output-json-schema) sobre salida estructurada con la Prompt API, el [tercero](/es/blog/summarizer-api-summarize-reviews) sobre resumir 500 reseñas con la Summarizer API, y el [cuarto](/es/blog/translator-api-bilingual-support-chat) sobre un chat de soporte bilingüe con la Translator API. Este post da por sabidos los básicos de la Summarizer API (`type`, `length`, `sharedContext`, la descarga del modelo); si no los tenés frescos, pasá primero por el tercero. El demo está en [`demos/summarizer-api-long-documents`](https://github.com/khriztianmoreno/khriztianmoreno.dev/tree/main/demos/summarizer-api-long-documents) (en el [README](https://github.com/khriztianmoreno/khriztianmoreno.dev/blob/main/demos/summarizer-api-long-documents/README.md) tenés cómo correrlo). Sin build: módulos ES y nada más.
+
+## Cómo funciona el demo
+
+El documento es el reglamento interno de un edificio inventado, el "Mirador del Paraná": unos 40.000 caracteres en español, con un preámbulo y catorce capítulos (expensas, asambleas, ruidos, mascotas, obras, alquileres, terraza, sanciones…). Lo escribí para el demo; el edificio, la administración y los montos no existen. Con la regla de ~4 caracteres por token que usa la [guía de Google](https://developer.chrome.com/docs/ai/scale-summarization), son unos 10.000 tokens. La misma guía dice que un modelo en el cliente procesa "miles de tokens" por vez. El flujo es:
+
+1. **Mirá el badge de disponibilidad.** Lo que devuelve `Summarizer.availability()` en tu navegador, o `unsupported`.
+2. **Elegí la estrategia** (jerárquica o refine), el tamaño máximo de los pedazos, y el tipo, el largo y el idioma del resumen final.
+3. **Apretá "Summarize document".**
+4. **Mirá el panel "Plan".** Tu `inputQuota`, la estimación de tokens por carácter, cuántos pedazos salieron y cuántas llamadas al modelo va a hacer.
+5. **Mirá "By section".** Cada capítulo con su estado, su resumen, sus pedazos con el resumen de cada uno, y un link al texto original.
+6. **Mirá "Overall summary".** El resumen final, en streaming. Con refine, ahí ves crecer el resumen acumulado paso a paso.
+7. **Probá el Stop**, y después volvé a correr: retoma desde lo que ya estaba hecho.
+
+Acá lo tenés en vivo. Necesita Chrome de escritorio 138 o posterior en un equipo que cumpla los requisitos de Gemini Nano; si `Summarizer` no está disponible, el demo te lo dice:
+
+<LiveDemo
+  name="summarizer-api-long-documents"
+  title="Demo de resumen de documentos largos con la Summarizer API"
+  caption="El demo real del repo, corriendo en tu navegador. Necesita Chrome de escritorio 138+ con Gemini Nano disponible."
+  openLabel="Abrir en otra pestaña"
+/>
+
+## Pieza 1: partir por la estructura, no por caracteres
+
+La [guía de Google para escalar el resumen](https://developer.chrome.com/docs/ai/scale-summarization) lo dice claro: lo ideal es cortar donde cambia el tema, en una sección nueva o en un párrafo, y nunca en medio de una palabra ni de una oración. Por eso **la cantidad de caracteres no puede ser tu única regla**. La guía usa el `RecursiveCharacterTextSplitter` de LangChain.js. Yo no quería sumar una dependencia, y además quería algo que la guía no hace: que cada pedazo sepa **de qué sección viene**.
+
+El reglamento está en Markdown, así que el primer corte es por `##`. Cada capítulo es una sección, con su título:
+
+```js
+export function parseSections(markdown) {
+  let title = '';
+  const sections = [];
+  let current = { title: 'Preámbulo', lines: [] };
+  for (const line of markdown.replace(/\r\n?/g, '\n').split('\n')) {
+    if (/^#\s/.test(line) && !title) {
+      title = line.replace(/^#\s+/, '').trim();
+    } else if (/^##\s/.test(line)) {
+      sections.push(current);
+      current = { title: line.replace(/^##\s+/, '').trim(), lines: [] };
+    } else {
+      current.lines.push(line);
+    }
+  }
+  sections.push(current);
+  // …drop empty sections and give each one an id
+}
+```
+
+Si tu documento viene de una página, el mismo criterio aplica con los `<h2>` del DOM. Si viene de un PDF sin estructura, ese es otro problema (y uno de los motivos para no hacer esto, más abajo).
+
+Dentro de cada sección, el corte va en este orden: **párrafos** primero; si un párrafo no entra, **oraciones**; y solo si una oración sola no entra, **palabras**. Para las oraciones uso `Intl.Segmenter`, que viene en el navegador y entiende las reglas de cada idioma (los `¿` y `¡` del español, por ejemplo):
+
+```js
+export function splitSentences(text, locale = 'es') {
+  const segmenter = new Intl.Segmenter(locale, { granularity: 'sentence' });
+  return [...segmenter.segment(text)].map((s) => s.segment.trim()).filter(Boolean);
+}
+```
+
+Un detalle chico que importa: el título de un artículo (`### Artículo 33 — Alquiler temporario`) queda **pegado al párrafo que le sigue**. Si no, puede terminar solo al final de un pedazo, y el modelo lee el artículo sin saber cuál es.
+
+Con las piezas cortadas, `chunkText()` las junta de a una mientras entren:
+
+```js
+export function chunkText(text, fits, locale = 'es') {
+  const pieces = []; // { text, sep }: sep is what goes before it when joined
+  for (const block of splitBlocks(text)) {
+    if (fits(block)) {
+      pieces.push({ text: block, sep: '\n\n' });
+      continue;
+    }
+    splitSentences(block, locale).forEach((sentence, i) => {
+      const sep = i === 0 ? '\n\n' : ' ';
+      if (fits(sentence)) pieces.push({ text: sentence, sep });
+      else splitWords(sentence, fits).forEach((part, j) => pieces.push({ text: part, sep: j === 0 ? sep : ' ' }));
+    });
+  }
+
+  const chunks = [];
+  let current = '';
+  for (const { text: piece, sep } of pieces) {
+    const candidate = current ? current + sep + piece : piece;
+    if (current && !fits(candidate)) {
+      chunks.push(current);
+      current = piece;
+    } else {
+      current = candidate;
+    }
+  }
+  if (current) chunks.push(current);
+  return chunks;
+}
+```
+
+Fijate que `chunkText()` no sabe nada de tokens: recibe una función `fits(text)` que decide si un texto entra. Eso es la pieza que sigue.
+
+## Pieza 2: cuánto entra en cada pedazo
+
+En el tercer post medía con `measureInputUsage()` y comparaba contra `inputQuota`. Acá hay tres cosas que vale la pena afinar.
+
+### Lo que no pude confirmar en el tercer post, ahora sí
+
+En aquel post dije que el explainer no aclaraba si `measureInputUsage()` incluye el `sharedContext`, y por eso dejaba un margen del 10%. La [spec](https://webmachinelearning.github.io/writing-assistance-apis/) sí lo resuelve. El algoritmo de `measureInputUsage()` mide el texto que **de verdad** le llegaría al modelo, armado con el input, el `sharedContext`, el `context` de esa llamada y el resto de las opciones. La spec da dos implementaciones posibles: que el `sharedContext` se cargue una sola vez al crear el summarizer (y entonces ya está descontado de `inputQuota`), o que viaje en cada llamada (y entonces lo cuenta `measureInputUsage()`). En los dos casos, **comparar `measureInputUsage(texto, { context })` contra `inputQuota` es exacto**: es la misma comparación que hace `summarize()` antes de rechazar con `QuotaExceededError`.
+
+De ahí sale un detalle que sí cambia el código: **`inputQuota` es por instancia**. La spec dice que, en las implementaciones con cuota finita, en general varía en cada summarizer según cuánto ocuparon sus opciones. Un summarizer con un `sharedContext` largo puede tener menos cuota que otro sin él. Como el pipeline usa tres summarizers (enseguida vas a ver por qué), el plan se arma contra **la cuota más chica** de los tres.
+
+### Medir poco: dos puntos y una recta
+
+Lo segundo es cuántas veces medir. El [explainer](https://github.com/webmachinelearning/writing-assistance-apis#too-large-inputs) es explícito: `measureInputUsage()` es un viaje al modelo, y si de todos modos vas a llamar a `summarize()`, es más eficiente **atrapar el `QuotaExceededError`** que medir primero y llamar después. Tiene un ejemplo marcado con "DO NOT DO THIS" justamente con ese patrón.
+
+Así que el demo mide solo para calibrar. Dos mediciones sobre una muestra del documento, una corta y una larga, dan una recta: la pendiente son los tokens por carácter, y la ordenada al origen es lo que el navegador agrega a cada llamada (el `sharedContext`, o un prompt envoltorio, lo que sea que use la implementación):
+
+```js
+export async function createEstimator(summarizers, sample, { signal } = {}) {
+  const quota = Math.min(...summarizers.map((s) => s.inputQuota));
+  if (!Number.isFinite(quota)) {
+    return { finite: false, quota, perChar: 0, overhead: 0, tokens: () => 0, fits: () => true };
+  }
+  const measurer = summarizers.find((s) => s.inputQuota === quota);
+  const long = sample.slice(0, 3000);
+  const short = long.slice(0, 1000);
+  const a = await measurer.measureInputUsage(short, { signal });
+  const b = await measurer.measureInputUsage(long, { signal });
+  let perChar = (b - a) / Math.max(long.length - short.length, 1);
+  let overhead = a - perChar * short.length;
+  if (!(perChar > 0)) {
+    perChar = b / Math.max(long.length, 1);
+    overhead = 0;
+  }
+  overhead = Math.max(0, overhead);
+  const tokens = (chars) => Math.ceil(overhead + perChar * chars);
+  const budget = (scale = 1) => Math.floor(quota * 0.9 * scale);
+  return { finite: true, quota, perChar, overhead, tokens, budget /* , fits */ };
+}
+```
+
+El 90% sigue estando, pero ahora por otro motivo: la estimación sale de una muestra, y la relación entre caracteres y tokens no es igual en todo el texto (un artículo lleno de números no tokeniza igual que uno de prosa). Si la estimación se queda corta igual, `summarize()` rechaza con `QuotaExceededError`, y el demo **parte ese pedazo al medio, por oraciones, y reintenta**. Es la red de seguridad que recomienda el explainer, y es más barata que medir cada pedazo.
+
+### Dejar lugar para el `context`
+
+Lo tercero: la cuota cubre el texto **más** el `context` de la llamada. Y en este pipeline el `context` no es una frase fija: lleva el título de la sección, a veces el final del pedazo anterior (pieza 3), y en refine, el resumen acumulado (pieza 5). Así que cada pedazo se arma dejando lugar para el peor caso:
+
+```js
+export function planChunks(sections, { estimator, maxChunkChars = Infinity, locale = 'es' }) {
+  const reserve = CONTEXT_RESERVE_CHARS + Math.max(OVERLAP_CHARS, CARRY_RESERVE_CHARS);
+  const fits = (text) =>
+    text.length <= maxChunkChars &&
+    (!estimator.finite || estimator.tokens(text.length + reserve) <= estimator.budget());
+  // …chunkText(section.text, fits) for every section
+}
+```
+
+Las dos estrategias usan **el mismo plan**. Desperdicia un poco de cuota en la jerárquica, pero así las dos ven exactamente los mismos pedazos, y la comparación entre ellas es justa.
+
+### ¿Y si `inputQuota` es `Infinity`?
+
+En el [post anterior](/es/blog/translator-api-bilingual-support-chat) conté que, en mi Chrome 158, la `inputQuota` de la Translator API fue `Infinity`. **Eso no dice nada sobre el Summarizer**: la cuota es de cada implementación y de cada modelo. Lo que sí dice el explainer es qué significa: si una implementación parte la entrada por su cuenta, la cuota es `+Infinity` y `measureInputUsage()` siempre devuelve 0.
+
+El demo aguanta los dos casos. Con cuota finita, calibra y parte como acabás de ver. Con `Infinity`, no hay nada que medir: cada sección va entera en una llamada, salvo que elijas un tope en el selector **Chunk size**. Lo dejé porque "entra" no es lo mismo que "se resume bien": con un tope de 3.000 caracteres (el tamaño que usa la guía de Google), podés comparar.
+
+## Pieza 3: el solapamiento, y dónde ponerlo
+
+Cuando cortás un texto en pedazos, el corte rompe referencias. Un pedazo empieza con "En ese caso, el plazo se duplica" y el modelo no tiene idea de qué caso. La guía de Google recomienda **solapar** los pedazos (el `chunkOverlap` de LangChain): que cada uno repita el final del anterior.
+
+El problema del solapamiento en el texto es que el modelo resume esa parte **dos veces**, una en cada pedazo, y la repetición llega al resumen de la sección. Así que el demo lo manda en otro lado: en el `context` de la llamada, que según la spec sirve para guiar cómo se resume el input, no para resumirlo:
+
+```js
+const context =
+  `Part ${index} of the section "${section.title}".` +
+  (overlap
+    ? ` For continuity only (it was already covered, don't summarize it again), the previous part ended with: "${overlap}"`
+    : '');
+```
+
+`overlap` son las últimas oraciones del pedazo anterior, hasta 400 caracteres, cortadas con el mismo `Intl.Segmenter`. Es una decisión mía, no de la guía: no medí si el modelo respeta la diferencia entre input y context mejor o peor que con el solapamiento clásico. Lo que sí es seguro es que no duplica texto en el input, y que el solapamiento solo pasa **dentro de una sección**: entre capítulos no tiene sentido, porque el corte coincide con un cambio de tema.
+
+## Pieza 4: jerárquica, un resumen por sección
+
+La primera estrategia es el **resumen de resúmenes** de la guía de Google, con una diferencia: los niveles siguen la estructura del documento.
+
+1. **Pedazo:** cada pedazo de una sección se resume por separado.
+2. **Sección:** los resúmenes de los pedazos de esa sección se combinan en un resumen de la sección. Si la sección entró en un solo pedazo, se resume directo, sin nivel intermedio.
+3. **Documento:** los resúmenes de las secciones, cada uno bajo su título, se combinan en el resumen final, en streaming.
+
+Como las opciones de `create()` no se pueden cambiar (lo vimos en el tercer post), cada nivel tiene su summarizer:
+
+| Nivel | `type` | `length` | `format` | Por qué |
+| --- | --- | --- | --- | --- |
+| Pedazo (y cada paso de refine) | `tldr` | `long` | `plain-text` | Prosa: conserva las condiciones ("si…, entonces…") mejor que una lista. Es lo que usa la guía de Google. |
+| Sección | `key-points` | `medium` | `markdown` | Lo que lee el usuario bajo cada título: hasta 5 puntos. |
+| Documento | el que elijas | el que elijas | `markdown` | El resumen final. |
+
+En el tercer post usé `key-points` para los lotes de reseñas, porque cada reseña aporta temas sueltos. Un reglamento es otra cosa: "las obras ruidosas solo de lunes a viernes de 9 a 12, **salvo** reparaciones urgentes" es una regla con excepción, y en viñetas sueltas la excepción tiende a perderse. Un detalle de los largos: la [doc de Chrome](https://developer.chrome.com/docs/ai/summarizer-api) dice que un `tldr` `long` son hasta 5 oraciones; la spec dice "un párrafo". Los dos son guías, no garantías.
+
+El corazón de la estrategia es `combine()`. Junta textos en una sola llamada si entran, y si no, los agrupa, resume cada grupo y vuelve a probar. Es el resumen de resúmenes recursivo de la guía, pero **con tope**: la guía misma advierte que, en teoría, el proceso puede repetirse indefinidamente.
+
+```js
+async function combine(texts, { combiner, reducer, context, reduceContext, stream = false, level }) {
+  let scale = 1;
+  for (let round = 0; ; round++) {
+    const joined = texts.join('\n\n');
+    if (estimator.fits(joined, context, scale)) {
+      try {
+        return await call(combiner, joined, context, { stream });
+      } catch (error) {
+        if (!isQuotaError(error) || texts.length === 1) throw error;
+        scale /= 2; // the estimate was too optimistic: group more aggressively
+      }
+    }
+    if (round >= MAX_REDUCE_ROUNDS) throw new Error(`${level}: still too long after ${round} reduce rounds.`);
+    const groups = packGroups(texts, (group) => estimator.fits(group, reduceContext, scale));
+    if (groups.length >= texts.length) throw new Error(`${level}: grouping made no progress.`);
+    const next = [];
+    for (const group of groups) next.push((await call(reducer, group.join('\n\n'), reduceContext)).text);
+    texts = next;
+  }
+}
+```
+
+(En el módulo, `packGroups` está escrito inline; acá lo resumí.) Con la sección es igual: los resúmenes de sus pedazos van a `combine()` con el summarizer de sección.
+
+Lo bueno de esta estrategia es que **el resultado es navegable**. Joaquín no tiene que confiar en un párrafo final: abre "Capítulo VI — Mascotas", lee cinco puntos, y si uno le importa, el link lo lleva al texto original de ese capítulo. Y como cada pedazo se resume sin depender de los demás, cada resultado se puede cachear por separado (pieza 6).
+
+Lo malo: **cada sección se resume sin saber nada de las otras.** Y eso tiene consecuencias concretas, que vemos en la sección sobre lo que se pierde.
+
+## Pieza 5: refine, el resumen que viaja
+
+La segunda estrategia recorre el documento **en orden** y va llevando un resumen de todo lo leído hasta ahí. Cada paso recibe el resumen acumulado más el pedazo siguiente, y devuelve un resumen actualizado. Al final, una última llamada lo convierte en el tipo y el largo que elegiste.
+
+Acá tuve que decidir dónde poner el resumen acumulado, y la spec decide por vos. La idea intuitiva es mandarlo en `context`. Pero la spec define `context` (y `sharedContext`) como contexto para **guiar cómo se resume el input**, no como algo a resumir. Si el resumen acumulado va en `context`, lo que te devuelve el modelo es un resumen **del pedazo nuevo**, escrito sabiendo lo anterior; no un resumen de todo. Para que la salida sea el resumen actualizado del documento, el resumen acumulado tiene que ir **en el input**:
+
+```js
+let running = '';
+for (const section of plan) {
+  const queue = section.chunks.map((c) => c.text);
+  while (queue.length) {
+    const chunk = queue.shift();
+    const input = running ? `SUMMARY SO FAR:\n${running}\n\nNEXT PART:\n${chunk}` : chunk;
+    const context = running
+      ? `The input starts with a summary of "${doc.title}" up to this point, followed by the next part, ` +
+        `from the section "${section.title}". Write an updated summary of everything so far; ` +
+        'keep earlier rules, numbers, and deadlines.'
+      : `The first part of "${doc.title}", from the section "${section.title}".`;
+    try {
+      running = (await call(summarizers.chunk, input, context)).text;
+    } catch (error) {
+      if (!isQuotaError(error)) throw error;
+      queue.unshift(...splitInHalf(chunk)); // too big with the running summary: split and retry
+    }
+  }
+}
+```
+
+Por eso el plan de la pieza 2 reserva lugar para 1.500 caracteres de resumen acumulado en cada pedazo: en refine, el resumen viaja en el input y le come cuota al pedazo.
+
+### Lo que refine hace bien, y lo que hace mal
+
+La ventaja es la **coherencia**: el paso que lee el capítulo de sanciones ya "sabe" qué estaba prohibido en el capítulo de alquileres, porque el resumen acumulado lo trae. Las referencias cruzadas hacia atrás tienen una chance que en la jerárquica no tienen.
+
+Los problemas son de diseño, no de implementación, y vale la pena decirlos con precisión. La guía de Google **no habla de refine**: solo describe el resumen de resúmenes. Lo que sigue es razonamiento mío sobre cómo funciona el patrón, no algo que haya medido:
+
+- **Deriva.** El primer capítulo se resume una vez, y después ese resumen se vuelve a resumir en cada paso. Con 15 o 20 pasos, lo que entró al principio pasó por 15 o 20 compresiones. Es esperable que lo temprano se diluya y que el resumen final pese más lo último que leyó.
+- **Un error se arrastra.** Si un paso entiende mal algo, ese error queda en el resumen acumulado y todos los pasos siguientes lo heredan como si fuera el documento.
+- **Repetición.** Un paso puede reescribir con otras palabras algo que ya estaba en el acumulado y dejar las dos versiones. Con un `tldr` acotado a un párrafo, el espacio es chico, y cada repetición desplaza otra cosa.
+- **Es secuencial y el caché rinde menos.** Cada paso depende del anterior. Si cambia un pedazo del medio, todo lo que viene después se invalida.
+
+Para que puedas ver la deriva con tus ojos, el demo guarda una **foto del resumen acumulado** al terminar cada sección. Compará la foto del capítulo III con la del XIV y fijate qué quedó de las expensas.
+
+### Las dos, lado a lado
+
+| | Jerárquica | Refine |
+| --- | --- | --- |
+| Llamadas al modelo | un resumen por pedazo, más uno por sección con varios pedazos, más el final (más rondas de reduce si hacen falta) | un paso por pedazo, más el final |
+| Estructura del resultado | un resumen por sección, navegable | un solo resumen; las fotos por sección son de diagnóstico |
+| Referencias entre secciones | se pierden | hacia atrás, tienen una chance |
+| Deriva | menor: cada sección está a dos niveles del texto | mayor: lo temprano se re-resume en cada paso |
+| Caché | por pedazo, independiente | en cadena: un cambio invalida lo que sigue |
+
+Para el caso de Joaquín, la jerárquica es la que uso por defecto: la estructura es lo que hace útil el resultado. Refine me parece mejor para texto narrativo, donde el orden importa más que las secciones (un acta de reunión, un capítulo de un libro), y aun ahí, con documentos cortos.
+
+## Pieza 6: progreso, Stop y caché
+
+Resumir un documento largo son muchas llamadas. Cuántas, depende de tu cuota; el panel "Plan" te dice cuántas planea el demo antes de empezar. Y mientras corren, tres cosas hacen que la experiencia sea usable.
+
+### Progreso por evento
+
+`summarizeDocument()` no toca el DOM. Emite eventos (`plan`, `chunk`, `section`, `refine-step`, `reduce`, `final-text`) y `main.js` los pinta. El trabajo pesado corre en el modelo, fuera del hilo principal; cada llamada es un `await`, así que entre llamada y llamada el navegador tiene tiempo de pintar y responder clics. Lo que sí hay que cuidar es el streaming del resumen final: si vas a pintar cada chunk, el post de [streaming sin destruir tu INP](/es/blog/streaming-ai-without-destroying-your-inp) tiene el detalle.
+
+### Stop, con un `AbortController`
+
+El mismo `signal` va a **todas** las llamadas, y la promesa se rechaza con `AbortError`. Hay un caso que es fácil de olvidar: las llamadas que salen del caché no tocan el modelo, así que nadie mira el `signal`. Por eso, antes de cada llamada, el demo chequea a mano:
+
+```js
+async function call(summarizer, input, context, { stream = false } = {}) {
+  signal?.throwIfAborted(); // cache hits never reach the model, so check here
+  const key = cacheKey(summarizer, input, context);
+  if (results.has(key)) return { text: results.get(key), cached: true };
+  // …summarize() or summarizeStreaming() with { context, signal }, then results.set(key, text)
+}
+```
+
+Dos detalles del [explainer](https://github.com/webmachinelearning/writing-assistance-apis#destruction-and-aborting): si abortás con una razón propia (`controller.abort(miError)`), la promesa se rechaza con **esa** razón, no con `AbortError`; el demo usa `abort()` sin argumentos para poder chequear `error.name === 'AbortError'`. Y `summarizer.destroy()` hace algo parecido para todo un summarizer: rechaza las llamadas en curso, corta los streams y le permite al navegador sacar el modelo de la memoria (si ninguna otra API lo está usando).
+
+### Un caché por llamada
+
+Cada resultado se guarda con una clave hecha de **las opciones del summarizer, el `context` y el input**. Las opciones salen del propio objeto: un `Summarizer` expone `type`, `format`, `length`, `outputLanguage` y `sharedContext` como propiedades de solo lectura.
+
+```js
+function cacheKey(summarizer, input, context) {
+  const { type, format, length, outputLanguage, sharedContext } = summarizer;
+  return [type, format, length, outputLanguage, hash(sharedContext ?? ''), hash(context ?? ''), hash(input), input.length].join('|');
+}
+```
+
+Eso te da tres cosas casi gratis:
+
+- **Cambiar el resumen final cuesta una llamada.** Corriste con `key-points` y querés un `tldr`: los pedazos y las secciones salen del caché, y solo la última llamada va al modelo.
+- **Stop no tira el trabajo.** Si cortás a mitad de camino y volvés a correr, todo lo terminado sale del caché y el demo sigue desde donde quedó.
+- **La calibración tampoco se repite.** Las dos mediciones de la pieza 2 se guardan por summarizer y por documento. Lo que no se comparte son los resúmenes entre estrategias: los pasos de refine llevan el resumen acumulado en el input, así que sus claves son otras.
+
+En el demo, el caché es un `Map` en memoria, y se pierde al recargar. Para un producto, guardalo en IndexedDB con la versión del documento en la clave. Y ojo con lo que guardás: son resúmenes de un documento privado, en el disco del usuario.
+
+## Pieza 7: tipado con TypeScript
+
+[`@types/dom-chromium-ai`](https://www.npmjs.com/package/@types/dom-chromium-ai) tipa todo lo que usa el demo. Tres detalles que aparecen con documentos largos:
+
+- **`measureInputUsage()` recibe `SummarizerSummarizeOptions`**, el mismo tipo que `summarize()`: `{ signal?, context? }`. O sea que podés (y tenés que) medir con el mismo `context` que vas a mandar.
+- **Las opciones son propiedades de solo lectura** del summarizer: `type`, `format`, `length`, `sharedContext`, `outputLanguage`, `expectedInputLanguages`, `expectedContextLanguages`. Es lo que usa la clave del caché.
+- **`preference`** aparece en `SummarizerCreateCoreOptions` (`"auto" | "speed" | "capability"`), y la [doc de Chrome](https://developer.chrome.com/docs/ai/summarizer-api) la lista entre las opciones de `create()`. Pero la spec la marca como **experimental, disponible solo en extensiones y contextos experimentales**. En una página normal, no cuentes con ella; el demo no la usa.
+
+## Lo que se pierde en cada nivel
+
+Esta es la parte honesta del post. Partir y resumir funciona, pero cada nivel tira información, y no la tira al azar.
+
+**Las referencias cruzadas.** En el reglamento del demo, el capítulo VIII prohíbe los alquileres de menos de treinta días. La multa por hacerlo (tres expensas por cada ocupación) está en el capítulo XIII. Con la estrategia jerárquica, el resumen del capítulo VIII **no puede saber** de esa multa, porque nunca vio el capítulo XIII. Y el resumen del XIII puede nombrarla o no, según qué otros puntos le compitan por las cinco viñetas. La pregunta de Joaquín sobre el Airbnb es exactamente esta, y es la que más le importa. Lo armé así a propósito para que lo puedas buscar en el demo.
+
+**Las excepciones y los números.** "Hasta el 50% de la expensa" se vuelve "hay multas". "Salvo reparaciones urgentes" desaparece. Cuantos más niveles, más se aplana. La guía de Google lo dice en sus limitaciones: con cada repetición el resumen se aleja del texto original, y el final puede quedar demasiado superficial para ser útil.
+
+**Lo que el modelo no sabe que importa.** El `sharedContext` del demo le dice al modelo que los lectores buscan derechos, obligaciones, plazos y multas. Ayuda, pero un resumen no es una búsqueda: si Joaquín necesita saber qué dice el reglamento sobre perros de más de veinte kilos, la respuesta está en un artículo, y lo honesto es llevarlo a ese artículo.
+
+Por eso el demo pone **cada resumen de sección al lado de un link a su texto**. Un resumen navegable no es solo más cómodo: es **verificable**. Si un punto te importa, vas a la fuente.
+
+## Cuándo no hacer esto
+
+- **Cuando la respuesta tiene que ser exacta.** Plazos, montos, obligaciones legales. Un resumen te orienta; no reemplaza leer el artículo. Si lo que necesitás es "todas las multas con su monto", eso es **extracción**, no resumen: la Prompt API con salida estructurada (el [segundo post](/es/blog/prompt-api-structured-output-json-schema)) sobre cada sección, y un JSON que tu código puede revisar.
+- **Cuando necesitás responder preguntas, no resumir.** "¿Puedo alquilar por Airbnb?" se resuelve mejor buscando los artículos relevantes y leyéndolos que resumiendo todo y esperando que la respuesta sobreviva.
+- **Cuando el documento es enorme o la calidad es crítica.** La guía de Google compara: un modelo en el cliente procesa miles de tokens por vez; uno en el servidor, del orden del millón. Para un contrato de cien páginas, un modelo grande en tu servidor lee todo de una vez y no pierde referencias cruzadas. Pagás tokens y el texto sale del dispositivo; a veces es el precio correcto.
+- **Cuando no hay estructura.** Un PDF escaneado o un texto sin títulos te deja solo con párrafos y oraciones. Funciona, pero pierde la mitad de lo que hace bueno a este enfoque: el resultado por sección.
+
+## Disponibilidad, idiomas y hardware
+
+Lo mismo que en el [tercer post](/es/blog/summarizer-api-summarize-reviews), en corto:
+
+- **Versión:** estable desde **Chrome 138**. No hay soporte en Firefox ni Safari.
+- **Plataformas:** Windows 10/11, macOS 13+, Linux y ChromeOS en Chromebook Plus. **No hay soporte en Android ni iOS** ([requisitos](https://developer.chrome.com/docs/ai/get-started)).
+- **Hardware:** al menos 22 GB libres en el volumen del perfil de Chrome, y GPU con más de 4 GB de VRAM, o CPU con 16 GB de RAM y 4 núcleos.
+- **Idiomas:** `"en"`, `"ja"`, `"es"`, `"de"` y `"fr"`. El demo declara `expectedInputLanguages: ['es']` (el reglamento), `expectedContextLanguages: ['en']` (los `context` del código) y el `outputLanguage` que elijas.
+- **Activación de usuario:** si el modelo es `"downloadable"`, el primer `create()` necesita un clic reciente. El demo crea los tres summarizers dentro del clic, en orden, y el primero es el que puede disparar la descarga. El detalle está en el [primer post](/es/blog/language-detector-lang-attribute-a11y).
+- **Dónde corre:** ventanas de nivel superior e iframes del mismo origen; para otro origen, `allow="summarizer"`. **No está disponible en Web Workers**, así que todo esto corre desde el hilo principal (por eso importa no bloquearlo).
+
+## Una advertencia honesta: lo que este demo no prueba
+
+- **Lo probé contra summarizers falsos, no contra Gemini Nano.** El módulo tiene tests en Node con objetos `Summarizer` falsos: cuota finita, `Infinity`, `QuotaExceededError` cuando la estimación se queda corta, y abort a mitad de camino seguido de un reinicio desde el caché. Eso prueba que el pipeline aguanta; no dice nada de la calidad de los resúmenes.
+- **No te doy resultados, ni tiempos, ni tu `inputQuota`.** No te muestro un resumen "de ejemplo" ni cuánto tarda, porque no lo medí con el modelo real. El panel "Plan" te muestra tu cuota y cuántas llamadas planea el demo.
+- **Lo de la deriva y la repetición en refine es razonamiento, no medición.** La guía de Google no trata refine. Lo que digo sale de cómo funciona el patrón; el demo te deja verlo con las fotos por sección.
+- **El solapamiento en `context` es una decisión mía.** No comparé su calidad con el solapamiento clásico en el input.
+- **El documento es inventado y está muy bien ordenado.** Títulos claros, un tema por capítulo, artículos cortos. Un reglamento real, un acta o un contrato viene más desprolijo.
+- **El 90% y las reservas de caracteres son números míos.** Salen de que la estimación viene de una muestra; con tus documentos, ajustalos.
+
+## Lo que aprendí armando esto
+
+1. **La estructura es el mejor splitter.** Capítulos, párrafos y oraciones, en ese orden. Los caracteres solo deciden cuánto entra, no dónde cortar. Y `Intl.Segmenter` ya viene en el navegador.
+2. **Medí para calibrar, atrapá el error para corregir.** Dos `measureInputUsage()` dan una recta; `QuotaExceededError` te avisa cuando la recta se equivocó. Medir cada pedazo antes de resumirlo es pagar dos veces.
+3. **`inputQuota` es por instancia, y el `context` también ocupa.** Planificá contra la cuota más chica de tus summarizers y dejá lugar para lo que viaja en cada llamada.
+4. **Jerárquica para documentos con estructura, refine para texto que se lee en orden.** Y en las dos, un tope de rondas: la recursión sin límite que menciona la guía de Google no es una opción en el navegador de alguien.
+5. **Un resumen navegable es un resumen verificable.** Cada nivel pierde referencias, excepciones y números. Lo que salva al resultado es que el usuario pueda ir de cada punto a su fuente.
+
+Este es el quinto post de la serie sobre las APIs de IA integradas en Chrome. Seguimos con más APIs de la familia; y la pregunta de Joaquín sobre el Airbnb me dejó con ganas de escribir sobre el otro lado del problema: buscar y extraer en vez de resumir.
+
+---
+
+### Para seguir explorando
+
+- **La guía oficial:** [Summarizer API](https://developer.chrome.com/docs/ai/summarizer-api) en Chrome for Developers, y el resumen de [todas las APIs integradas](https://developer.chrome.com/docs/ai/built-in-apis).
+- **Para textos largos:** [Scale client-side summarization in small context windows](https://developer.chrome.com/docs/ai/scale-summarization), la guía de Google sobre el resumen de resúmenes, con el ejemplo del RFC de IRC.
+- **La spec:** [Writing Assistance APIs](https://webmachinelearning.github.io/writing-assistance-apis/), con el algoritmo de `measureInputUsage()`, la cuota por instancia y `preference`. El [explainer](https://github.com/webmachinelearning/writing-assistance-apis) tiene la parte de entradas demasiado grandes y la de abortar y destruir.
+- **Tipos:** [`@types/dom-chromium-ai`](https://www.npmjs.com/package/@types/dom-chromium-ai).
+- **El demo completo:** [`demos/summarizer-api-long-documents`](https://github.com/khriztianmoreno/khriztianmoreno.dev/tree/main/demos/summarizer-api-long-documents). Corré la jerárquica, abrí el capítulo VIII y buscá la multa por alquiler temporario. Después probá refine y compará.
+
+¿Estás resumiendo documentos largos en el navegador? Contame qué estrategia te funcionó y qué se te perdió en el camino. Charlemos por [X/Twitter](https://twitter.com/khriztianmoreno) o [LinkedIn](https://www.linkedin.com/in/khriztianmoreno/).
+
+![Profile](https://res.cloudinary.com/khriztianmoreno/image/upload/c_scale,w_148/v1591324337/KM-brand/stickers/sticker-3_2x.png)
