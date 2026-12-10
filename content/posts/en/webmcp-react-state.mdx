@@ -10,6 +10,8 @@ tags:
   - javascript
 date: 2026-10-28 09:30:00
 updated: 2026-12-10 09:30:00
+series: webmcp
+seriesPart: 3
 ---
 
 > **Update (December 2026):** Chrome's [WebMCP updates page](https://developer.chrome.com/docs/ai/webmcp/updates) lists two changes that matter for SPAs. Chrome 160 adds `document.modelContext.waitForToolsUntil(promise)`, which tells browser agents to wait while the page is still registering its tools, for example when a route change swaps them (Chrome stops waiting after 10 seconds). Also since Chrome 160, `getTools()` returns `Tool` objects whose `window` member is now called `source`; the demo's shim follows that shape. The rest still holds: there's no `unregisterTool()`, aborting the signal unregisters the tool, and unregistering doesn't cancel an execution already in flight.

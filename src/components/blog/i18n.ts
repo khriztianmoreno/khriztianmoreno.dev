@@ -19,6 +19,9 @@ export const blogUi = {
     backToBlog: 'Back to blog',
     backToTags: 'Back to tags',
     tableOfContents: 'In this guide',
+    'series.label': 'Series',
+    'series.navLabel': 'Posts in this series',
+    'series.progress': 'Part {current} of {total}',
   },
   es: {
     'nav.blog': 'Blog',
@@ -33,6 +36,9 @@ export const blogUi = {
     backToBlog: 'Volver al blog',
     backToTags: 'Volver a etiquetas',
     tableOfContents: 'En esta guía',
+    'series.label': 'Serie',
+    'series.navLabel': 'Posts de esta serie',
+    'series.progress': 'Parte {current} de {total}',
   },
 } as const;
 

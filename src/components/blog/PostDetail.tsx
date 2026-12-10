@@ -10,6 +10,7 @@ import BlogBuddies from './buddies/BlogBuddies';
 import Comments from './Comments';
 import { getBlogTranslations } from './i18n';
 import { blogIndexHref, tagHref } from './paths';
+import SeriesNav from './SeriesNav';
 import TableOfContents from './TableOfContents';
 import { getTagAccentClass } from './tagAccent';
 
@@ -68,6 +69,7 @@ const PostDetail = async ({ lang, post }: PostDetailProps) => {
                   ))}
                 </div>
               )}
+              <SeriesNav lang={lang} post={post} />
             </div>
           </FadeIn>
 

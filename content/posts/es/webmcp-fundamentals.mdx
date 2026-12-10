@@ -9,6 +9,8 @@ tags:
   - javascript
 date: 2026-10-09 09:30:00
 updated: 2026-12-10 09:30:00
+series: webmcp
+seriesPart: 1
 ---
 
 > **Actualización (diciembre 2026):** Chrome publicó una [página de novedades de WebMCP](https://developer.chrome.com/docs/ai/webmcp/updates) que registra cada cambio de la API. El que afectó a este demo llegó en Chrome 160: `getTools()` devuelve objetos `Tool` en lugar de diccionarios planos, el miembro `window` ahora se llama `source`, y `{...tool}` o `JSON.stringify(tool)` no copian nada. El agente del demo ahora lee cada propiedad de forma explícita. También hay novedades desde este post: un `outputSchema` opcional en `registerTool()` (Chrome 159), una anotación `debugging` para tools pensadas solo para desarrollo (Chrome 156) y `document.modelContext.waitForToolsUntil()` (Chrome 160). Además, la documentación de Chrome confirma que el origin trial arrancó en Chrome 149, así que actualicé la sección "Una advertencia honesta".

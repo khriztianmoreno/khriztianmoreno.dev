@@ -10,6 +10,8 @@ tags:
   - forms
 date: 2026-10-13 09:30:00
 updated: 2026-12-10 09:30:00
+series: webmcp
+seriesPart: 2
 ---
 
 > **Update (December 2026):** Chrome now documents the declarative API in its [Declarative API docs](https://developer.chrome.com/docs/ai/webmcp/declarative-api), as part of the WebMCP origin trial, and its [updates page](https://developer.chrome.com/docs/ai/webmcp/updates) lists two changes that touch this post: since Chrome 156, `toolactivated` and `toolcancel` fire on `document.modelContext` (no longer on `window`), and Chrome 148 removed the `toolparamtitle` attribute. Chrome's docs also show the schema it synthesizes for a `<select>` (`anyOf` plus `enum`), so the demo now uses that shape instead of `oneOf`. I updated the schema table and the "An honest caveat" section. The declarative API is still not in the spec.

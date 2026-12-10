@@ -14,6 +14,10 @@ export const PostFrontmatterSchema = z.object({
   date: z.date(),
   updated: z.date().optional(),
   license: z.string().optional(),
+  // Optional multi-post series membership: `series` is an id registered in
+  // `src/data/series.ts`; `seriesPart` is the 1-based position in that series.
+  series: z.string().optional(),
+  seriesPart: z.number().int().positive().optional(),
 });
 
 export type PostFrontmatter = z.infer<typeof PostFrontmatterSchema>;

@@ -189,3 +189,16 @@ export function getPostsByTag(lang: Lang, tag: string): PostSnapshot[] {
     snapshot.tags.some((t) => t.toLowerCase() === lowerTag)
   );
 }
+
+/**
+ * Returns every post in `lang` (exact language, no fallback) that belongs to
+ * the series `seriesId` and declares a `seriesPart`, sorted by part ascending.
+ */
+export function getSeriesPosts(lang: Lang, seriesId: string): Post[] {
+  return (getAllPostsCached().get(lang) ?? [])
+    .filter(
+      (post) =>
+        post.data.series === seriesId && post.data.seriesPart !== undefined
+    )
+    .sort((a, b) => a.data.seriesPart! - b.data.seriesPart!);
+}
