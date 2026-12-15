@@ -22,6 +22,7 @@ export const blogUi = {
     'series.label': 'Series',
     'series.navLabel': 'Posts in this series',
     'series.progress': 'Part {current} of {total}',
+    'series.upcoming': 'Coming soon',
   },
   es: {
     'nav.blog': 'Blog',
@@ -39,6 +40,7 @@ export const blogUi = {
     'series.label': 'Serie',
     'series.navLabel': 'Posts de esta serie',
     'series.progress': 'Parte {current} de {total}',
+    'series.upcoming': 'Próximamente',
   },
 } as const;
 
