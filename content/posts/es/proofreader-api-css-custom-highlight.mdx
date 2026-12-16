@@ -1,0 +1,501 @@
+---
+title: "Proofreader API: corrección en vivo con CSS Custom Highlight API"
+tags:
+  - chrome-ai
+  - proofreader-api
+  - css-custom-highlight-api
+  - gemini-nano
+  - web-platform
+  - on-device-ai
+  - accessibility
+  - javascript
+  - typescript
+date: 2026-12-16 09:30:00
+updated: 2026-12-16 09:30:00
+series: chrome-built-in-ai
+seriesPart: 6
+---
+
+Martes, doce menos veinte de la noche, en Cartagena. Daniela tiene diecinueve años, la laptop prestada de su hermana y una pestaña abierta en la página de empleos del hotel Brisas del Mar: buscan recepcionista, y la convocatoria cierra a medianoche. Los datos personales ya están. Falta el campo grande, "Cuéntanos por qué quieres trabajar con nosotros". Daniela escribe rápido, con ganas, y sin tildes: "no e trabajado en un hotel", "Se manejar caja", "no creo que haiga nadie con mas ganas que yo". Del otro lado, mañana a las ocho, alguien de recursos humanos va a leer cuarenta cartas, y Daniela sabe que las que dicen "haiga" no pasan del segundo párrafo.
+
+Vos sos quien hace esa página de empleos, y querés ayudarla sin escribirle la carta. La opción obvia es un servicio de corrección en la nube: cada vez que Daniela hace una pausa, mandás el texto y pintás lo que vuelve. Funciona, pero se paga por pedido, cada pedido tarda lo que tarda la red, y lo que mandás es una carta de presentación con el nombre, el teléfono y la historia laboral de alguien, a un tercero. El corrector ortográfico del navegador es gratis y local, pero es un diccionario: "e", "se", "trabaje", "mas" y "aria" son palabras que existen, así que para él no hay nada que marcar. Y aunque consigas las correcciones, pintarlas tiene su propia trampa: el camino clásico es envolver cada error en un `<span>` dentro del editor, y eso le mueve el cursor a Daniela mientras escribe, le ensucia el historial de deshacer y se pelea con cualquier framework que crea ser el dueño de ese DOM.
+
+La solución tiene dos piezas, y ninguna sale del navegador. La **Proofreader API** de Chrome corrige el texto en el dispositivo, con Gemini Nano, y te devuelve cada error con su posición y su tipo. La **CSS Custom Highlight API** pinta esas posiciones sin tocar el DOM: armás objetos `Range` sobre el texto, los registrás con un nombre, y los estilizás con `::highlight()`. El texto del editor sigue siendo exactamente el que escribió Daniela. Ni un nodo de más.
+
+Hay dos cosas que tenés que saber antes de hacer cualquier cosa. La primera es que la Proofreader API **no es estable**: más abajo te cuento su estado real, con fuentes, porque no es el que yo creía. La segunda es la que más me gustó armar: los offsets que devuelve `proofread()` son números sobre un string, el usuario sigue escribiendo mientras esperás la respuesta, y un número no sabe que el texto se movió. Un `Range`, sí.
+
+Es el sexto post de la serie sobre las APIs de IA integradas en Chrome. El [primero](/es/blog/language-detector-lang-attribute-a11y) fue sobre la Language Detector API y el atributo `lang`, el [segundo](/es/blog/prompt-api-structured-output-json-schema) sobre salida estructurada con la Prompt API, el [tercero](/es/blog/summarizer-api-summarize-reviews) sobre resumir 500 reseñas con la Summarizer API, el [cuarto](/es/blog/translator-api-bilingual-support-chat) sobre un chat de soporte bilingüe con la Translator API, y el [quinto](/es/blog/summarizer-api-long-documents) sobre resumir documentos que no entran en la ventana de contexto. El demo de este post está en [`demos/proofreader-api-css-custom-highlight`](https://github.com/khriztianmoreno/khriztianmoreno.dev/tree/main/demos/proofreader-api-css-custom-highlight) (en el [README](https://github.com/khriztianmoreno/khriztianmoreno.dev/blob/main/demos/proofreader-api-css-custom-highlight/README.md) tenés cómo correrlo). Sin build: módulos ES y nada más.
+
+## Cómo funciona el demo
+
+Es el campo de la carta de presentación de una página de empleos inventada, con la carta de Daniela precargada: tres párrafos en español con diecinueve errores de los de todos los días (tildes, "haiga", "e trabajado", un dequeísmo, una mayúscula, una coma que debería ser punto). La carta, el hotel y Daniela no existen. El flujo es:
+
+1. **Mirá los dos badges.** Lo que devuelve `Proofreader.availability()` en tu navegador (o `unsupported`), y si tenés la CSS Custom Highlight API.
+2. **Si la Proofreader API no está**, el demo te lo dice y te ofrece un **modo simulado**: una lista fija con los errores de la carta, en el mismo formato que devuelve `proofread()`. No es el modelo. Es para que puedas ver el resaltado en cualquier navegador.
+3. **Si está y hay que descargar el modelo**, apretá "Enable proofreading": la descarga necesita un clic.
+4. **Mirá el editor.** Cada error queda subrayado con un color y un estilo de línea según su tipo: ortografía, gramática, puntuación, mayúsculas.
+5. **Escribí.** Adentro de una palabra subrayada, el subrayado desaparece al instante. Antes de ella, el subrayado se corre con el texto. Cuando parás, el párrafo se vuelve a revisar.
+6. **Poné el cursor en un error**, o usá la lista de la derecha: "Accept" aplica la sugerencia, "Ignore" la descarta, "Accept all" aplica todas.
+
+Acá lo tenés en vivo. La CSS Custom Highlight API anda en cualquier navegador actual; la Proofreader API necesita Chrome de escritorio con el flag que te explico más abajo. Sin ella, vas a ver el aviso y el modo simulado:
+
+<LiveDemo
+  name="proofreader-api-css-custom-highlight"
+  title="Demo de corrección en vivo con la Proofreader API y la CSS Custom Highlight API"
+  caption="El demo real del repo, corriendo en tu navegador. La Proofreader API necesita Chrome de escritorio con chrome://flags/#proofreader-api; sin ella, probá el modo simulado."
+  openLabel="Abrir en otra pestaña"
+/>
+
+## Primero, el estado real de la Proofreader API
+
+Yo arranqué este post convencido de que la Proofreader API estaba en origin trial. Lo estuvo. Esto es lo que encontré, a mediados de diciembre de 2026:
+
+- **La [página de la API](https://developer.chrome.com/docs/ai/proofreader-api)** la marca como **developer trial**, tanto para la web como para extensiones, y todavía dice "Join the Proofreader API origin trial, running in Chrome 141 to 145". El [anuncio del origin trial](https://developer.chrome.com/blog/proofreader-api-ot), de septiembre de 2025, da el mismo rango.
+- **[Chrome Status](https://chromestatus.com/feature/5164677291835392)** registra el developer trial desde Chrome 139 y el origin trial (`AIProofreaderAPI`) de Chrome 141 a 146. No aparece una fecha de lanzamiento estable.
+- **El [resumen de las APIs integradas](https://developer.chrome.com/docs/ai/built-in-apis)**, actualizado el 2 de diciembre de 2026, la lista como **developer trial**, sin versión, mientras que la Summarizer y la Translator figuran como estables desde Chrome 138.
+- **El [explainer](https://github.com/webmachinelearning/proofreader-api)** arranca con una advertencia: es un borrador temprano y "no fue aprobado para salir en Chrome". No hay una spec formal, como sí la tienen las [Writing Assistance APIs](https://webmachinelearning.github.io/writing-assistance-apis/).
+
+En limpio: hoy **no podés contar con que tus usuarios la tengan**. El origin trial ya terminó según las propias fechas de Google, y lo que queda es el developer trial: en tu Chrome de escritorio, activás `chrome://flags/#proofreader-api`, reiniciás, y la API aparece. Sirve para prototipar y para darle feedback al equipo de Chrome, no para producción. Por eso el demo trata la ausencia de la API como el caso normal, no como un error.
+
+La otra mitad del post, la CSS Custom Highlight API, está en el extremo opuesto: es [Baseline](https://developer.mozilla.org/docs/Web/API/CSS_Custom_Highlight_API) desde 2025. Chrome y Edge 105, Safari 17.2 y Firefox 140, aunque Firefox recién soporta todas las propiedades de `::highlight()` desde la versión 149 ([MDN](https://developer.mozilla.org/docs/Web/CSS/::highlight)). Así que todo lo que sigue sobre pintar errores sin `<span>`s te sirve hoy, con la Proofreader API o con cualquier otra fuente de correcciones.
+
+## Pieza 1: ¿está la API, y con qué opciones?
+
+El [explainer](https://github.com/webmachinelearning/proofreader-api#full-api-surface-in-web-idl) define cuatro opciones para `create()` y `availability()`:
+
+| Opción | Qué hace | ¿Funciona en Chrome? |
+| --- | --- | --- |
+| `expectedInputLanguages` | Los idiomas del texto, para descargar lo necesario o rechazar de entrada | Sí; es la única que lista la doc de Chrome |
+| `includeCorrectionTypes` | Agrega `types` a cada corrección: `spelling`, `grammar`… | La doc dice que **no está soportada** |
+| `includeCorrectionExplanations` | Agrega `explanation`, una explicación en lenguaje natural | La doc dice que **no está soportada** |
+| `correctionExplanationLanguage` | El idioma de esas explicaciones | La doc no la menciona |
+
+Más `signal` y `monitor`, que funcionan igual que en el resto de la familia. Fijate el nombre exacto: es `includeCorrectionExplanations`, en plural (la doc de Chrome la escribe en singular cuando dice que no está soportada; el explainer y los tipos, en plural).
+
+Que las etiquetas no estén soportadas es un problema para este post, porque son las que permiten pintar cada error según su tipo. Lo que no sé es **cómo** se comporta un Chrome que no las soporta si se las pedís: si las ignora, si `availability()` devuelve `"unavailable"`, o si tira un `NotSupportedError`. Así que el demo no apuesta: prueba primero con etiquetas y, si no, sin ellas:
+
+```js
+export const BASE_OPTIONS = { expectedInputLanguages: ['es'] };
+export const TYPED_OPTIONS = { ...BASE_OPTIONS, includeCorrectionTypes: true };
+
+export async function pickOptions(candidates = [TYPED_OPTIONS, BASE_OPTIONS]) {
+  if (!('Proofreader' in globalThis)) return { availability: 'unsupported', options: null };
+  let last = 'unavailable';
+  for (const options of candidates) {
+    try {
+      const availability = await Proofreader.availability(options);
+      if (availability !== 'unavailable') return { availability, options };
+      last = availability;
+    } catch {
+      last = 'unavailable'; // e.g. NotSupportedError for an option or a language
+    }
+  }
+  return { availability: last, options: null };
+}
+```
+
+Y si vienen sin etiquetas, igual pintás: todos los errores van a la categoría "sin etiqueta", con su propio estilo. El `playground` oficial de Google hace lo mismo: tiene una categoría `other` "para cuando `includeCorrectionTypes` es `false`".
+
+Las explicaciones no las pido. Además de no estar soportadas, el explainer mismo dice por qué son delicadas: generar una explicación por corrección con un modelo en el dispositivo "tarda bastante más que el tiempo real". Para corregir mientras alguien escribe, el costo no vale.
+
+### La descarga y el clic
+
+Lo mismo que con el resto de la familia (el detalle está en el [primer post](/es/blog/language-detector-lang-attribute-a11y)): si `availability()` devuelve `"downloadable"` o `"downloading"`, `create()` necesita una activación de usuario reciente. El demo muestra un botón y crea el proofreader **adentro del clic**, antes de cualquier otro `await`:
+
+```js
+enableBtn.addEventListener('click', () => {
+  // create() goes first, inside the click: it may need the user activation.
+  const creating = createProofreader(state.options, { onProgress: showProgress });
+  enableBtn.hidden = true;
+  start(() => creating);
+});
+```
+
+`createProofreader()` le pasa un `monitor` que escucha `downloadprogress`, cuyo `e.loaded` va de 0 a 1. Si el modelo ya está (`"available"`), el demo lo crea al cargar la página, sin pedir nada.
+
+Un aviso si vas a copiar de la doc oficial: algunos de sus ejemplos tienen errores. El de `availability()` no es JavaScript válido, al de `create()` le faltan las comillas invertidas del template literal, y el que renderiza el resultado lee `proofreadResult.correction`, cuando el campo se llama `correctedInput`. Usá el explainer o los tipos como referencia.
+
+## Pieza 2: qué devuelve `proofread()`
+
+`proofread(texto)` devuelve una promesa con un `ProofreadResult`:
+
+```ts
+interface ProofreadResult {
+  correctedInput: string; // the whole text, corrected
+  corrections: ProofreadCorrection[];
+}
+
+interface ProofreadCorrection {
+  startIndex: number; // where the error starts in the original text
+  endIndex: number; // where it ends (exclusive)
+  correction: string; // what to put there instead
+  types?: CorrectionType[]; // only with includeCorrectionTypes
+  explanation?: string; // only with includeCorrectionExplanations
+}
+
+type CorrectionType = 'spelling' | 'punctuation' | 'capitalization' | 'preposition' | 'missing-words' | 'grammar';
+```
+
+Tres detalles que importan para pintar:
+
+- **Los índices son de `substring()`.** El explainer dice que el error es `input.substring(startIndex, endIndex)`. O sea, unidades UTF-16 de JavaScript, que es exactamente la unidad de los offsets de un `Range` dentro de un nodo de texto. Un emoji antes del error no te desfasa nada, siempre que uses el mismo string.
+- **`types` es un array.** Una corrección puede tener varias etiquetas: el ejemplo del explainer, "thatd" → "That's", es ortografía, mayúscula y puntuación a la vez. `"grammar"` es la categoría comodín.
+- **Vienen ordenadas por `startIndex`**, según el explainer.
+
+El demo igual normaliza todo antes de pintar, porque es una API en trial y el resultado lo arma un modelo: índices enteros y dentro del texto, orden, sin solapamientos, sin correcciones que dejan el texto igual. Y acepta `type` en singular además de `types`, porque el propio playground de Google lo hace ("Defensively handle both `type` and `types`"):
+
+```js
+export function normalizeCorrections(input, corrections = []) {
+  const valid = [];
+  for (const c of corrections ?? []) {
+    const { startIndex: start, endIndex: end } = c ?? {};
+    if (!Number.isInteger(start) || !Number.isInteger(end)) continue;
+    if (start < 0 || end < start || end > input.length) continue;
+    const original = input.slice(start, end);
+    const correction = typeof c.correction === 'string' ? c.correction : '';
+    if (correction === original) continue;
+    const types = Array.isArray(c.types) ? c.types : c.type ? [c.type] : [];
+    valid.push({ startIndex: start, endIndex: end, original, correction, types /* , explanation */ });
+  }
+  // …sort by startIndex and drop any correction that overlaps the previous one
+}
+```
+
+`original` (el texto que la corrección reemplaza) es clave para lo que viene: es lo que permite saber, más tarde, si una corrección sigue valiendo.
+
+### Sin `inputQuota`: un párrafo por llamada
+
+En los posts anteriores medíamos con `measureInputUsage()` contra `inputQuota`. El Proofreader **no tiene ninguna de las dos**: no están en el IDL del explainer ni en [`@types/dom-chromium-ai`](https://www.npmjs.com/package/@types/dom-chromium-ai). Lo que sí dice el explainer es su alcance: corregir "frases, oraciones y párrafos cortos". Así que el demo manda **un párrafo por llamada** y guarda cada resultado en un caché por texto de párrafo:
+
+```js
+export async function proofreadText(proofreader, text, { cache = new Map(), signal } = {}) {
+  const all = [];
+  for (const p of splitParagraphs(text)) {
+    signal?.throwIfAborted(); // cache hits never reach the model, so check here
+    let corrections = cache.get(p.text);
+    if (!corrections) {
+      const result = await proofreader.proofread(p.text, { signal });
+      corrections = normalizeCorrections(p.text, result?.corrections);
+      cache.set(p.text, corrections);
+    }
+    for (const c of corrections) {
+      all.push({ ...c, startIndex: c.startIndex + p.start, endIndex: c.endIndex + p.start });
+    }
+  }
+  return all;
+}
+```
+
+La ganancia es grande cuando alguien escribe: si Daniela está en el tercer párrafo, los dos primeros salen del caché y el modelo solo ve el que cambió. `splitParagraphs()` devuelve cada párrafo con su `start` en el texto completo, así que los offsets se suman y listo.
+
+## Pieza 3: ¿por qué no un `<textarea>`?
+
+Acá está la primera decisión de diseño de verdad. Un `Range` apunta a nodos del DOM, y el texto de un `<textarea>` **no está en el DOM**: es el `value` de un control, sin nodos de texto adentro a los que un `Range` pueda apuntar. No hay forma de resaltar una palabra de un `<textarea>` con la CSS Custom Highlight API.
+
+Hay dos caminos:
+
+| | `contenteditable="plaintext-only"` | `<textarea>` con un espejo encima |
+| --- | --- | --- |
+| Cómo es | Un `<div>` editable que solo acepta texto plano | Un `<div>` detrás (o delante) del `<textarea>`, con el mismo texto, la misma fuente y el mismo scroll, donde pintás |
+| Los `Range` | Directo sobre el texto que edita el usuario | Sobre el texto del espejo |
+| Formularios | No participa de un `<form>`: copiás el texto a un `<input type="hidden">` o lo mandás vos | Nativo |
+| Lo difícil | Que el navegador no meta HTML (por eso `plaintext-only`) y la accesibilidad del rol | Mantener el espejo sincronizado: fuente, padding, saltos de línea, scroll, redimensionado |
+
+Elegí `contenteditable="plaintext-only"`. Es el camino que usa el playground de Google, y el que deja las cosas más simples: lo que pintás es lo mismo que edita el usuario, sin un segundo texto que mantener alineado píxel por píxel. `plaintext-only` hace que pegar texto no meta formato ni etiquetas ([MDN](https://developer.mozilla.org/docs/Web/HTML/Reference/Global_attributes/contenteditable) lo da como soportado en Chrome, Safari y Firefox 136+). El editor queda así:
+
+```html
+<div
+  id="editor"
+  contenteditable="plaintext-only"
+  role="textbox"
+  aria-multiline="true"
+  aria-labelledby="editor-title"
+  aria-describedby="summary"
+  spellcheck="false"
+  lang="es"
+></div>
+```
+
+`spellcheck="false"` es a propósito, y lo sugiere el explainer: sin él, el corrector del navegador pinta sus propias líneas rojas encima de las tuyas. El `lang="es"` es el del [primer post](/es/blog/language-detector-lang-attribute-a11y): un lector de pantalla pronuncia el texto con la voz correcta.
+
+Si tu formulario ya tiene un `<textarea>` y no lo podés cambiar, el espejo es la salida. Todo lo que sigue sobre `Range`s te sirve igual; solo que los armás sobre el texto del espejo.
+
+## Pieza 4: de offsets a `Range`s
+
+Un `contenteditable` empieza con un solo nodo de texto, pero no se queda así. Con Enter, el navegador puede meter un `<br>`; con algunas ediciones, partir el nodo en dos. Un offset como "el error empieza en el carácter 112" no te dice en qué nodo cae.
+
+Lo primero es una regla de oro: **corregí exactamente el mismo string que después vas a mapear**. Si le mandás al modelo `editor.innerText` y después recorrés `textContent`, la forma en que cada uno trata los saltos de línea te desfasa los offsets. El demo tiene una sola función que aplana el editor, y la usa para las dos cosas:
+
+```js
+export function readText(root) {
+  const doc = root.ownerDocument;
+  const NodeFilter = doc.defaultView.NodeFilter;
+  const walker = doc.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, {
+    acceptNode: (node) =>
+      node.nodeType === 3 || node.nodeName === 'BR' ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP,
+  });
+  const segments = [];
+  let text = '';
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const value = node.nodeType === 3 ? node.data : '\n';
+    if (!value) continue;
+    segments.push({ node, start: text.length, end: text.length + value.length });
+    text += value;
+  }
+  return { text, segments };
+}
+```
+
+Cada segmento sabe de qué nodo viene y qué parte del string ocupa. Con eso, convertir un offset en un punto del DOM es buscar el segmento que lo contiene. Hay un solo detalle fino: un offset que cae justo **entre** dos nodos. El inicio de un `Range` tiene que caer al principio del nodo siguiente, y el final, al final del anterior; si no, el `Range` arrastra un borde de un nodo que no le corresponde. Por eso `pointAt()` recibe un `bias`:
+
+```js
+export function rangeFromOffsets(root, start, end, segments = readText(root).segments) {
+  const range = root.ownerDocument.createRange();
+  const a = pointAt(root, segments, start, 'start');
+  const b = start === end ? a : pointAt(root, segments, end, 'end');
+  range.setStart(a.node, a.offset);
+  range.setEnd(b.node, b.offset);
+  return range;
+}
+```
+
+(Un `<br>` no tiene texto adentro, así que `pointAt()` devuelve el punto antes o después de él, en su padre. Está en el módulo; acá lo resumí.)
+
+Y existe la función inversa, `offsetOf(root, node, offset)`, que vuelve de un punto del DOM a un número. La vas a ver en la pieza 7.
+
+Un caso raro: una corrección `missing-words` puede, en teoría, venir con `startIndex === endIndex` (insertar algo donde no había nada). Un `Range` vacío no pinta nada, así que el demo subraya el carácter anterior y guarda el `Range` vacío para insertar ahí. El explainer no dice cómo representa Chrome las palabras faltantes; es una defensa mía.
+
+## Pieza 5: pintar con la CSS Custom Highlight API
+
+Con los `Range`s, pintar son tres pasos: un `Highlight` (un conjunto de rangos), registrarlo en `CSS.highlights` con un nombre, y estilizar ese nombre con `::highlight()`. El demo registra **un `Highlight` por categoría**, una sola vez, y en cada resultado solo cambia qué rangos tiene cada uno:
+
+```js
+export const CATEGORIES = {
+  spelling: { name: 'pr-spelling', type: 'spelling-error', priority: 4 },
+  grammar: { name: 'pr-grammar', type: 'grammar-error', priority: 3 },
+  punctuation: { name: 'pr-punctuation', type: 'grammar-error', priority: 2 },
+  capitalization: { name: 'pr-capitalization', type: 'grammar-error', priority: 1 },
+  other: { name: 'pr-other', type: 'grammar-error', priority: 0 },
+};
+
+for (const [key, { name, type, priority }] of Object.entries(CATEGORIES)) {
+  const highlight = new Highlight();
+  highlight.type = type; // tells assistive tech what kind of mark this is
+  highlight.priority = priority;
+  CSS.highlights.set(name, highlight);
+  highlights.set(key, highlight);
+}
+
+// On every result:
+for (const highlight of highlights.values()) highlight.clear();
+for (const c of corrections) highlights.get(c.category).add(c.range);
+```
+
+Las seis etiquetas de la API se agrupan en cinco categorías: `preposition` y `missing-words` van con `grammar`. Y cuando una corrección tiene varias etiquetas, gana una (ortografía primero), porque tres líneas onduladas superpuestas no se leen.
+
+`priority` decide qué highlight se pinta arriba cuando dos rangos se pisan. El demo tiene uno más, `pr-active`, con prioridad 10: el error que estás mirando en la lista o donde está el cursor, con un fondo amarillo.
+
+`type` es el detalle que más me sorprendió. Acepta `"highlight"` (el default), `"spelling-error"` y `"grammar-error"`, y según [MDN](https://developer.mozilla.org/docs/Web/API/Highlight/type) sirve para que las tecnologías asistivas sepan qué significa la marca. Lo que no hay es un `"punctuation-error"`, así que todo lo que no es ortografía va como `"grammar-error"`.
+
+### Qué se puede poner en `::highlight()`
+
+No cualquier cosa. Según [MDN](https://developer.mozilla.org/docs/Web/CSS/::highlight), solo `color`, `background-color`, `text-decoration` y sus propiedades asociadas, `text-shadow`, y las `-webkit-text-stroke-*` / `-webkit-text-fill-color`. `background-image` se ignora explícitamente. Nada de `border`, `padding` ni `font-weight`: un highlight no puede cambiar el layout, y tiene sentido, porque se repinta sin que el texto se mueva.
+
+Con eso alcanza. Cada categoría tiene su color **y su estilo de línea**, para que el tipo de error no dependa solo del color:
+
+```css
+::highlight(pr-spelling) {
+  text-decoration-line: underline;
+  text-decoration-style: wavy;
+  text-decoration-color: var(--spelling);
+  text-decoration-thickness: 2px;
+}
+
+::highlight(pr-grammar) {
+  text-decoration-line: underline;
+  text-decoration-style: double;
+  text-decoration-color: var(--grammar);
+}
+
+::highlight(pr-active) {
+  background-color: var(--active);
+}
+```
+
+Puntuación va punteada y mayúsculas, a rayas. La leyenda arriba del editor repite los mismos estilos.
+
+### Lo que no pasa
+
+Abrí DevTools sobre el editor del demo con diecinueve errores subrayados: es texto plano, sin un solo `<span>`. El cursor no salta, la selección no se rompe, y si usás React o Vue, el framework no se entera de que hay algo pintado. Ese es todo el punto.
+
+## Pieza 6: mientras el usuario escribe
+
+Corregir en vivo significa que el texto cambia mientras el modelo trabaja. Hay tres problemas, y cada uno tiene su herramienta.
+
+### Debounce y abort
+
+Mandar un pedido por tecla no tiene sentido. El demo espera 700 ms sin escribir (un número mío, no de la doc) y, cuando dispara, **aborta el pedido anterior si sigue corriendo**. La API acepta un `signal` en `proofread()`, así que el abort llega hasta el modelo:
+
+```js
+async function run() {
+  controller?.abort();
+  const current = new AbortController();
+  controller = current;
+  const id = ++runId;
+  const text = getText();
+  try {
+    const corrections = await proofreadText(proofreader, text, { cache, signal: current.signal });
+    if (id !== runId || getText() !== text) return; // stale: the user kept typing
+    onResult(corrections, text);
+  } catch (error) {
+    if (error?.name === 'AbortError') return;
+    onError?.(error);
+  }
+}
+```
+
+### Un resultado viejo es un resultado peligroso
+
+Fijate la línea del medio. Aunque nada haya abortado el pedido, el usuario pudo haber escrito durante esos cientos de milisegundos sin que el debounce disparara todavía. Si pintás ese resultado, sus offsets apuntan a un texto que ya no existe: "haiga" estaba en el carácter 380, pero ahora en el 380 hay otra cosa. Por eso, al llegar, el resultado se compara contra el texto **actual**. Si cambió, se tira. El próximo debounce trae uno nuevo.
+
+### Los `Range`s se mueven solos
+
+Ahora, ¿qué pasa con los subrayados que ya están pintados cuando Daniela escribe? Acá está lo mejor de usar `Range`s en vez de números: **un `Range` es un objeto vivo**. Cuando el texto de un nodo cambia, el DOM actualiza los rangos que apuntan a él. Si Daniela agrega una palabra al principio de la carta, el `Range` de "haiga" se corre solo y sigue sobre "haiga". No tenés que recalcular nada. (Si el navegador, al editar, reemplaza un nodo entero en vez de modificarlo, el `Range` queda en otro lado; el chequeo que sigue también atrapa ese caso.)
+
+Lo que sí tenés que manejar es el caso contrario: escribir **adentro** de un error. Si Daniela cambia "huespedes" por "huéspedes" a mano, ese `Range` ahora contiene "huéspedes", y la sugerencia ya no tiene sentido. Para eso sirve `original`:
+
+```js
+export function pruneStale(corrections) {
+  return corrections.filter((c) => {
+    if (!c.range.startContainer.isConnected) return false;
+    return c.range.toString() === c.original;
+  });
+}
+
+editor.addEventListener('input', () => {
+  state.corrections = pruneStale(state.corrections); // drop what the edit touched
+  render(); // the rest already moved with the text
+  state.live.schedule(); // and check again when the user stops
+});
+```
+
+En cada tecla, el subrayado tocado desaparece al instante, los demás siguen donde corresponde, y cuando Daniela para, el párrafo se vuelve a revisar. Es la diferencia entre un corrector que se siente vivo y uno que pinta líneas sobre palabras equivocadas durante un segundo.
+
+## Pieza 7: aceptar una, aceptar todas
+
+Aceptar una sugerencia sí cambia el texto, obvio. La pregunta es cómo, y la respuesta tiene una sorpresa: el camino que conserva el historial de deshacer del navegador es `document.execCommand('insertText')`. Está **deprecado**, pero es la única forma de que una edición hecha por código quede en la pila de deshacer de un `contenteditable`, como si la hubiera tipeado el usuario. Si cambiás el texto con métodos del DOM, Ctrl/Cmd+Z no la conoce.
+
+```js
+export function applyCorrection(root, correction) {
+  const { range } = correction;
+  if (range.toString() !== correction.original) return false; // stale
+  const selection = root.ownerDocument.getSelection();
+  root.focus({ preventScroll: true });
+  selection.removeAllRanges();
+  selection.addRange(range.cloneRange());
+  if (root.ownerDocument.execCommand('insertText', false, correction.correction)) return true;
+  // Fallback: replaceData() is the edit the DOM spec defines live-range updates for.
+  const { startContainer: node, startOffset, endOffset } = range;
+  if (node === range.endContainer && node.nodeType === 3) {
+    node.replaceData(startOffset, endOffset - startOffset, correction.correction);
+    return true;
+  }
+  // …deleteContents() + insertNode() when the range spans several nodes
+}
+```
+
+El fallback no es decorativo. En mis tests, reemplazar con `deleteContents()` + `insertNode()` + `normalize()` dejaba inválidos los `Range`s de otras correcciones del mismo nodo; con `Text.replaceData()`, que es la operación para la que la spec del DOM define cómo se actualizan los rangos vivos, siguen apuntando bien. Esto lo vi en jsdom, no en Chrome, pero es la operación más predecible de las dos.
+
+### Aceptar todas: de atrás para adelante
+
+"Accept all" aplica las sugerencias **de la última a la primera**. Con `Range`s vivos, el orden en teoría no importa (los tests lo confirman: en orden de documento también da el mismo texto). Pero de atrás para adelante es la regla que funciona aunque algo falle: si un navegador reconstruye nodos al editar, las correcciones que faltan aplicar están todas **antes** del cambio, y sus offsets no se mueven. Para ordenarlas, el demo lee el offset actual de cada `Range` con `offsetOf()`:
+
+```js
+const segments = readText(editor).segments;
+const ordered = state.corrections
+  .map((c) => ({ c, start: currentOffsets(editor, c, segments).startIndex }))
+  .sort((a, b) => b.start - a.start)
+  .map(({ c }) => c);
+for (const c of ordered) applyCorrection(editor, c);
+```
+
+¿Y `correctedInput`? Es tentador: el texto entero, ya corregido, listo para reemplazar todo. Pero reemplazar todo el contenido te borra el cursor y el historial de deshacer de un saque, y te aplica también las sugerencias que el usuario **ignoró**. Si tu UI deja aceptar e ignorar de a una, aplicá de a una.
+
+### Ignorar
+
+"Ignore" saca la sugerencia de la lista y guarda el par "original→corrección". Cuando el párrafo se vuelve a revisar, ese par no vuelve a aparecer. En el demo, "brisas" → "Brisas" es un buen candidato para probarlo.
+
+## Pieza 8: accesibilidad, o por qué la lista no es opcional
+
+Un highlight es pintura, no contenido. [MDN](https://developer.mozilla.org/docs/Web/API/CSS_Custom_Highlight_API) lo dice directo: un highlight no le agrega significado semántico a la estructura del documento. `type: 'spelling-error'` ayuda, pero la misma página aclara que el soporte en tecnologías asistivas puede variar según la plataforma y el tipo, y sugiere elementos semánticos como `<mark>` o pistas accesibles adicionales cuando importa. Si la única forma de enterarte de un error es ver una línea ondulada, alguien que usa un lector de pantalla no se entera.
+
+Por eso el demo tiene, al lado del editor, **la misma información como lista**:
+
+- **Cada sugerencia es un `<button>`** con un `aria-label` completo: "Spelling: replace “tia” with “tía”". Al lado, un botón "Ignore".
+- **Al enfocar o pasar el mouse** por una sugerencia, se pinta en el editor con el highlight `pr-active`. Funciona con teclado.
+- **El editor apunta a la lista** con `aria-describedby="summary"`, donde dice cuántas sugerencias hay.
+- **Una región `role="status"`** anuncia el resultado ("19 suggestions.") solo cuando el número cambia. El indicador de "revisando…" es visual y tiene `aria-hidden`: anunciar cada revisión le hablaría encima al usuario mientras escribe.
+- **El cursor también sirve.** Si movés el cursor a un error con las flechas, aparece una tarjeta con la sugerencia y sus botones, debajo del editor.
+
+Para la tarjeta, el demo busca la corrección cuyo `Range` contiene el cursor, con `Range.comparePoint()`. Hay una API más nueva para el clic, `CSS.highlights.highlightsFromPoint(x, y)`, que devuelve los highlights bajo un punto de la pantalla; el playground de Google la usa. Pero llegó en Chrome 140, en Firefox 150 y en Safari 27.3, y solo resuelve el mouse. El cursor resuelve las dos cosas.
+
+## Pieza 9: tipado con TypeScript
+
+[`@types/dom-chromium-ai`](https://www.npmjs.com/package/@types/dom-chromium-ai) (0.0.18 cuando escribo esto) tipa la Proofreader API según el explainer. Tres detalles:
+
+- **Las cuatro opciones están tipadas**, incluidas las que Chrome no soporta todavía. El tipo no te avisa; la doc sí.
+- **`types` y `explanation` son opcionales** en `ProofreadCorrection`, como corresponde. `CorrectionType` es la unión de las seis etiquetas.
+- **No hay `measureInputUsage()` ni `inputQuota`**, y `proofreadStreaming()` está comentado: el explainer lo define, pero los tipos no lo exponen.
+
+La CSS Custom Highlight API ya viene en `lib.dom.d.ts` de TypeScript: `Highlight`, `HighlightRegistry`, `CSS.highlights` y el tipo `HighlightType`. Lo único que no encontré (en TypeScript 6.0) es `highlightsFromPoint()`.
+
+## Cuándo no hacer esto
+
+- **Cuando necesitás que funcione para todos, hoy.** La Proofreader API está en developer trial. Para un producto, esta es una mejora progresiva: si está, corregís; si no, la página funciona igual. Y si la corrección es crítica, un servicio en el servidor sigue siendo la opción, con sus costos y su privacidad.
+- **Cuando el texto es código, Markdown o tiene formato.** El explainer lo pone como no-objetivo: no está pensada para corregir sintaxis. Y un editor de texto enriquecido (negritas, links) complica el mapeo: los offsets siguen siendo de un string plano, y tu árbol ya no lo es.
+- **Cuando querés cambiar el estilo o el tono.** Eso es la Rewriter API, el próximo post de la serie. El Proofreader corrige errores; no reescribe.
+- **Cuando necesitás explicar el error.** Las explicaciones no están soportadas todavía, y aunque lo estén, el explainer advierte que son lentas. Para enseñar, no solo corregir, hoy no alcanza.
+
+## Disponibilidad, idiomas y hardware
+
+- **Estado:** developer trial en Chrome; el origin trial corrió de Chrome 141 a 145 (146 según Chrome Status). Activala con `chrome://flags/#proofreader-api`. No hay soporte en Firefox ni Safari, y Chrome Status registra "No signal" de los dos.
+- **Plataformas:** Windows 10/11, macOS 13+, Linux y ChromeOS en Chromebook Plus. **No hay soporte en Android ni iOS** ([requisitos](https://developer.chrome.com/docs/ai/get-started)).
+- **Hardware:** al menos 22 GB libres en el volumen del perfil de Chrome, y GPU con más de 4 GB de VRAM, o CPU con 16 GB de RAM y 4 núcleos.
+- **Idiomas:** no encontré una lista para el Proofreader. La doc de Chrome solo usa `'en'` en sus ejemplos. El demo declara `expectedInputLanguages: ['es']`; si tu Chrome dice `"unavailable"`, recargá y probá la muestra en inglés.
+- **Dónde corre:** ventanas de nivel superior e iframes del mismo origen; para otro origen, `allow="proofreader"`. El IDL del explainer dice `Exposed=(Window,Worker)`, pero la doc de Chrome aclara que **no está disponible en Web Workers**.
+- **CSS Custom Highlight API:** Baseline. Chrome/Edge 105, Safari 17.2, Firefox 140 (todas las propiedades de `::highlight()` desde Firefox 149). `highlightsFromPoint()`: Chrome 140, Firefox 150, Safari 27.3.
+
+## Una advertencia honesta: lo que este demo no prueba
+
+- **No lo probé contra Gemini Nano.** Probé los módulos en Node, con jsdom y un `Proofreader` falso, y el `main.js` completo en jsdom con el modo simulado: offsets sobre varios nodos y `<br>`s, rangos que se corren al escribir antes y se descartan al escribir adentro, aceptar una, aceptar todas, ignorar, debounce, abort y resultados viejos. Eso prueba que el mapeo y la UI aguantan; no dice nada de la calidad de las correcciones del modelo.
+- **No te doy resultados ni tiempos.** No sé cuánto tarda un `proofread()` real por párrafo, ni qué errores de la carta de Daniela encuentra el modelo. Los diecinueve del modo simulado son los que puse yo.
+- **No verifiqué el español.** No encontré una lista de idiomas soportados.
+- **No sé qué hace Chrome con `includeCorrectionTypes`.** La doc dice que no está soportada; el demo prueba con y sin, pero no vi qué pasa en un Chrome real.
+- **No probé el deshacer en un navegador real.** Que `execCommand('insertText')` queda en el historial de deshacer de un `contenteditable` es el comportamiento conocido, pero en este demo lo probé en jsdom, que no tiene historial.
+- **Los 700 ms, el caché por párrafo, las categorías y el subrayado de las palabras faltantes son decisiones mías.**
+
+## Lo que aprendí armando esto
+
+1. **Verificá el estado antes de escribir una línea.** Yo creía que la Proofreader API estaba en origin trial; ya no. Chrome Status, la doc de la API y el resumen de la familia no dicen exactamente lo mismo, y la doc tiene ejemplos que no compilan.
+2. **Un número no sabe que el texto se movió; un `Range`, sí.** Convertí los offsets en `Range`s una sola vez, apenas llega el resultado, y dejá que el DOM los mantenga. Los números se recalculan solo cuando los necesitás.
+3. **Guardá el texto original de cada corrección.** Es la forma más barata de saber si una sugerencia sigue valiendo, después de cualquier edición.
+4. **Pintar no es editar.** La CSS Custom Highlight API resuelve el problema de los `<span>`s de raíz: el cursor, el deshacer y tu framework no se enteran. Y viene en todos los navegadores, aunque la IA no.
+5. **Lo que se ve tiene que poder leerse.** Un highlight no se anuncia. La lista de sugerencias, con botones y una región de estado sobria, no es un extra: es la mitad accesible de la misma función.
+
+Este es el sexto post de la serie sobre las APIs de IA integradas en Chrome. El próximo es la Rewriter API, para cuando lo que querés no es corregir la carta de Daniela, sino hacerla un poco más formal sin salir del navegador.
+
+---
+
+### Para seguir explorando
+
+- **La guía oficial:** [Proofreader API](https://developer.chrome.com/docs/ai/proofreader-api) en Chrome for Developers, y el resumen de [todas las APIs integradas](https://developer.chrome.com/docs/ai/built-in-apis).
+- **El explainer:** [webmachinelearning/proofreader-api](https://github.com/webmachinelearning/proofreader-api), con el IDL completo, las seis etiquetas y la discusión sobre explicaciones.
+- **El estado:** [Chrome Status](https://chromestatus.com/feature/5164677291835392) y el [anuncio del origin trial](https://developer.chrome.com/blog/proofreader-api-ot).
+- **El playground de Google:** [Proofreader API playground](https://chrome.dev/web-ai-demos/proofreader-api-playground) y su [código](https://github.com/GoogleChromeLabs/web-ai-demos/tree/main/proofreader-api-playground), que también pinta con la CSS Custom Highlight API.
+- **CSS Custom Highlight API:** la [guía de MDN](https://developer.mozilla.org/docs/Web/API/CSS_Custom_Highlight_API), [`::highlight()`](https://developer.mozilla.org/docs/Web/CSS/::highlight) y [`Highlight.type`](https://developer.mozilla.org/docs/Web/API/Highlight/type).
+- **Tipos:** [`@types/dom-chromium-ai`](https://www.npmjs.com/package/@types/dom-chromium-ai).
+- **El demo completo:** [`demos/proofreader-api-css-custom-highlight`](https://github.com/khriztianmoreno/khriztianmoreno.dev/tree/main/demos/proofreader-api-css-custom-highlight). Abrí DevTools sobre el editor, aceptá un par de sugerencias, y fijate que no aparece ni un `<span>`, ni antes ni después.
+
+¿Estás corrigiendo texto en el navegador? Contame cómo resolviste el resaltado y si ya probaste la Proofreader API con el flag. Charlemos por [X/Twitter](https://twitter.com/khriztianmoreno) o [LinkedIn](https://www.linkedin.com/in/khriztianmoreno/).
+
+![Profile](https://res.cloudinary.com/khriztianmoreno/image/upload/c_scale,w_148/v1591324337/KM-brand/stickers/sticker-3_2x.png)

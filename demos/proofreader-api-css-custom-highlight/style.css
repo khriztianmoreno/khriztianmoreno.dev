@@ -1,0 +1,278 @@
+/* Tailwind (browser CDN) does the heavy lifting; this is only what's awkward to inline. */
+
+:root {
+  color-scheme: light dark;
+  --spelling: #dc2626;
+  --grammar: #2563eb;
+  --punctuation: #d97706;
+  --capitalization: #9333ea;
+  --other: #64748b;
+  --active: rgb(250 204 21 / 0.45);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --spelling: #f87171;
+    --grammar: #60a5fa;
+    --punctuation: #fbbf24;
+    --capitalization: #c084fc;
+    --other: #94a3b8;
+    --active: rgb(250 204 21 / 0.3);
+  }
+}
+
+/*
+ * Custom highlights. Only a few properties work inside ::highlight():
+ * color, background-color, text-decoration (and its longhands), text-shadow,
+ * and the -webkit-text-stroke/fill ones. Each category also gets its own
+ * line style, so the kind of error doesn't depend on color alone.
+ */
+::highlight(pr-spelling) {
+  text-decoration-line: underline;
+  text-decoration-style: wavy;
+  text-decoration-color: var(--spelling);
+  text-decoration-thickness: 2px;
+}
+
+::highlight(pr-grammar) {
+  text-decoration-line: underline;
+  text-decoration-style: double;
+  text-decoration-color: var(--grammar);
+}
+
+::highlight(pr-punctuation) {
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: var(--punctuation);
+  text-decoration-thickness: 3px;
+  background-color: rgb(217 119 6 / 0.12);
+}
+
+::highlight(pr-capitalization) {
+  text-decoration-line: underline;
+  text-decoration-style: dashed;
+  text-decoration-color: var(--capitalization);
+  text-decoration-thickness: 2px;
+}
+
+::highlight(pr-other) {
+  text-decoration-line: underline;
+  text-decoration-style: wavy;
+  text-decoration-color: var(--other);
+}
+
+::highlight(pr-active) {
+  background-color: var(--active);
+}
+
+code,
+pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+code {
+  font-size: 0.9em;
+}
+
+.panel {
+  border-radius: 1rem;
+  border: 1px solid color-mix(in oklab, currentColor 15%, transparent);
+  background: color-mix(in oklab, canvas 92%, transparent);
+  padding: 1rem;
+}
+
+.btn {
+  border-radius: 0.75rem;
+  border: 1px solid color-mix(in oklab, currentColor 25%, transparent);
+  padding: 0.5rem 0.9rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-small {
+  padding: 0.25rem 0.6rem;
+  font-size: 0.75rem;
+}
+
+.btn:hover:not(:disabled) {
+  background: color-mix(in oklab, currentColor 8%, transparent);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn:focus-visible,
+.suggestion:focus-visible,
+.editor:focus-visible {
+  outline: 2px solid #6366f1;
+  outline-offset: 2px;
+}
+
+.btn-primary {
+  border-color: transparent;
+  background: #4f46e5;
+  color: #fff;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #4338ca;
+}
+
+/* Availability pill */
+.pill {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 0.125rem 0.5rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.75rem;
+  font-weight: 500;
+  background: color-mix(in oklab, currentColor 10%, transparent);
+}
+
+.pill[data-kind='available'],
+.pill[data-kind='supported'] {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.pill[data-kind='downloadable'],
+.pill[data-kind='downloading'],
+.pill[data-kind='simulated'] {
+  background: #fef3c7;
+  color: #78350f;
+}
+
+.pill[data-kind='unsupported'],
+.pill[data-kind='unavailable'] {
+  background: #fee2e2;
+  color: #7f1d1d;
+}
+
+.notice {
+  border-radius: 0.75rem;
+  border: 1px solid #f59e0b;
+  background: color-mix(in oklab, #f59e0b 10%, transparent);
+  padding: 0.75rem;
+}
+
+/* Editor */
+.editor {
+  min-height: 18rem;
+  border-radius: 0.75rem;
+  border: 1px solid color-mix(in oklab, currentColor 25%, transparent);
+  background: canvas;
+  padding: 0.9rem 1rem;
+  font-size: 1rem;
+  line-height: 1.75;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  font-size: 0.75rem;
+  color: color-mix(in oklab, currentColor 70%, transparent);
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.swatch {
+  display: inline-block;
+  width: 1.5rem;
+  height: 0.6rem;
+  border-bottom: 3px solid var(--other);
+}
+
+.swatch[data-category='spelling'] {
+  border-bottom: 3px solid var(--spelling);
+}
+
+.swatch[data-category='grammar'] {
+  border-bottom: 4px double var(--grammar);
+}
+
+.swatch[data-category='punctuation'] {
+  border-bottom: 3px dotted var(--punctuation);
+}
+
+.swatch[data-category='capitalization'] {
+  border-bottom: 3px dashed var(--capitalization);
+}
+
+.at-caret {
+  border-radius: 0.75rem;
+  border: 1px solid color-mix(in oklab, currentColor 20%, transparent);
+  background: color-mix(in oklab, currentColor 4%, transparent);
+  padding: 0.6rem 0.75rem;
+}
+
+del {
+  text-decoration-color: var(--spelling);
+}
+
+ins {
+  text-decoration: none;
+  font-weight: 600;
+}
+
+/* Suggestions list */
+.corrections {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-height: 32rem;
+  overflow-y: auto;
+}
+
+.corrections li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+  border-left: 3px solid var(--other);
+  padding-left: 0.5rem;
+}
+
+.corrections li[data-category='spelling'] {
+  border-left-color: var(--spelling);
+}
+
+.corrections li[data-category='grammar'] {
+  border-left-color: var(--grammar);
+}
+
+.corrections li[data-category='punctuation'] {
+  border-left-color: var(--punctuation);
+}
+
+.corrections li[data-category='capitalization'] {
+  border-left-color: var(--capitalization);
+}
+
+.suggestion {
+  flex: 1;
+  border-radius: 0.5rem;
+  padding: 0.25rem 0.4rem;
+  text-align: left;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.suggestion:hover {
+  background: color-mix(in oklab, currentColor 8%, transparent);
+}
+
+.suggestion small {
+  display: block;
+  font-size: 0.7rem;
+  color: color-mix(in oklab, currentColor 60%, transparent);
+}
