@@ -27,6 +27,21 @@ export function getCloserFormattedDate(
   return dateToReturn.toISOString().slice(0, 10);
 }
 
+/**
+ * Formats a `YYYY-MM-DD` (or any `Date`-parseable) value as a short,
+ * human-readable date in `locale`, e.g. "16 dic 2026" for `es`. Uses UTC so
+ * a date-only string never shifts a day depending on the build machine's
+ * timezone.
+ */
+export function formatShortDate(date: string | Date, locale: string): string {
+  return new Intl.DateTimeFormat(locale, {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(date));
+}
+
 /** Formats a date for the OG image card, e.g. "July 16, 2026". */
 export function formatDateForOg(date: Date): string {
   return new Intl.DateTimeFormat('en-US', {
