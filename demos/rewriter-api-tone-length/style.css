@@ -1,0 +1,183 @@
+/* Tailwind (browser CDN) does the heavy lifting; this is only what's awkward to inline. */
+
+:root {
+  color-scheme: light dark;
+  --del: #dc2626;
+  --del-bg: rgb(220 38 38 / 0.1);
+  --ins: #047857;
+  --ins-bg: rgb(16 185 129 / 0.15);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --del: #f87171;
+    --del-bg: rgb(248 113 113 / 0.15);
+    --ins: #6ee7b7;
+    --ins-bg: rgb(110 231 183 / 0.15);
+  }
+}
+
+code,
+pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.panel {
+  border-radius: 1rem;
+  border: 1px solid color-mix(in oklab, currentColor 15%, transparent);
+  background: color-mix(in oklab, canvas 92%, transparent);
+  padding: 1rem;
+}
+
+.btn {
+  border-radius: 0.75rem;
+  border: 1px solid color-mix(in oklab, currentColor 25%, transparent);
+  padding: 0.5rem 0.9rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-small {
+  padding: 0.25rem 0.6rem;
+  font-size: 0.75rem;
+}
+
+.btn:hover:not(:disabled) {
+  background: color-mix(in oklab, currentColor 8%, transparent);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn:focus-visible,
+.message:focus-visible,
+.field:focus-visible,
+.choice input:focus-visible {
+  outline: 2px solid #6366f1;
+  outline-offset: 2px;
+}
+
+.btn-primary {
+  border-color: transparent;
+  background: #4f46e5;
+  color: #fff;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #4338ca;
+}
+
+/* Availability pill */
+.pill {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 0.125rem 0.5rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.75rem;
+  font-weight: 500;
+  background: color-mix(in oklab, currentColor 10%, transparent);
+}
+
+.pill[data-kind='available'] {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.pill[data-kind='downloadable'],
+.pill[data-kind='downloading'],
+.pill[data-kind='simulated'] {
+  background: #fef3c7;
+  color: #78350f;
+}
+
+.pill[data-kind='unsupported'],
+.pill[data-kind='unavailable'] {
+  background: #fee2e2;
+  color: #7f1d1d;
+}
+
+.notice {
+  border-radius: 0.75rem;
+  border: 1px solid #f59e0b;
+  background: color-mix(in oklab, #f59e0b 10%, transparent);
+  padding: 0.75rem;
+}
+
+/* Composer */
+.message,
+.field {
+  display: block;
+  width: 100%;
+  border-radius: 0.75rem;
+  border: 1px solid color-mix(in oklab, currentColor 25%, transparent);
+  background: canvas;
+  padding: 0.6rem 0.8rem;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.message {
+  resize: vertical;
+}
+
+.choice {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  border-radius: 0.75rem;
+  border: 1px solid color-mix(in oklab, currentColor 15%, transparent);
+  padding: 0.5rem 0.75rem 0.75rem;
+  font-size: 0.875rem;
+}
+
+.choice legend {
+  padding: 0 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: color-mix(in oklab, currentColor 60%, transparent);
+}
+
+.choice label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.8rem;
+}
+
+/* Preview */
+.preview {
+  min-height: 10rem;
+  border-radius: 0.75rem;
+  border: 1px solid color-mix(in oklab, currentColor 20%, transparent);
+  background: canvas;
+  padding: 0.75rem 0.9rem;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.preview[aria-busy='true'] {
+  border-style: dashed;
+}
+
+/* Diff marks: color plus strike/underline, so the change doesn't depend on color alone. */
+.preview del {
+  color: var(--del);
+  background: var(--del-bg);
+  text-decoration-line: line-through;
+}
+
+.preview ins {
+  color: var(--ins);
+  background: var(--ins-bg);
+  text-decoration-line: underline;
+  text-decoration-thickness: 2px;
+}

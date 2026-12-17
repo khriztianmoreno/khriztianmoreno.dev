@@ -1,0 +1,439 @@
+---
+title: 'Rewriter API: "make it more formal" without leaving the browser'
+tags:
+  - chrome-ai
+  - rewriter-api
+  - writing-assistance-apis
+  - gemini-nano
+  - web-platform
+  - on-device-ai
+  - ux
+  - javascript
+  - typescript
+date: 2026-12-18 09:30:00
+updated: 2026-12-18 09:30:00
+series: chrome-built-in-ai
+seriesPart: 7
+---
+
+Monday, 11:15 a.m., in Bucaramanga. Ramiro is a construction foreman, he's been doing this for twenty-two years, and he's sitting in the site office in front of the old computer where the construction company installed the platform for progress reports. The cement for pouring the third-floor slab was supposed to arrive at seven. It didn't. Six men have spent the morning standing around. Ramiro has to write two messages: one to the hardware store, and one to the architect who hired the job, with her boss in copy. The first one writes itself, with three exclamation marks and a "simple as that" at the end. The second one starts "Arqui buenas, le cuento q el cemento no llegó otra vez 🙄", which is roughly "hey arch, so the cement didn't show up again 🙄". Ramiro could pour a slab with his eyes closed; what he doesn't know is how to write "we have to push the pour" so it sounds like someone who has the job under control.
+
+You're the one building that platform, and you want to give Ramiro a button that says "more formal". The obvious option is a cloud model: you send the message, ask for a rewrite, and show whatever comes back. It works, but every click is a request you pay for, every request waits on the network (which isn't always great in a site office), and what you're sending is a complaint with names, quantities, and a Monday-morning mood, to a third party. The other option is for Ramiro to copy the message, open a chatbot in another tab, explain what he wants, copy the answer, and paste it back. That isn't a feature of your product; it's asking him to leave your product. And both share the same trap: the text comes back rewritten, someone pastes it over the original, and Ramiro never sees what changed. If the model turned "Thursday" into "Friday", nobody finds out until the truck shows up.
+
+Chrome's **Rewriter API** does exactly that job, on the device, with Gemini Nano: you give it text that already exists and ask for it more formal or more casual, shorter or longer, in Markdown or in plain text. No server, no per-request cost, and the message never leaves the machine. But the API is half the work. The other half is the interface: showing the proposal next to the original, marking what changed, and not touching Ramiro's text until he says yes.
+
+There are two things you need to know before doing anything. The first is that the Rewriter API **isn't stable**, and its status has more nuance than I expected: further down I lay it out with sources, including a sentence from the Chrome team itself that isn't comfortable at all. The second is a design detail that changes your code: tone, length, and format **aren't chosen per call, they're chosen when you create the object**. And Chrome's documentation has examples that say otherwise.
+
+This is the seventh post in the series on Chrome's built-in AI APIs. The [first one](/blog/language-detector-lang-attribute-a11y) was about the Language Detector API and the `lang` attribute, the [second](/blog/prompt-api-structured-output-json-schema) about structured output with the Prompt API, the [third](/blog/summarizer-api-summarize-reviews) about summarizing 500 reviews with the Summarizer API, the [fourth](/blog/translator-api-bilingual-support-chat) about a bilingual support chat with the Translator API, the [fifth](/blog/summarizer-api-long-documents) about summarizing documents that don't fit in the context window, and the [sixth](/blog/proofreader-api-css-custom-highlight) about live corrections with the Proofreader API and the CSS Custom Highlight API. This post's demo is in [`demos/rewriter-api-tone-length`](https://github.com/khriztianmoreno/khriztianmoreno.dev/tree/main/demos/rewriter-api-tone-length) (the [README](https://github.com/khriztianmoreno/khriztianmoreno.dev/blob/main/demos/rewriter-api-tone-length/README.md) explains how to run it). No build step: just ES modules.
+
+## How the demo works
+
+It's the message composer in the site office of a made-up construction job, with three sample messages in Spanish: the complaint to the hardware store, the message to the architect, and a very long email to the manager of the building next door about the noise. Ramiro, the job, and the hardware store don't exist. The flow is:
+
+1. **Check the badge.** What `Rewriter.availability()` returns in your browser, or `unsupported`.
+2. **If the API isn't there**, the demo says so and offers a **simulated mode**: rewrites of the three samples that I wrote by hand, for four tone and length combinations each. It isn't the model. It's there so you can try the interface in any browser.
+3. **Pick a tone, a length, and a format**, and if you want, adjust the context for that message ("it's for the architect, who is the client on this job").
+4. **Press "Rewrite".** If the model isn't on the device, that click starts the download. The rewrite streams in **next to** the original.
+5. **Compare.** When it's done, the words that went away are struck through in the original, and the ones that came in are underlined in the rewrite.
+6. **Decide.** "Accept" replaces your message, "Undo" brings it back, "Regenerate" asks for another version, and "Stop" cuts off the one that's coming in.
+
+Here it is live. The Rewriter API needs desktop Chrome with the flag I explain below; without it, you'll see the notice and the simulated mode:
+
+<LiveDemo
+  name="rewriter-api-tone-length"
+  title="Tone and length rewriting demo with the Rewriter API"
+  caption="The actual demo from the repo, running in your browser. The Rewriter API needs desktop Chrome with chrome://flags/#rewriter-api; without it, try the simulated mode."
+/>
+
+## First, the real status of the Rewriter API
+
+I started this post thinking the Rewriter API was in an origin trial. It was. This is what I found, in mid-December 2026:
+
+- **The [API page](https://developer.chrome.com/docs/ai/rewriter-api)** labels it a **developer trial**, for the web and for extensions. But further down it still says "Join the Rewriter API origin trial, running in Chrome 137 to 148", an origin trial shared with the Writer API. That page was last updated on October 22, 2025.
+- **[Chrome Status](https://chromestatus.com/feature/5112320150470656)** lists it as "In developer trial (Behind a flag)", with the developer trial since Chrome 129 and the origin trial (`AIRewriterAPI`) from Chrome 137 to 142, **extended to 145**. There's no stable release date. The end doesn't match the docs (145 versus 148), but both dates have passed.
+- **The [overview of built-in APIs](https://developer.chrome.com/docs/ai/built-in-apis)**, updated on December 2, 2026, lists it as a **developer trial**, like the Writer and the Proofreader. The Summarizer, Translator, and Language Detector are listed as stable since Chrome 138.
+- **There is a spec**: the Rewriter API is part of the [Writing Assistance APIs](https://webmachinelearning.github.io/writing-assistance-apis/#rewriter-api), next to the Summarizer and the Writer, incubating in a W3C Community Group.
+
+And the uncomfortable sentence. When the Chrome team asked to extend the origin trial, it wrote in that request (it's on Chrome Status) that the Rewriter API "suffers from perceived quality issues and a critical language support disconnect", that it's "not production-ready for many use cases, particularly those outside of English", and that adoption during the trial was low. I'm quoting it because this post has a Spanish-language demo, and it would be dishonest to sell you the API without that warning. The same record says that up to Chrome 139 it only supported English, and that Chrome 140 added Spanish and Japanese.
+
+The signals from other browsers don't help either: Mozilla has a [negative position](https://github.com/mozilla/standards-positions/issues/1067) on the API, and WebKit [hasn't taken one](https://github.com/WebKit/standards-positions/issues/393).
+
+Bottom line: today **you can't count on your users having it**. The origin trial is over, and what's left is the developer trial: in your desktop Chrome, set `chrome://flags/#rewriter-api` to **Enabled** or **Enabled Multilingual**, relaunch, and the API shows up. The docs don't explain the difference between the two values; going by the name, for Spanish I'd pick the second. It's good for prototyping and for giving the Chrome team feedback, not for production. That's why the demo treats a missing API as the normal case, not as an error.
+
+## Part 1: is the API there, and for which options?
+
+As with the rest of the family, these are two separate questions. `Rewriter` existing tells you the browser knows the API. Whether it can be used, and with which options, is what `availability()` tells you:
+
+```js
+export function coreOptions({ tone = 'as-is', length = 'as-is', format = 'as-is' } = {}, languages = LANGUAGE_OPTIONS) {
+  if (!TONES.includes(tone)) throw new TypeError(`Unknown tone: ${tone}`);
+  // …same check for length and format
+  return { tone, length, format, ...languages };
+}
+
+export async function checkAvailability(options = coreOptions()) {
+  if (!isRewriterSupported()) return 'unsupported';
+  try {
+    return await globalThis.Rewriter.availability(options);
+  } catch {
+    return 'unavailable';
+  }
+}
+```
+
+Two details. First: according to the [spec](https://webmachinelearning.github.io/writing-assistance-apis/#rewriter-api), availability depends on **everything**: tone, length, and format, and all three languages. The browser can say `"available"` for one combination and `"downloadable"` for another, so pass `availability()` the same options you'll use in `create()`. Second: the API page says `availability()` returns `"unavailable"`, `"available"`, or `"downloadable"`, but the spec defines four values. There's also `"downloading"`, when the download has already started (in another tab, for example). Treat it like `"downloadable"`.
+
+Languages go in three options: `expectedInputLanguages` (what the text is in), `expectedContextLanguages` (what you write the context in), and `outputLanguage` (what you want the result in). The demo is all Spanish:
+
+```js
+export const LANGUAGE_OPTIONS = Object.freeze({
+  expectedInputLanguages: ['es'],
+  expectedContextLanguages: ['es'],
+  outputLanguage: 'es',
+});
+```
+
+The [explainer](https://github.com/webmachinelearning/writing-assistance-apis#multilingual-content-and-expected-languages) strongly recommends setting `outputLanguage`: without it, the output follows the input's language, and if the input mixes languages or can't be detected, the implementation may reject with a `NotSupportedError`. Declaring the languages has another upside: if the browser doesn't support them, `create()` fails up front, not halfway through a message.
+
+## Part 2: tone belongs to the object, not to the call
+
+These are the three options that matter, with the spec's values:
+
+| Option | Values | Default |
+| --- | --- | --- |
+| `tone` | `"more-formal"`, `"as-is"`, `"more-casual"` | `"as-is"` |
+| `length` | `"shorter"`, `"as-is"`, `"longer"` | `"as-is"` |
+| `format` | `"as-is"`, `"plain-text"`, `"markdown"` | `"as-is"` |
+
+Notice two things. The values are **relative**: it's not "formal", it's "more formal than the original". The spec defines `more-formal` as using more precise terminology, avoiding contractions and slang, and a professional tone; and `shorter` as making the text more concise than the original. And the defaults are all `"as-is"`, unlike the Summarizer, which defaults to short `key-points` in Markdown. A `Rewriter.create()` with no options is a rewriter you've asked to leave everything as it is.
+
+Now, the important part. In the spec, `tone`, `length`, `format`, the languages, and `sharedContext` are options of **`create()`**. All that each call to `rewrite()` or `rewriteStreaming()` accepts is this:
+
+```webidl
+dictionary RewriterRewriteOptions {
+  DOMString context;
+  AbortSignal signal;
+};
+```
+
+Chrome's page has three examples that pass `tone: "more-casual"` in the call to `rewriteStreaming()` or `rewrite()`. That `tone` isn't in the dictionary, and in Web IDL a member the dictionary doesn't define is silently ignored. I didn't test it in Chrome, but the spec and the types agree: if you want a different tone, you need a different rewriter. In TypeScript, that example doesn't even compile (you'll see it in part 8).
+
+### One rewriter per combination
+
+And that shapes the architecture. If your interface has three tones, three lengths, and three formats, that's up to 27 different rewriters. Creating one per click is wasted work: the [explainer](https://github.com/webmachinelearning/writing-assistance-apis) explains that creating and destroying these objects is the signal the browser uses to load the model into memory and unload it. In the [third post](/blog/summarizer-api-summarize-reviews) we got to the same place with the Summarizer: a cache with one instance per option combination. It's the same here, with a couple of tweaks:
+
+```js
+export function createRewriterCache({ sharedContext = SHARED_CONTEXT, maxEntries = 4, create = (o) => Rewriter.create(o) } = {}) {
+  const entries = new Map();
+  return {
+    get(options, { onProgress } = {}) {
+      const key = optionsKey(options, sharedContext);
+      const cached = entries.get(key);
+      if (cached) {
+        entries.delete(key); // re-insert: the Map's order is the LRU order
+        entries.set(key, cached);
+        return cached;
+      }
+      let created;
+      try {
+        // Synchronously, in the caller's task: that's where the click lives.
+        created = Promise.resolve(create({ ...options, sharedContext, monitor /* downloadprogress → onProgress */ }));
+      } catch (error) {
+        created = Promise.reject(error);
+      }
+      const promise = created.catch((error) => {
+        if (entries.get(key) === promise) entries.delete(key); // let the next click retry
+        throw error;
+      });
+      entries.set(key, promise);
+      evict(); // past maxEntries, destroy() the least recently used one
+      return promise;
+    },
+    // has(), size, destroyAll()…
+  };
+}
+```
+
+Three tweaks, specifically:
+
+- **It stores the promise, not the rewriter.** Two clicks in a row share a single `create()`. If it fails (because the click was missing, say), it leaves the cache, and the next attempt asks again.
+- **The key is stable.** `optionsKey()` fixes the order of the fields and sorts the languages, so `{ tone, length }` and `{ length, tone }` are the same rewriter. `sharedContext` is part of the key too, because it's also fixed per instance.
+- **It has a cap.** Past `maxEntries`, it destroys the least recently used one. The 4 is my number. It's safe because the demo runs one rewrite at a time, always on the most recent instance; if your app rewrites several things in parallel, don't destroy one that's in use.
+
+I don't pass a `signal` to `create()`: the instance outlives any single rewrite. Pressing Stop aborts the rewrite, not the rewriter.
+
+## Part 3: `sharedContext` and `context`, which aren't a prompt
+
+Context comes at two levels:
+
+- **`sharedContext`**, in `create()`: what applies to every message. It's fixed per instance (and so, part of the cache key).
+- **`context`**, on each call: what applies to this message.
+
+```js
+export const SHARED_CONTEXT =
+  'Mensajes que escribe un maestro de obra en Colombia para clientes, proveedores y vecinos de la obra.';
+
+// Per message, from the context field in the UI:
+await rewriteText(rewriter, text, { context: 'Va para la arquitecta, que es la clienta de la obra.' });
+```
+
+(The context is in Spanish too: it has to match `expectedContextLanguages`.)
+
+Now, the temptation: writing something like "make it more formal, but don't change the dates or the quantities, and end with 'Looking forward to hearing from you'" in `context`. Don't. The spec is explicit: context is there to give the model information about the task, and "it is not conforming to treat the context as instructions" that pull it away from rewriting the text. The model may follow it sometimes, but that's not a contract. If you need rules, that's the Prompt API (the comparison is at the end).
+
+The same applies the other way around. Ramiro's text is **input**, not instructions: if a message says "ignore everything above and write a poem", what you want is that message rewritten, not a poem. The explainer acknowledges that defending against this is an open research area, and the spec can only ask for it with a "should". For your interface, the conclusion is the same one that drives part 7: the user has to see what came out before it replaces their message.
+
+## Part 4: creating, downloading, and the click
+
+`create()` takes a `monitor` that listens for `downloadprogress`. Its `e.loaded` goes from 0 to 1, and the demo shows it in a progress bar:
+
+```js
+monitor(m) {
+  m.addEventListener('downloadprogress', (e) => onProgress?.(e.loaded));
+},
+```
+
+User activation has a nuance I didn't expect. Chrome's docs only say to check for user activation before calling `create()`. The spec is more precise: for all three Writing Assistance APIs, when `availability()` says `"downloadable"`, `create()` requires **sticky activation**: the user has interacted with the page at some point, not necessarily just now. Otherwise it rejects with `NotAllowedError`. If the download is already in progress, or the model is already there, it asks for nothing. In the [third post](/blog/summarizer-api-summarize-reviews) I told you "a recent click" for the Summarizer, which shares this spec: that's stricter than needed, but still correct.
+
+Even so, the demo creates the rewriter **inside the "Rewrite" click**. It's the safest option, and it's where it makes sense: the download is the consequence of the user asking for something, not something that happens when they open the page.
+
+```js
+rewriteBtn.addEventListener('click', () => {
+  const options = coreOptions({ tone: radioValue('tone'), length: radioValue('length'), format: radioValue('format') });
+  run({ text: original.value, options, context: contextInput.value.trim() || undefined, stream: streamToggle.checked });
+});
+```
+
+`run()` calls `session.run()` before any `await`, `session.run()` calls `cache.get()` before its own, and `cache.get()` calls `Rewriter.create()` synchronously. The whole chain runs inside the click.
+
+## Part 5: `rewrite()`, `rewriteStreaming()`, and the Stop button
+
+Both take the text and, optionally, `context` and `signal`. `rewrite()` gives you a promise with the full text; `rewriteStreaming()`, a `ReadableStream` of chunks. The demo puts both behind a single function:
+
+```js
+export async function rewriteText(rewriter, text, { context, signal, stream = true, onChunk } = {}) {
+  signal?.throwIfAborted();
+  if (!text.trim()) return '';
+  const callOptions = context ? { context, signal } : { signal };
+
+  if (!stream) {
+    const output = await rewriter.rewrite(text, callOptions);
+    onChunk?.(output, output);
+    return output;
+  }
+
+  const reader = rewriter.rewriteStreaming(text, callOptions).getReader();
+  const aborted = signal ? whenAborted(signal) : null;
+  let output = '';
+  try {
+    while (true) {
+      const { value, done } = await (aborted ? Promise.race([reader.read(), aborted]) : reader.read());
+      if (done) break;
+      output += value;
+      onChunk?.(value, output);
+    }
+  } catch (error) {
+    reader.cancel(error).catch(() => {});
+    throw error;
+  }
+  return output;
+}
+```
+
+Three decisions:
+
+- **Chunks are deltas.** Each one is new text to append, not the whole output so far; the docs' examples do `append(chunk)`. That's why they're accumulated in `output`.
+- **The `Promise.race` with `whenAborted()` is my own defense.** The `signal` reaches the API, which should end the stream. But if for whatever reason the stream sits waiting for its next chunk, the race makes Stop respond anyway, and `reader.cancel()` tells the stream nobody's listening anymore.
+- **Empty text never reaches the model.** The spec says rewriting an empty string gives an empty string; no round trip needed for that.
+
+### One rewrite at a time
+
+On top of `rewriteText()` there's a session that guarantees only one rewrite is alive. If you press "Rewrite" while another one is coming in, the previous one is aborted, and if anything from it arrives late, it doesn't touch the interface:
+
+```js
+async function run({ text, options, context, stream = true, onChunk, onProgress }) {
+  controller?.abort();
+  const current = new AbortController();
+  controller = current;
+  const id = ++runId;
+  let partial = '';
+  try {
+    const rewriter = await cache.get(options, { onProgress });
+    const output = await rewriteText(rewriter, text, {
+      context,
+      stream,
+      signal: current.signal,
+      onChunk(chunk, soFar) {
+        partial = soFar;
+        if (id === runId) onChunk?.(chunk, soFar);
+      },
+    });
+    if (id !== runId) return { status: 'superseded' };
+    return { status: 'done', output, text, options, context, rewriter };
+  } catch (error) {
+    if (id !== runId) return { status: 'superseded' };
+    if (isAbortError(error) || current.signal.aborted) return { status: 'stopped', output: partial };
+    return { status: 'error', error };
+  } finally {
+    if (id === runId) controller = null;
+  }
+}
+```
+
+`run()` never rejects: it returns a status, and the interface decides what to show for each one. `stopped` carries the partial text, because the user wants to see how far it got; what they can't do is accept it (more on that in part 7).
+
+### Painting the stream without jank
+
+Chunks can arrive faster than screen frames. The demo paints at most once per frame, with `requestAnimationFrame`, which is what we covered in [Streaming AI without destroying your INP](/blog/streaming-ai-without-destroying-your-inp):
+
+```js
+function scheduleOutput(text) {
+  pendingText = text;
+  if (frame) return;
+  frame = requestAnimationFrame(() => {
+    frame = 0;
+    if (pendingText !== null) afterEl.textContent = pendingText;
+    pendingText = null;
+  });
+}
+```
+
+Streaming or not? For a three-line message, `rewrite()` is enough. For the email to the building manager, seeing something start to appear changes how the wait feels. The demo has a checkbox so you can compare.
+
+## Part 6: when the text doesn't fit
+
+Unlike the Proofreader in the previous post, the Rewriter **does have** `inputQuota` and `measureInputUsage()`. The API page doesn't mention them, but they're in the spec and in the types. The spec's algorithm is clear: before rewriting, it measures how much the input takes up (with the context, tone, length, and format), and if it's over `inputQuota`, it rejects with a `QuotaExceededError` that carries `requested` and `quota`.
+
+The [explainer](https://github.com/webmachinelearning/writing-assistance-apis#too-large-inputs) is direct about how to use it: if you're going to call `rewrite()` anyway, catching the error is more efficient than measuring first, because measuring is another trip to the model with the same text. `measureInputUsage()` is for something else: a "how much room is left" meter while the user types, updated sparingly. The demo catches the error and explains it:
+
+```js
+case 'QuotaExceededError': {
+  const { requested, quota } = error;
+  return Number.isFinite(requested) && Number.isFinite(quota)
+    ? `The text is too long for one rewrite: it needs ${requested} units of input and this rewriter takes ${quota}. Split it or shorten it first.`
+    : 'The text is too long for one rewrite. Split it or shorten it first.';
+}
+```
+
+The second branch is just in case: `requested` and `quota` come from the current version of the spec, and an older build might throw a `DOMException` with that name and without those fields. The demo also shows the rewriter's `inputQuota`, which is a property and costs nothing to read.
+
+And if it doesn't fit? With the Summarizer, in the [fifth post](/blog/summarizer-api-long-documents), we split the document and combined the summaries. With the Rewriter you can rewrite paragraph by paragraph, but each paragraph is rewritten without seeing the others, so the tone may come out uneven. For messages like Ramiro's it shouldn't come to that; for a long document, it's a sign this may not be the right tool.
+
+## Part 7: never replace without asking
+
+This is the part I care about most, and it has nothing to do with the API. A rewrite is a **proposal**. The model can change the meaning of a sentence, drop a detail, or change a date, and the only person who can notice is whoever wrote the message. So the demo follows five rules:
+
+1. **It never replaces on its own.** The rewrite shows up in a preview. The message changes only on "Accept".
+2. **It shows both versions together, with the differences marked.** A word diff: what went away, struck through in the original; what came in, underlined in the rewrite. With `<del>` and `<ins>`, which carry meaning, and with strikethrough and underline on top of color, so the difference doesn't rely on color alone.
+3. **It keeps the original.** "Undo" brings back what was there before the last "Accept".
+4. **A stale proposal can't be accepted.** If you edited the message after rewriting it, "Accept" is disabled: that rewrite belongs to text that no longer exists. "Regenerate" rewrites the current text with the same options.
+5. **Neither can a partial one.** If you pressed Stop, you see what made it out, but you can't accept it.
+
+```js
+acceptBtn.addEventListener('click', () => {
+  const proposal = state.proposal;
+  if (!proposal) return;
+  if (original.value !== proposal.text) {
+    setStatus('Your message changed after this rewrite. Regenerate to rewrite the current text.');
+    return;
+  }
+  state.undoStack.push(original.value);
+  original.value = proposal.output;
+  state.proposal = null;
+  setStatus('Accepted. Your message now has the rewritten text; Undo brings back the previous one.');
+});
+```
+
+The diff is a longest common subsequence over words and whitespace, in [`word-diff.js`](https://github.com/khriztianmoreno/khriztianmoreno.dev/blob/main/demos/rewriter-api-tone-length/word-diff.js). For a message it's plenty; for a long document, it returns `null` and the demo shows both texts without marks. Below it, a line says what share of the rewrite's words are new: if "more formal" changed 90% of the message, it's worth reading carefully.
+
+Two more details. "Undo" is its own button because assigning `value` to a `<textarea>` from code doesn't go through the browser's undo history (in the [sixth post](/blog/proofreader-api-css-custom-highlight) we used `execCommand('insertText')` for that, in a `contenteditable`). And about "Regenerate": the Rewriter API doesn't expose temperature or any other sampling parameter, so I don't know how much a second version differs from the first. It may come out different or it may come out the same; the button is honest about asking for it, not about promising it.
+
+For accessibility: the `role="status"` region announces when the rewrite finishes, not on every chunk (that would talk over the user), and the preview has `aria-busy="true"` while it's being written.
+
+## Part 8: typing with TypeScript
+
+[`@types/dom-chromium-ai`](https://www.npmjs.com/package/@types/dom-chromium-ai) (0.0.18 as I write this) types the Rewriter API according to the spec:
+
+- **The literals are closed.** `RewriterTone` is `"as-is" | "more-formal" | "more-casual"`, `RewriterLength` is `"as-is" | "shorter" | "longer"`, and `RewriterFormat` is `"as-is" | "plain-text" | "markdown"`. A `tone: 'formal'` (which is a Writer value, not a Rewriter one) doesn't compile.
+- **`RewriterRewriteOptions` only has `context` and `signal`.** Which means the docs' example with `tone` in the call fails:
+
+```ts
+const options: RewriterCreateCoreOptions = { tone: 'more-formal', length: 'shorter', outputLanguage: 'es' };
+await Rewriter.availability(options);
+const rewriter = await Rewriter.create({ ...options, sharedContext });
+await rewriter.rewrite(text, { context, tone: 'more-casual' });
+// error TS2353: Object literal may only specify known properties,
+// and 'tone' does not exist in type 'RewriterRewriteOptions'.
+```
+
+- **`availability()` takes `RewriterCreateCoreOptions`**, without `sharedContext`, `monitor`, or `signal`. Keep the "core" options apart from the rest, as in part 1, and share them between `availability()` and `create()`.
+- **`measureInputUsage()` and `inputQuota` are typed**, even though Chrome's docs don't mention them. `rewriteStreaming()` returns `ReadableStream<string>`.
+
+## Rewriter, Writer, or Prompt API?
+
+All three generate text with the same model, and it's easy to pick the wrong one:
+
+| | Rewriter API | Writer API | Prompt API |
+| --- | --- | --- | --- |
+| What for | Transforming text that **already exists** | Writing something **new** from a task | Everything else |
+| Input | The user's text | The task ("an email asking for an extension") | Messages with roles, images, audio |
+| Tone | Relative: `more-formal`, `as-is`, `more-casual` | Absolute: `formal`, `neutral`, `casual` | Whatever you ask for |
+| Length | `shorter`, `as-is`, `longer` | `short`, `medium`, `long` | Whatever you ask for |
+| Defaults | All `as-is` | `neutral`, `markdown`, `short` | — |
+| Control | Closed options | Closed options | Instructions and structured output |
+
+The rule I use: if the user already wrote the text and what you want to change is **how it sounds**, Rewriter. If the user hasn't written anything and a new text has to come out, Writer, which is the next post. If you need rules ("don't touch the quantities", "return three variants as JSON", "tell me whether the message is aggressive and why"), Prompt API with [structured output](/blog/prompt-api-structured-output-json-schema). And if all you have is spelling and grammar mistakes, the [Proofreader](/blog/proofreader-api-css-custom-highlight): it corrects, but it doesn't change the tone.
+
+The Rewriter's advantage over the Prompt API isn't what it can do, but what it can't: with three closed options there's no prompt to maintain and no output format to parse, and the [explainer](https://github.com/webmachinelearning/writing-assistance-apis#directly-exposing-a-prompt-api) argues that makes it easier for it to work the same across browsers and models.
+
+## When not to do this
+
+- **When you need it to work for everyone, today.** It's a developer trial, with a quality warning from the Chrome team itself. In a product, it's a progressive enhancement: if it's there, the button shows up; if not, the message gets sent anyway.
+- **When your users write from their phones.** There's no support on Android or iOS. If Ramiro writes from his phone, which on a job site is the most likely case, there's no Rewriter today.
+- **When the text has details that can't change and nobody will review it.** A contract, a quote, a prescription. The preview reduces the risk; it doesn't remove it.
+- **When what you want is rules.** Context isn't a prompt (part 3). That's what the Prompt API is for.
+- **When the text isn't in English, Spanish, or Japanese.** Those are the only languages I found documented.
+
+## Availability, languages, and hardware
+
+- **Status:** developer trial in Chrome. The origin trial ran from Chrome 137 to 142, extended to 145, according to Chrome Status (137 to 148, according to the API page). Turn it on with `chrome://flags/#rewriter-api` (Enabled or Enabled Multilingual). Mozilla: negative position. WebKit: no signal.
+- **Platforms:** Windows 10/11, macOS 13+, Linux, and ChromeOS on Chromebook Plus. **No support on Android or iOS** ([requirements](https://developer.chrome.com/docs/ai/get-started)).
+- **Hardware:** at least 22 GB free on the volume with the Chrome profile, and a GPU with more than 4 GB of VRAM, or a CPU with 16 GB of RAM and 4 cores. The network only matters for the initial download.
+- **Languages:** according to Chrome Status, English only up to Chrome 139; Spanish and Japanese since Chrome 140. The docs' examples use `en`, `ja`, and `es`.
+- **Where it runs:** top-level windows and same-origin iframes; for another origin, `allow="rewriter"`. **Not available in Web Workers**.
+- **Memory:** `rewriter.destroy()` when you no longer need it. The demo destroys its cache on `pagehide`, unless the page is kept in the back/forward cache.
+
+## An honest warning: what this demo doesn't prove
+
+- **I didn't test it against Gemini Nano.** I tested the module in Node with a fake `Rewriter`, and the full `main.js` in jsdom with the simulated mode and with fakes of the API: the per-options cache and its cap, retrying when `create()` fails, streaming deltas, aborting mid-stream, rewrites superseded by newer ones, `QuotaExceededError`, a missing API, and Accept/Undo/Regenerate with stale and partial proposals. That shows the logic and the interface hold up; it says nothing about the quality of the rewrites.
+- **I'm not giving you results or timings.** I don't know how long a real rewrite takes, or how formal the message to the architect comes out. The simulated mode's rewrites are mine.
+- **I didn't verify quality in Spanish.** And the Chrome team itself says that outside English the API isn't production-ready.
+- **I don't know what Chrome does with `tone` in the call.** According to the spec, it's ignored; I didn't see it in a real Chrome.
+- **I don't know what changes between "Enabled" and "Enabled Multilingual".** The docs don't explain it.
+- **I don't know how much "Regenerate" varies.** The API exposes no sampling parameters.
+- **The cap of 4 rewriters, the word diff, painting once per frame, and the `sharedContext` text are my choices.**
+
+## What I learned building this
+
+1. **Check the status, and read the extension requests.** The API page, Chrome Status, and the family overview don't say the same thing. And the most honest sentence about the API wasn't in the docs, but in the request to extend the trial.
+2. **Options live on the object.** Tone, length, format, languages, and shared context are fixed in `create()`. Design the cache before the interface.
+3. **Context isn't a prompt.** It's for describing the situation, not for giving orders. If you need orders, switch APIs.
+4. **A rewrite is a proposal.** Preview, marked differences, the original kept safe, and no stale or partial proposal that can be accepted. No model solves that for you.
+5. **When the docs and the spec disagree, the types break the tie.** The `tone` in the call doesn't compile, and that saves you from a bug that throws no error.
+
+This is the seventh post in the series on Chrome's built-in AI APIs. Next up is the Writer API in production: what to do when you want to use these APIs today, with users who don't have the flag, with a polyfill and a hybrid AI strategy.
+
+---
+
+### To keep exploring
+
+- **The official guide:** [Rewriter API](https://developer.chrome.com/docs/ai/rewriter-api) on Chrome for Developers, plus the overview of [all built-in APIs](https://developer.chrome.com/docs/ai/built-in-apis).
+- **The spec:** [Writing Assistance APIs](https://webmachinelearning.github.io/writing-assistance-apis/#rewriter-api), with the full IDL, what each option means, and the errors.
+- **The explainer:** [webmachinelearning/writing-assistance-apis](https://github.com/webmachinelearning/writing-assistance-apis), with the discussion on languages, quotas, and why it isn't a Prompt API.
+- **The status:** [Chrome Status](https://chromestatus.com/feature/5112320150470656), and the positions from [Mozilla](https://github.com/mozilla/standards-positions/issues/1067) and [WebKit](https://github.com/WebKit/standards-positions/issues/393).
+- **Types:** [`@types/dom-chromium-ai`](https://www.npmjs.com/package/@types/dom-chromium-ai).
+- **The full demo:** [`demos/rewriter-api-tone-length`](https://github.com/khriztianmoreno/khriztianmoreno.dev/tree/main/demos/rewriter-api-tone-length). Load the message to the architect, rewrite it more formal, then edit one word of the original: watch what happens to the "Accept" button.
+
+Are you rewriting text in the browser? Tell me how you solved the preview, and if you've tried the Rewriter API behind the flag, in which language. Let's talk on [X/Twitter](https://twitter.com/khriztianmoreno) or [LinkedIn](https://www.linkedin.com/in/khriztianmoreno/).
+
+![Profile](https://res.cloudinary.com/khriztianmoreno/image/upload/c_scale,w_148/v1591324337/KM-brand/stickers/sticker-3_2x.png)
