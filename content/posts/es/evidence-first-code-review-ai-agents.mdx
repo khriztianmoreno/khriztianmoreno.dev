@@ -14,13 +14,13 @@ updated: 2026-12-11 09:30:00
 
 Imagina a Daniela, desarrolladora backend en Medellín, un martes a las 10 de la mañana. Está en la tercera ronda de una entrevista por videollamada, la técnica, la que define todo. Ya habló de su experiencia, de arquitectura y de bases de datos. Entonces el entrevistador le hace la pregunta:
 
-> "Acá la mayoría del código lo escriben agentes. Si Claude Code te abre un PR que toca 100 archivos, ¿cómo lo revisas?"
+> "Acá la mayoría del código lo escriben agentes. Si Claude Code te abre un PR que toca decenas de archivos, ¿cómo lo revisas?"
 
-Daniela piensa en lo que hacía hace dos años: abrir el diff, leer línea por línea y dejar comentarios. Y se da cuenta, en plena entrevista, de que esa respuesta ya no alcanza. Nadie lee 100 archivos con atención real. Si dice "los leo todos", no suena creíble. Si dice "confío en los tests", suena irresponsable.
+Daniela piensa en lo que hacía hace dos años: abrir el diff, leer línea por línea y dejar comentarios. Y se da cuenta, en plena entrevista, de que esa respuesta ya no alcanza. Y es que hoy, para resolver un ticket sencillo, un agente puede tocar decenas de archivos en minutos: código, tests, migraciones, configuración. Nadie lee todo eso con atención real. Si dice "los leo todos", no suena creíble. Si dice "confío en los tests", suena irresponsable.
 
 Esta pregunta ya aparece en entrevistas y, más importante todavía, es la pregunta que te vas a hacer todos los días frente a tu propio repositorio. Por eso hoy les quiero contar **cómo la respondo yo**, con el método que uso en mi trabajo diario. Lo llamo **Evidence-First Review**, o revisión basada en evidencia.
 
-## El problema: 100 archivos y un "todos los tests pasan"
+## El problema: un PR gigante y un "todos los tests pasan"
 
 Escribir código se volvió barato. Decidir si ese código merece llegar a producción, no.
 
@@ -32,7 +32,7 @@ Ahí está el punto. Leer el diff completo no escala con agentes, pero dejar de 
 
 **2. "Todos los tests pasan" no es evidencia.** El agente escribió el código **y** escribió los tests. Si entendió mal el requerimiento, los tests confirman el malentendido. Y si le pides "haz que pase el CI", a veces cambia las pruebas en lugar del código. Que todo esté en verde solo te dice que el código es consistente consigo mismo, no que haga lo correcto.
 
-Entonces la pregunta deja de ser "¿cómo leo 100 archivos?" y pasa a ser **"¿qué evidencia necesito para confiar en este cambio, y dónde tengo que mirar con mis propios ojos?"**.
+Entonces la pregunta deja de ser "¿cómo leo todo lo que generó el agente?" y pasa a ser **"¿qué evidencia necesito para confiar en este cambio, y dónde tengo que mirar con mis propios ojos?"**.
 
 ## Evidence-First Review: cinco preguntas
 
@@ -388,7 +388,7 @@ Cuando escribo los comentarios, dejo claro qué bloquea el merge y qué no. Me s
 
 Volvamos con Daniela. Esto es lo que yo respondería, más o menos con estas palabras:
 
-> "No leo 100 archivos línea por línea, porque esa atención no escala y además el error de un agente no se ve como un error: se ve como código terminado. Uso lo que llamo Evidence-First Review. Antes de revisar, le pido al agente un paquete de evidencia: qué cambió en el comportamiento y qué más se ve afectado, por qué tomó cada decisión técnica importante y qué alternativas había, qué puede fallar y cómo lo verificó, con tests que fallarían si el bug volviera, la salida real de los comandos y scripts que yo pueda ejecutar.
+> "No leo línea por línea todos los archivos que genera un agente, porque esa atención no escala y además el error de un agente no se ve como un error: se ve como código terminado. Uso lo que llamo Evidence-First Review. Antes de revisar, le pido al agente un paquete de evidencia: qué cambió en el comportamiento y qué más se ve afectado, por qué tomó cada decisión técnica importante y qué alternativas había, qué puede fallar y cómo lo verificó, con tests que fallarían si el bug volviera, la salida real de los comandos y scripts que yo pueda ejecutar.
 >
 > Después contrasto eso con el código: reviso la lista de archivos buscando cambios fuera de alcance o tests debilitados, reviso el esquema y las interfaces, y recorro con lupa el camino más riesgoso, preguntándome en cada escritura qué pasa si falla, si se ejecuta dos veces, si se ejecuta en paralelo o si la entrada es maliciosa. Los scripts de verificación los ejecuto yo.
 >
@@ -434,7 +434,7 @@ Evidence-First Review no es magia, y quiero ser honesto sobre lo que no resuelve
 - **No reemplaza las herramientas.** Lint, type checking, CI obligatorio, escaneo de dependencias y revisores automáticos tienen que estar antes. Este método decide dónde va **tu** atención; no reemplaza las barreras automáticas.
 - **Toma tiempo.** Un PR riesgoso bien revisado puede tomarte una hora. Para cambios triviales (un texto, un estilo) este nivel de detalle es excesivo. Ajusta la profundidad según el riesgo.
 - **No compensa la falta de fundamentos.** Si no sabes qué es una condición de carrera, no vas a hacer bien la pregunta 3, por más plantilla que tengas. La plantilla te dice dónde mirar; los fundamentos te dicen qué estás viendo.
-- **Un PR de 100 archivos sigue siendo una señal de alerta.** Muchas veces la mejor revisión es pedir que se divida. Un cambio demasiado grande para entenderlo completo termina en una mirada rápida y una aprobación automática.
+- **Un PR que toca decenas de archivos sigue siendo una señal de alerta.** Muchas veces la mejor revisión es pedir que se divida. Un cambio demasiado grande para entenderlo completo termina en una mirada rápida y una aprobación automática.
 
 ## Para leer más
 

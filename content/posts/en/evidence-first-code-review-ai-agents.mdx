@@ -14,13 +14,13 @@ updated: 2026-12-11 09:30:00
 
 Picture Daniela, a backend developer in Medellín, on a Tuesday at 10 a.m. She's in the third round of a video interview, the technical one, the one that decides everything. She's already talked about her experience, architecture and databases. Then the interviewer leans back and asks:
 
-> "Most of our code here is written by agents. If Claude Code opens a PR that touches 100 files, how do you review it?"
+> "Most of our code here is written by agents. If Claude Code opens a PR that touches dozens of files, how do you review it?"
 
-Daniela thinks about what she did two years ago: open the diff, read it line by line, leave comments. And she realizes, mid-interview, that this answer doesn't hold up anymore. Nobody reads 100 files with real attention. If she says "I read them all," it doesn't sound believable. If she says "I trust the tests," it sounds careless.
+Daniela thinks about what she did two years ago: open the diff, read it line by line, leave comments. And she realizes, mid-interview, that this answer doesn't hold up anymore. These days, to solve a simple ticket, an agent can touch dozens of files in minutes: code, tests, migrations, config. Nobody reads all of that with real attention. If she says "I read them all," it doesn't sound believable. If she says "I trust the tests," it sounds careless.
 
 This question is already showing up in interviews and, more importantly, it's the question you'll be asking yourself every day in front of your own repository. So today I want to share **how I answer it**, with the method I use in my daily work. I call it **Evidence-First Review**.
 
-## The problem: 100 files and "all tests pass"
+## The problem: a giant PR and "all tests pass"
 
 Writing code got cheap. Deciding whether that code deserves to reach production did not.
 
@@ -32,7 +32,7 @@ That's the whole point. Reading the full diff doesn't scale with agents, but to 
 
 **2. "All tests pass" isn't evidence.** The agent wrote the code **and** the tests. If it misunderstood the requirement, the tests confirm the misunderstanding. And if you ask it to "make CI pass," it sometimes changes the tests instead of the code. Green only tells you the code agrees with itself, not that it does the right thing.
 
-So the question stops being "how do I read 100 files?" and becomes **"what evidence do I need to trust this change, and where do I need to look with my own eyes?"**
+So the question stops being "how do I read everything the agent generated?" and becomes **"what evidence do I need to trust this change, and where do I need to look with my own eyes?"**
 
 ## Evidence-First Review: five questions
 
@@ -387,7 +387,7 @@ When I write comments, I make it clear what blocks the merge and what doesn't. T
 
 Back to Daniela. This is what I'd answer, more or less in these words:
 
-> "I don't read 100 files line by line, because that kind of attention doesn't scale, and an agent's mistake doesn't look like a mistake: it looks like finished code. I use what I call Evidence-First Review. Before reviewing, I ask the agent for an evidence package: what changed in behavior and what else is affected, why it made each important technical decision and what the alternatives were, what can go wrong and how it verified it, with tests that would fail if the bug came back, the real output of the commands, and scripts I can run.
+> "I don't read every file an agent generates line by line, because that kind of attention doesn't scale, and an agent's mistake doesn't look like a mistake: it looks like finished code. I use what I call Evidence-First Review. Before reviewing, I ask the agent for an evidence package: what changed in behavior and what else is affected, why it made each important technical decision and what the alternatives were, what can go wrong and how it verified it, with tests that would fail if the bug came back, the real output of the commands, and scripts I can run.
 >
 > Then I cross-check that against the code: I scan the file list for out-of-scope changes or weakened tests, review the schema and interfaces, and walk the riskiest path closely, asking at every write what happens if it fails, runs twice, runs concurrently, or gets hostile input. I run the verification scripts myself.
 >
@@ -432,7 +432,7 @@ Evidence-First Review isn't magic, and I want to be honest about what it doesn't
 - **It doesn't replace tooling.** Linting, type checking, required CI, dependency scanning and automated reviewers need to come first. This method decides where **your** attention goes; it doesn't replace automated gates.
 - **It takes time.** A well-reviewed risky PR can take you an hour. For trivial changes (a copy tweak, a style fix) this level of detail is overkill. Scale the depth to the risk.
 - **It doesn't make up for missing fundamentals.** If you don't know what a race condition is, you won't ask question 3 well, no matter how good your template is. The template tells you where to look; fundamentals tell you what you're looking at.
-- **A 100-file PR is still a warning sign.** Often the best review is asking for it to be split. A change too big to hold in your head ends up with a quick skim and a rubber stamp.
+- **A PR that touches dozens of files is still a warning sign.** Often the best review is asking for it to be split. A change too big to hold in your head ends up with a quick skim and a rubber stamp.
 
 ## Further reading
 

@@ -1,6 +1,6 @@
 # Evidence-First Review practice — demo
 
-Companion page for the blog post [_Evidence-First Review: How I Review the 100 Files My AI Agent Changed_](https://www.khriztianmoreno.dev/blog/evidence-first-code-review-ai-agents) (also in [Spanish](https://www.khriztianmoreno.dev/es/blog/evidence-first-code-review-ai-agents)).
+Companion page for the blog post [_Evidence-First Review: How I Review the Code AI Hands Me_](https://www.khriztianmoreno.dev/blog/evidence-first-code-review-ai-agents) (also in [Spanish](https://www.khriztianmoreno.dev/es/blog/evidence-first-code-review-ai-agents)).
 
 A short, lesson-style practice: an agent implemented medical appointment booking for a fictional clinic app and opened a PR. You work through the post's five questions on that PR, one step at a time:
 
@@ -10,7 +10,7 @@ A short, lesson-style practice: an agent implemented medical appointment booking
 4. **Where it breaks**: four snippets from the PR. Find the race condition, the identity taken from the client, and the green test that proves nothing. One snippet is fine.
 5. **Evidence**: tick the evidence package you'd ask for and copy it as a Markdown checklist.
 6. **Ownership**: the three things you should be able to answer before merging.
-7. **Interview**: draft your answer to "how do you review a 100-file agent PR?", check it against a rubric, then compare it with a model answer.
+7. **Interview**: draft your answer to "how do you review an agent PR that touches dozens of files?", check it against a rubric, then compare it with a model answer.
 8. **Recap**: a one-screen cheat sheet.
 
 Every exercise explains each choice, right or wrong. A progress bar tracks completed steps.

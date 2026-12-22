@@ -241,11 +241,11 @@ const es = {
     interview: {
       nav: 'Entrevista',
       title: 'Practica la respuesta de entrevista',
-      question: '"Si un agente te abre un PR que toca 100 archivos, ¿cómo lo revisas?"',
+      question: '"Si un agente te abre un PR que toca decenas de archivos, ¿cómo lo revisas?"',
       instructions:
         'Escribe tu respuesta como la dirías en voz alta, en unos dos minutos. Después revísala con la lista y compárala con la respuesta modelo.',
       answerLabel: 'Tu respuesta',
-      placeholder: 'No leo 100 archivos línea por línea porque…',
+      placeholder: 'No leo cada archivo línea por línea porque…',
       saved: 'Guardado solo en este navegador.',
       notSaved: 'Este navegador no permite guardar; tu respuesta se pierde al recargar.',
       words: (n) => `${n} palabras`,
@@ -262,7 +262,7 @@ const es = {
       show: 'Ver la respuesta modelo',
       hide: 'Ocultar la respuesta modelo',
       model: [
-        'No leo 100 archivos línea por línea, porque esa atención no escala y porque el error de un agente no se ve como un error: se ve como código terminado. Uso Evidence-First Review. Antes de revisar, le pido al agente un paquete de evidencia: qué hace distinto la aplicación y qué más se ve afectado, qué decisiones técnicas tomó y qué alternativas había, dónde se puede romper y cómo lo verificó, con tests que fallarían si el bug volviera y la salida real de los comandos.',
+        'No leo línea por línea todos los archivos que genera un agente, porque esa atención no escala y porque el error de un agente no se ve como un error: se ve como código terminado. Uso Evidence-First Review. Antes de revisar, le pido al agente un paquete de evidencia: qué hace distinto la aplicación y qué más se ve afectado, qué decisiones técnicas tomó y qué alternativas había, dónde se puede romper y cómo lo verificó, con tests que fallarían si el bug volviera y la salida real de los comandos.',
         'Después lo contrasto con el código: reviso la lista de archivos buscando cambios fuera de alcance o tests debilitados, reviso el esquema y las interfaces, y recorro con lupa el camino más riesgoso. Por ejemplo, en una reserva de citas me pregunto qué pasa si dos pacientes piden el último horario al mismo tiempo. Los scripts de verificación los ejecuto yo.',
         'Al final me pregunto si puedo explicar el cambio, sus riesgos y qué haría si falla en producción. Si no puedo, no hago merge. Lo escribió el agente, pero el responsable soy yo.',
       ],
@@ -479,11 +479,11 @@ const en = {
     interview: {
       nav: 'Interview',
       title: 'Practice the interview answer',
-      question: '"If an agent opens a PR that touches 100 files, how do you review it?"',
+      question: '"If an agent opens a PR that touches dozens of files, how do you review it?"',
       instructions:
         "Write your answer the way you'd say it out loud, in about two minutes. Then check it against the list and compare it with the model answer.",
       answerLabel: 'Your answer',
-      placeholder: "I don't read 100 files line by line because…",
+      placeholder: "I don't read every file line by line because…",
       saved: 'Saved in this browser only.',
       notSaved: "This browser doesn't allow saving; your answer is lost on reload.",
       words: (n) => `${n} words`,
@@ -500,7 +500,7 @@ const en = {
       show: 'Show the model answer',
       hide: 'Hide the model answer',
       model: [
-        "I don't read 100 files line by line, because that kind of attention doesn't scale, and an agent's mistake doesn't look like a mistake: it looks like finished code. I use Evidence-First Review. Before reviewing, I ask the agent for an evidence package: what the app does differently and what else is affected, what technical decisions it made and what the alternatives were, where it can break and how it verified it, with tests that would fail if the bug came back and the real output of the commands.",
+        "I don't read every file an agent generates line by line, because that kind of attention doesn't scale, and an agent's mistake doesn't look like a mistake: it looks like finished code. I use Evidence-First Review. Before reviewing, I ask the agent for an evidence package: what the app does differently and what else is affected, what technical decisions it made and what the alternatives were, where it can break and how it verified it, with tests that would fail if the bug came back and the real output of the commands.",
         'Then I cross-check that against the code: I scan the file list for out-of-scope changes or weakened tests, review the schema and interfaces, and walk the riskiest path closely. For example, on appointment booking I ask what happens if two patients request the last slot at the same moment. I run the verification scripts myself.',
         "At the end I ask myself whether I can explain the change, its risks, and what I'd do if it fails in production. If I can't, I don't merge. The agent wrote it, but I'm the one accountable.",
       ],
