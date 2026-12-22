@@ -1,0 +1,451 @@
+---
+title: 'Evidence-First Review: cómo reviso los 100 archivos que cambió mi agente de IA'
+description: 'Las cinco preguntas que uso para revisar código escrito por Claude Code u otro agente, el paquete de evidencia que le pido, cómo lo contrasto y qué responder cuando te preguntan por code review en una entrevista.'
+tags:
+  - ai
+  - code-review
+  - ai-agents
+  - career
+  - testing
+  - software-development
+date: 2026-12-11 09:30:00
+updated: 2026-12-11 09:30:00
+---
+
+Imagina a Daniela, desarrolladora backend en Medellín, un martes a las 10 de la mañana. Está en la tercera ronda de una entrevista por videollamada, la técnica, la que define todo. Ya habló de su experiencia, de arquitectura y de bases de datos. Entonces el entrevistador le hace la pregunta:
+
+> "Acá la mayoría del código lo escriben agentes. Si Claude Code te abre un PR que toca 100 archivos, ¿cómo lo revisas?"
+
+Daniela piensa en lo que hacía hace dos años: abrir el diff, leer línea por línea y dejar comentarios. Y se da cuenta, en plena entrevista, de que esa respuesta ya no alcanza. Nadie lee 100 archivos con atención real. Si dice "los leo todos", no suena creíble. Si dice "confío en los tests", suena irresponsable.
+
+Esta pregunta ya aparece en entrevistas y, más importante todavía, es la pregunta que te vas a hacer todos los días frente a tu propio repositorio. Por eso hoy les quiero contar **cómo la respondo yo**, con el método que uso en mi trabajo diario. Lo llamo **Evidence-First Review**, o revisión basada en evidencia.
+
+## El problema: 100 archivos y un "todos los tests pasan"
+
+Escribir código se volvió barato. Decidir si ese código merece llegar a producción, no.
+
+El equipo de Claude Code en Anthropic publicó en octubre [cómo resolvieron la revisión de código](https://claude.dev/blog/solving-code-review-at-anthropic/) en un codebase que, según ellos, Claude escribe en cerca de un 90 %. La idea que más me quedó: no eliminaron la revisión, **movieron la mayor parte de la lectura a las máquinas**. Y [Addy Osmani lo resume en "The Code Nobody Reads"](https://addyo.substack.com/p/the-code-nobody-reads): el problema no es que nadie lea el código, es que **nada reemplazó a la lectura**.
+
+Ahí está el punto. Leer el diff completo no escala con agentes, pero dejar de leer sin poner algo en su lugar es apostar. Hay dos razones por las que el método de siempre se rompe:
+
+**1. El error de un agente no parece un error.** Cuando una persona junior se equivoca, se nota: un ciclo torpe, una variable llamada `temp2`, algo que hace frenar la mirada. Cuando un agente se equivoca, el código se ve terminado: buenos nombres, estructura ordenada, una descripción del PR muy segura, tests en verde... y una validación de permisos que falta justo en la mitad. El hábito de buscar "código feo" no sirve con código generado.
+
+**2. "Todos los tests pasan" no es evidencia.** El agente escribió el código **y** escribió los tests. Si entendió mal el requerimiento, los tests confirman el malentendido. Y si le pides "haz que pase el CI", a veces cambia las pruebas en lugar del código. Que todo esté en verde solo te dice que el código es consistente consigo mismo, no que haga lo correcto.
+
+Entonces la pregunta deja de ser "¿cómo leo 100 archivos?" y pasa a ser **"¿qué evidencia necesito para confiar en este cambio, y dónde tengo que mirar con mis propios ojos?"**.
+
+## Evidence-First Review: cinco preguntas
+
+Mi regla es simple: **sin evidencia no hay merge**. No se trata de desconfiar por desconfiar. El agente revisa su trabajo con el mismo criterio con el que lo hizo, así que si se equivocó al escribirlo, es muy probable que también se equivoque al evaluarlo.
+
+Por eso no leo el diff de arriba abajo. Le pongo al cambio cinco preguntas. Las cuatro primeras son sobre el cambio. La última me la tengo que responder yo.
+
+1. ¿Qué hace ahora la aplicación que antes no hacía?
+2. ¿Qué decisiones tomó el agente y por qué?
+3. ¿Dónde se puede romper?
+4. ¿Qué prueba me muestra que no se rompe?
+5. ¿Estoy listo para responder por este cambio en producción?
+
+Veamos una por una.
+
+## 1. ¿Qué hace ahora la aplicación que antes no hacía?
+
+No quiero un diff. No quiero una lista de archivos. Eso ya lo tengo en GitHub. Quiero **lo esencial**, y en concreto dos cosas:
+
+- **Qué cambio de comportamiento tiene la aplicación.** Escrito en términos de usuario y de sistema, no de código. "Ahora un paciente puede reservar una cita con un médico desde la app; el horario queda bloqueado y le llega una confirmación; si el horario ya se ocupó, ve un error y otras opciones disponibles". Eso es un cambio de comportamiento. "Se agregó `AppointmentService.ts`" no lo es.
+- **Qué otras funcionalidades se ven afectadas.** Lo que se conoce como *blast radius*: el alcance del daño si algo sale mal. Si el cambio toca cómo se reservan las citas, también toca la agenda de los médicos, los recordatorios por correo o SMS, las cancelaciones y la facturación de la consulta. Quiero que eso esté escrito, no tener que adivinarlo.
+
+Este paso tiene un efecto secundario muy útil: **detecta el alcance inflado**. Si el ticket decía "agregar reserva de citas en línea" y el resumen incluye "también se refactorizó el módulo de notificaciones y se renombraron tres servicios", ya tengo la primera alerta. Un endpoint solicitado y nueve módulos modificados merece un "¿por qué?". Muchas veces lo correcto es separar ese refactor en otro PR para poder revisar lo riesgoso de forma aislada.
+
+## 2. ¿Qué decisiones tomó el agente y por qué?
+
+Acá es donde más tiempo paso y donde más discuto con el agente.
+
+No me interesa por qué eligió un `map` en vez de un `for`. Me interesan **las decisiones técnicas que pueden afectar a un usuario o que son costosas de revertir**:
+
+- ¿Creó una tabla nueva en la base de datos?
+- ¿Hay una migración que altera columnas existentes o mueve datos?
+- ¿Agregó una dependencia nueva?
+- ¿Cambió un contrato de API que consumen otros servicios?
+- ¿Introdujo un patrón nuevo que el resto del equipo va a copiar?
+
+Para cada una quiero saber **por qué esa opción y qué alternativas había**. Si el agente creó una tabla `slots`, ¿por qué no calcular la disponibilidad al vuelo desde `appointments`? Si la migración agrega una columna `NOT NULL`, ¿qué pasa con las filas que ya existen? ¿Se puede revertir sin perder datos?
+
+Son las decisiones que más reviso, y coinciden con las que el artículo de Anthropic deja explícitamente en manos de personas: decidir si algo se construye, revisar el código riesgoso (cobros, actualizaciones, CI) y **revisar la arquitectura que establece un patrón que otros van a copiar**. Un bug en una función se corrige en una tarde. Un modelo de datos equivocado te acompaña por años.
+
+Y ojo con las dependencias nuevas: verifica que el paquete exista, quién lo publica y qué antigüedad tiene. Los modelos a veces inventan nombres de paquetes que suenan perfectamente razonables.
+
+## 3. ¿Dónde se puede romper?
+
+Esta pregunta es la que separa una revisión de verdad de un "LGTM". Te la explico con un ejemplo: supongamos que el agente implementó la **reserva de citas médicas** para la app de una clínica.
+
+Hay cuatro preguntas que le hago a cada punto donde el código toca el mundo exterior (la base de datos, la red, el usuario): **¿qué pasa si falla?, ¿qué pasa si se ejecuta dos veces?, ¿qué pasa si se ejecuta dos veces al mismo tiempo?, ¿qué pasa si la entrada es maliciosa?** Con las citas, se ven así:
+
+### ¿Un paciente puede reservar la misma cita dos veces?
+
+El agente casi siempre escribe algo así, y se ve impecable:
+
+```ts
+// ❌ Check-then-act: valida y después actúa, en dos pasos separados
+async function bookAppointment(patientId: string, doctorId: string, startsAt: Date) {
+  const existing = await db.appointment.findFirst({
+    where: { patientId, doctorId, startsAt },
+  });
+  if (existing) throw new AlreadyBookedError();
+
+  return db.appointment.create({
+    data: { patientId, doctorId, startsAt, status: 'confirmed' },
+  });
+}
+```
+
+En un test secuencial funciona perfecto. Tiene su prueba y pasa en verde. Pero piensa en el paciente que, con la conexión lenta, hace doble clic en "Confirmar". Salen dos peticiones con milisegundos de diferencia, las dos ejecutan el `findFirst`, las dos ven "no existe" y las dos crean la cita. Ahora ese paciente tiene dos citas a la misma hora y le quitó un espacio a otra persona.
+
+La regla "un paciente no puede tener dos citas a la misma hora" vive **solo en el código de la aplicación**, y ese no es el lugar más seguro para ella. Más adelante la movemos a la base de datos y le sumamos una idempotency key para que el doble clic devuelva la misma cita en lugar de crear otra.
+
+### ¿Alguien puede abrir la consola del navegador y reservar a nombre de otra persona?
+
+Este es un error clásico cuando el frontend ya tiene a mano el id del paciente:
+
+```ts
+// ❌ El cliente decide quién es el paciente
+app.post('/appointments', async (req, reply) => {
+  const { patientId, doctorId, startsAt } = req.body;
+  const appointment = await bookAppointment(patientId, doctorId, startsAt);
+  return reply.send(appointment);
+});
+```
+
+Cualquiera abre DevTools, cambia el `patientId` en la petición y reserva (o llena la agenda de un médico) a nombre de otro paciente. **Nunca uses un id que envía el cliente para decidir quién es el usuario.** El cliente envía su *intención* ("quiero este horario") y el servidor resuelve la identidad desde la sesión autenticada:
+
+```ts
+// ✅ La identidad sale de la sesión; el body solo trae la intención
+const BookingBody = z.object({ slotId: z.string().uuid() });
+const IdempotencyKey = z.string().uuid();
+
+app.post('/appointments', async (req, reply) => {
+  const { slotId } = BookingBody.parse(req.body);
+  const idempotencyKey = IdempotencyKey.parse(req.headers['idempotency-key']);
+  const patientId = req.user.patientId; // de la sesión, nunca del body
+
+  const appointment = await bookSlot({ slotId, patientId, idempotencyKey });
+  return reply.code(201).send(appointment);
+});
+```
+
+Fíjate en dos detalles. El médico ya no llega en el body: sale del horario (`slotId`), así que nadie puede combinar un médico con una hora que no le corresponde. Y si la app permite reservar para otra persona (por ejemplo, un padre para su hijo), el servidor tiene que verificar que el usuario autenticado está autorizado para ese paciente, no simplemente aceptar el id. Lo mismo aplica para consultar una cita: si `GET /appointments/:id` no valida que la cita pertenezca a quien la pide, estás exponiendo información de salud de otras personas.
+
+### ¿Qué pasa si dos pacientes piden el último cupo del médico al mismo tiempo?
+
+Al médico le queda un solo horario el viernes a las 4:00 p. m. Dos pacientes lo seleccionan casi en el mismo instante. Las dos peticiones leen "disponible", las dos crean la cita y los dos pacientes reciben su confirmación. El viernes llegan dos personas para la misma consulta. Es una **condición de carrera**: una ventana de tiempo entre la validación y la escritura que se abre con peticiones simultáneas. [PortSwigger la explica muy bien](https://portswigger.net/web-security/race-conditions), con ejemplos de cómo se aprovecha.
+
+Ningún test secuencial va a encontrar esto. La solución es **sacar las reglas del código y ponerlas donde la base de datos las pueda garantizar**:
+
+```sql
+CREATE TABLE slots (
+  id        uuid        PRIMARY KEY,
+  doctor_id uuid        NOT NULL REFERENCES doctors(id),
+  starts_at timestamptz NOT NULL,
+  status    text        NOT NULL DEFAULT 'available', -- 'available' | 'booked'
+  UNIQUE (doctor_id, starts_at)
+);
+
+CREATE TABLE appointments (
+  id              uuid        PRIMARY KEY DEFAULT gen_random_uuid(),
+  slot_id         uuid        NOT NULL UNIQUE REFERENCES slots(id), -- un cupo, una cita
+  patient_id      uuid        NOT NULL REFERENCES patients(id),
+  starts_at       timestamptz NOT NULL,
+  idempotency_key uuid        NOT NULL UNIQUE,                      -- un request, una cita
+  UNIQUE (patient_id, starts_at) -- un paciente no puede estar en dos citas a la misma hora
+);
+```
+
+Y la reserva tiene que ser **una sola operación atómica**, no un `SELECT` seguido de un `INSERT`:
+
+```ts
+// ✅ Atómico y dentro de una transacción (node-postgres)
+async function bookSlot({ slotId, patientId, idempotencyKey }: BookingInput) {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+
+    // Validación + reserva en una sola sentencia: solo una petición puede pasar el cupo a 'booked'
+    const { rows: [slot] } = await client.query(
+      `UPDATE slots SET status = 'booked'
+        WHERE id = $1 AND status = 'available' AND starts_at > now()
+        RETURNING id, starts_at`,
+      [slotId],
+    );
+    if (!slot) throw new SlotUnavailableError(slotId);
+
+    const { rows: [appointment] } = await client.query(
+      `INSERT INTO appointments (slot_id, patient_id, starts_at, idempotency_key)
+       VALUES ($1, $2, $3, $4) RETURNING *`,
+      [slot.id, patientId, slot.starts_at, idempotencyKey],
+    );
+
+    await client.query('COMMIT');
+    return appointment;
+  } catch (err) {
+    await client.query('ROLLBACK');
+    // ¿Doble clic o reintento de la misma petición? Devuelve la cita que ya se creó
+    const original = await findByIdempotencyKey(idempotencyKey, patientId);
+    if (original) return original;
+    // 23505: el paciente ya tiene otra cita a esa hora (UNIQUE patient_id, starts_at)
+    if ((err as { code?: string }).code === '23505') throw new PatientAlreadyBookedError();
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+```
+
+Cuando dos transacciones ejecutan ese `UPDATE` sobre el mismo cupo, Postgres hace esperar a la segunda hasta que la primera termina; luego la segunda vuelve a evaluar `status = 'available'`, ya no se cumple y no actualiza nada. Solo un paciente obtiene el cupo. Si el `INSERT` falla, el `ROLLBACK` deshace también el cambio de estado, así que el cupo no queda bloqueado por un intento rechazado. Y si tu diseño no tiene tabla de cupos, la alternativa es una restricción `UNIQUE (doctor_id, starts_at)` directamente en `appointments`.
+
+La **idempotency key** es la que resuelve el doble clic: el cliente genera un UUID cuando el paciente abre la pantalla de confirmación y lo envía en cada intento. Si la misma petición llega dos veces, el servidor reconoce la clave y devuelve la cita original en lugar de crear otra o mostrar un error confuso. Es el mismo patrón que usa Stripe en su API, [documentado aquí](https://docs.stripe.com/api/idempotent_requests).
+
+Lo importante para la revisión no es que memorices el código. Es que, cuando veas un "valido y después escribo" sobre un recurso limitado (un cupo, un asiento, el inventario, el saldo), **se te encienda la alerta**, y le pidas al agente que te demuestre qué pasa con dos peticiones simultáneas.
+
+## 4. ¿Qué prueba me muestra que no se rompe?
+
+Cuando el agente me dice "todos los tests pasan", para mí eso no es suficiente. Ya vimos por qué: escribió las dos cosas.
+
+Lo que quiero es **evidencia de que verificó los riesgos que identificó en la pregunta 3**. Algo que yo pueda ver:
+
+- Un test end-to-end que recorra el flujo completo.
+- El estado de la base de datos antes y después.
+- Un video o capturas del flujo funcionando en el navegador.
+- Un script que yo pueda ejecutar para reproducirlo.
+- La salida real de los comandos que ejecutó, no un resumen.
+
+[Simon Willison lo dijo en una línea que me encanta](https://simonwillison.net/2025/Dec/18/code-proven-to-work): *"Your job is to deliver code you have proven to work."* Tu trabajo es entregar código que demostraste que funciona. En ese artículo propone pegar en la revisión los comandos y su salida, o grabar la pantalla cuando el cambio es difícil de mostrar, y acompañar cada cambio con un test automatizado que **falle si se revierte la implementación**. Esa es la pregunta que le hago a cada test: **¿fallaría si el bug volviera?**
+
+Para las citas, los tests que me importan son estos, y tienen que correr contra un Postgres real con conexiones separadas (no contra un mock ni una base en memoria de una sola sesión, porque ahí la carrera no se puede reproducir):
+
+```ts
+it('no confirma dos citas para el último cupo del médico', async () => {
+  const results = await Promise.allSettled([
+    bookSlot({ slotId, patientId: ana, idempotencyKey: randomUUID() }),
+    bookSlot({ slotId, patientId: luis, idempotencyKey: randomUUID() }),
+  ]);
+
+  expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
+
+  const { rows } = await pool.query(
+    'SELECT count(*)::int AS n FROM appointments WHERE slot_id = $1',
+    [slotId],
+  );
+  expect(rows[0].n).toBe(1);
+});
+
+it('un doble clic devuelve la misma cita', async () => {
+  const key = randomUUID();
+  const [first, second] = await Promise.all([
+    bookSlot({ slotId, patientId: ana, idempotencyKey: key }),
+    bookSlot({ slotId, patientId: ana, idempotencyKey: key }),
+  ]);
+
+  expect(second.id).toBe(first.id);
+});
+```
+
+### Los tests que engañan
+
+También reviso **cómo llegó el build a verde**, porque un agente al que le pides "haz que pase el CI" a veces cambia la prueba y no el código. Estas son las trampas que busco siempre en el diff, aunque estén en los archivos que casi todos pasan de largo:
+
+- **Umbrales de cobertura más bajos** en la configuración de tests.
+- **`retry` agregado** a un test inestable. Un test "flaky" muchas veces es una condición de carrera real.
+- **`it.skip`** justo en el test que cubre lo que el PR modifica.
+- **Un test que mockea lo que dice probar**: reemplaza la función por un fake, la llama y verifica que el fake fue llamado. Pasa con cualquier bug adentro.
+- **`as any`, `!` o `@ts-expect-error` nuevos**, que apagan el type checker justo donde se estaba quejando.
+
+GitHub publicó una guía sobre [cómo revisar PRs de agentes](https://github.blog/ai-and-ml/generative-ai/agent-pull-requests-are-everywhere-heres-how-to-review-them/) que es clara en esto: cualquier cambio que debilite el CI es un bloqueante. Estoy completamente de acuerdo.
+
+## 5. ¿Estoy listo para responder por este cambio en producción?
+
+Esta pregunta no es para el agente. **Es para ti.**
+
+Antes de hacer clic en el botón, respóndete con honestidad:
+
+- ¿Puedes explicar cómo funciona el cambio sin leer el resumen del agente?
+- ¿Sabes qué riesgos tiene?
+- ¿Sabes qué harías si algo falla en producción a las 3 de la mañana? ¿Hay feature flag? ¿Se puede revertir limpiamente? ¿La migración tiene vuelta atrás?
+
+**Si no puedes responder, no hagas merge.**
+
+El artículo de Anthropic lo dice sin rodeos: una persona es responsable de cada cambio que se despliega, sin importar quién lo escribió. Y agrega otra regla que me parece clave: la aprobación de un agente nunca cuenta como la de una persona. Osmani va en la misma línea: cada cambio necesita alguna revisión y una persona dueña de la decisión de desplegarlo.
+
+El agente no va a recibir la llamada cuando la agenda de la clínica amanezca con citas duplicadas un lunes a las 7 de la mañana. Tú sí.
+
+## No lo hago a mano: el paquete de evidencia
+
+Claro que no respondo estas cinco preguntas revisando el diff yo solo. **Se las delego al agente** y después verifico lo que me entrega. Le pido un paquete de evidencia con:
+
+- Un resumen de los cambios de **comportamiento**.
+- Las **decisiones técnicas** y sus justificaciones, con las alternativas descartadas.
+- Los **riesgos y casos límite** que identificó.
+- Las **pruebas ejecutadas** y sus resultados reales.
+- **Videos o capturas**, y **scripts** con instrucciones para que yo lo compruebe por mi cuenta.
+
+Este es el prompt que uso al terminar una tarea. Cópialo y adáptalo a tu proyecto:
+
+```md
+Antes de que revise este cambio, prepárame un paquete de evidencia.
+No me muestres el diff ni la lista de archivos: eso ya lo tengo.
+
+1. Cambios de comportamiento: qué hace distinto la aplicación ahora, en
+   términos de usuario y de sistema. Qué otras funcionalidades se ven
+   afectadas (blast radius). Si tocaste algo fuera del alcance del ticket,
+   indícalo y explica por qué.
+2. Decisiones técnicas: cada tabla, migración, dependencia, cambio de API
+   o patrón nuevo. Para cada una: por qué, qué alternativas consideraste y
+   cómo se revierte.
+3. Riesgos: para cada punto que toca la base de datos, la red o la entrada
+   del usuario, responde qué pasa si falla, si se ejecuta dos veces, si se
+   ejecuta en paralelo y si la entrada es maliciosa.
+4. Evidencia: para cada riesgo, la prueba que lo verifica. Pega los
+   comandos exactos y su salida real. Indica qué test fallaría si el bug
+   volviera. Si hay interfaz, graba un video o toma capturas del flujo.
+5. Verificación manual: un script o pasos que yo pueda ejecutar para
+   comprobarlo por mi cuenta, con el resultado esperado.
+6. Lo que NO verificaste: indica explícitamente qué no probaste y por qué.
+
+No cambies umbrales de cobertura, no agregues retries ni skips a los tests
+y no uses `as any` ni `@ts-expect-error` para que algo pase. Si algo no
+pasa, dímelo.
+```
+
+El punto 6 es el más valioso. Un agente que te dice "esto no lo probé" te ahorra más tiempo que uno que te dice "todo verificado".
+
+### Que sea la norma, no un favor
+
+Para no tener que pedirlo cada vez, lo dejo en las instrucciones del proyecto (`CLAUDE.md`, `AGENTS.md` o el archivo que use tu agente):
+
+```md
+## Entrega de cambios
+
+Todo cambio que modifique comportamiento termina con un paquete de evidencia
+según `.github/pull_request_template.md`. Nunca debilites el CI para que algo
+pase: nada de bajar umbrales de cobertura, agregar retries, `it.skip`,
+`as any` o `@ts-expect-error`. Si no puedes verificar algo, indícalo.
+Las migraciones deben ser reversibles o documentar por qué no lo son.
+```
+
+Y la plantilla de PR, para que cada pull request (de un agente o de una persona) llegue con la misma estructura:
+
+```md
+<!-- .github/pull_request_template.md -->
+## Qué cambió (comportamiento)
+<!-- Qué hace distinto la aplicación. Nada de listas de archivos. -->
+
+## Blast radius
+<!-- Qué otras funcionalidades se ven afectadas. -->
+
+## Decisiones técnicas
+| Decisión | Por qué | Alternativas descartadas | Cómo se revierte |
+| -------- | ------- | ------------------------ | ---------------- |
+
+## Riesgos y casos límite
+- [ ] ¿Qué pasa si falla?
+- [ ] ¿Qué pasa si se ejecuta dos veces?
+- [ ] ¿Qué pasa si se ejecuta en paralelo?
+- [ ] ¿Qué pasa si la entrada es maliciosa?
+
+## Evidencia
+<!-- Comandos + salida real, tests que fallarían si el bug volviera,
+     capturas/video, estado de la base de datos antes/después. -->
+
+## Cómo verificarlo
+<!-- Script o pasos con el resultado esperado. -->
+
+## Lo que no se verificó
+
+## Plan si falla en producción
+<!-- Feature flag, rollback, reversión de la migración. -->
+```
+
+## Cómo contrasto la evidencia
+
+El paquete de evidencia no es el final. Es el mapa. **El agente también se puede equivocar al evaluar su propio trabajo**, así que la idea no es creerle, sino **saber dónde mirar y qué verificar**. Así lo hago:
+
+**1. Leo el contexto antes que el código.** El ticket, la intención, el resumen de comportamiento. Si no puedo decir en una frase para qué existe el PR, todavía no abro el diff.
+
+**2. Reviso la lista de archivos buscando sorpresas.** Archivos que el ticket no menciona, cambios en tests, en la configuración del CI, en `package.json`, en migraciones. Eso me dice si el resumen fue honesto.
+
+**3. Reviso interfaces y datos antes que implementaciones.** Tipos, firmas, contratos de API, esquema de base de datos. Si eso está bien, el cuerpo de las funciones es fácil de corregir. Si está mal, todo lo que se construyó encima está mal.
+
+**4. Recorro el camino más riesgoso línea por línea.** Acá sí leo con lupa. Sigo una petición desde que entra hasta que llega a la base de datos (en el ejemplo, la reserva de una cita) y en cada lectura, escritura o llamada de red me hago las cuatro preguntas: ¿falla?, ¿dos veces?, ¿en paralelo?, ¿entrada maliciosa? El resto del diff lo leo por encima o se lo dejo a las herramientas.
+
+**5. Verifico al azar las afirmaciones del agente.** Si dice "agregué un test para el caso de horario ya ocupado", abro ese test. Si dice "la migración es reversible", busco el `down`. Elijo dos o tres afirmaciones, sobre todo las de los cambios más riesgosos, y las compruebo. Si una es falsa, desconfío del resto del paquete.
+
+**6. Ejecuto los scripts yo mismo.** No me quedo solo con el video. Corro el script de verificación en mi máquina. Si el agente me dijo "ejecuta esto y deberías ver 1 cita", quiero ver ese 1 en mi terminal.
+
+**7. Si dejo el mismo comentario dos veces, lo automatizo.** Si me encuentro pidiendo por segunda vez "valida el body con zod", eso tiene que convertirse en una regla de lint, en un tipo que no compile sin validación o en una línea del `CLAUDE.md`. Lo que se puede verificar de forma determinista lo verifica una máquina; mi atención queda para el criterio.
+
+Cuando escribo los comentarios, dejo claro qué bloquea el merge y qué no. Me sirve la convención de [Conventional Comments](https://conventionalcomments.org): `issue (blocking):` para lo que toca datos, dinero o seguridad, `suggestion:` para mejoras y `nit:` para lo cosmético. Y siempre busco algo genuino para reconocer. No cuesta nada, casi siempre es verdad y cambia el tono de toda la revisión.
+
+## En la entrevista: la respuesta en dos minutos
+
+Volvamos con Daniela. Esto es lo que yo respondería, más o menos con estas palabras:
+
+> "No leo 100 archivos línea por línea, porque esa atención no escala y además el error de un agente no se ve como un error: se ve como código terminado. Uso lo que llamo Evidence-First Review. Antes de revisar, le pido al agente un paquete de evidencia: qué cambió en el comportamiento y qué más se ve afectado, por qué tomó cada decisión técnica importante y qué alternativas había, qué puede fallar y cómo lo verificó, con tests que fallarían si el bug volviera, la salida real de los comandos y scripts que yo pueda ejecutar.
+>
+> Después contrasto eso con el código: reviso la lista de archivos buscando cambios fuera de alcance o tests debilitados, reviso el esquema y las interfaces, y recorro con lupa el camino más riesgoso, preguntándome en cada escritura qué pasa si falla, si se ejecuta dos veces, si se ejecuta en paralelo o si la entrada es maliciosa. Los scripts de verificación los ejecuto yo.
+>
+> Y al final me pregunto si puedo explicar el cambio, sus riesgos y qué haría si falla en producción. Si no puedo, no lo integro. Lo escribió el agente, pero el responsable soy yo."
+
+¿Qué comunica esa respuesta?
+
+- **Que tienes un proceso**, no una intuición. Un orden repetible es lo que hace que una respuesta suene senior.
+- **Que entiendes los límites de la IA** sin estar en contra de ella. Usas el agente para generar la evidencia, no para reemplazar tu criterio.
+- **Que sabes dónde está el riesgo real**: datos, dinero, seguridad, concurrencia. No te vas a perder en comentarios sobre nombres de variables.
+- **Que asumes la responsabilidad.** Eso es lo que cualquier equipo quiere escuchar.
+
+Si tienes tiempo, cierra con el ejemplo de las citas médicas. Una condición de carrera explicada con dos peticiones concretas vale más que diez palabras de moda.
+
+## Cómo prepararte para esta era
+
+Te lo digo con cariño, pero con total franqueza: **si tu valor como desarrollador es escribir código, estás compitiendo con algo que lo escribe más rápido y más barato.** La habilidad que gana valor es otra: **evaluar código**. Saber si un cambio es correcto, seguro y mantenible, y saber demostrarlo.
+
+Mi recomendación concreta para practicar:
+
+- **Aprende los fundamentos que la IA no te va a explicar si no preguntas**: transacciones, niveles de aislamiento, idempotencia, condiciones de carrera, autorización por recurso. Son los bugs que pasan todos los tests y corrompen datos en silencio.
+- **Practica revisar en voz alta.** Toma PRs reales (tuyos, de proyectos open source o generados por tu agente) y explica: para qué es, dónde está el riesgo, qué bloquearías y por qué. Ponte un límite de tiempo.
+- **Pídele a tu agente que te prepare ejercicios con bugs plantados** que pasen el CI a propósito, con las respuestas escondidas. Revisa y después compara.
+- **Adopta el paquete de evidencia en tu trabajo actual**, aunque nadie te lo pida. En pocas semanas vas a tener historias reales para contar en cualquier entrevista.
+- **Hazte la quinta pregunta en cada merge.** Convierte "¿puedo explicar esto y sé qué haría si falla?" en un hábito.
+
+Para que no se quede en teoría, preparé una práctica interactiva: un PR ficticio de un agente que implementó la reserva de citas médicas, con ejercicios para cada una de las cinco preguntas, un paquete de evidencia que puedes copiar y un espacio para ensayar tu respuesta de entrevista. Lo que escribas se queda en tu navegador:
+
+<LiveDemo
+  name="evidence-first-code-review-ai-agents"
+  title="Práctica interactiva de Evidence-First Review con un PR de un agente"
+  caption="Recorre las cinco preguntas sobre un PR ficticio, encuentra los riesgos y ensaya tu respuesta de entrevista. Nada sale de tu navegador."
+  openLabel="Abrir en otra pestaña"
+/>
+
+En [un post anterior](/es/blog/when-writing-code-stops-being-your-advantage) les hablaba de cómo escribir código deja de ser una ventaja por sí solo. Esta es la otra cara: **el criterio para decidir qué código merece existir se convierte en la ventaja.** Y ese criterio no se descarga, se entrena.
+
+## Los límites
+
+Evidence-First Review no es magia, y quiero ser honesto sobre lo que no resuelve:
+
+- **La evidencia también la genera el agente.** Un video puede mostrar el camino feliz y ninguno de los otros. Por eso verificar al azar y ejecutar los scripts tú mismo no es opcional.
+- **No reemplaza las herramientas.** Lint, type checking, CI obligatorio, escaneo de dependencias y revisores automáticos tienen que estar antes. Este método decide dónde va **tu** atención; no reemplaza las barreras automáticas.
+- **Toma tiempo.** Un PR riesgoso bien revisado puede tomarte una hora. Para cambios triviales (un texto, un estilo) este nivel de detalle es excesivo. Ajusta la profundidad según el riesgo.
+- **No compensa la falta de fundamentos.** Si no sabes qué es una condición de carrera, no vas a hacer bien la pregunta 3, por más plantilla que tengas. La plantilla te dice dónde mirar; los fundamentos te dicen qué estás viendo.
+- **Un PR de 100 archivos sigue siendo una señal de alerta.** Muchas veces la mejor revisión es pedir que se divida. Un cambio demasiado grande para entenderlo completo termina en una mirada rápida y una aprobación automática.
+
+## Para leer más
+
+- [Solving code review at Anthropic](https://claude.dev/blog/solving-code-review-at-anthropic/): Addy Osmani, Morgan Westlee Lunt y Qing Wang (equipo de Claude Code), octubre de 2026.
+- [The Code Nobody Reads](https://addyo.substack.com/p/the-code-nobody-reads): Addy Osmani, septiembre de 2026.
+- [Your job is to deliver code you have proven to work](https://simonwillison.net/2025/Dec/18/code-proven-to-work): Simon Willison, diciembre de 2025.
+- [Agent pull requests are everywhere. Here's how to review them.](https://github.blog/ai-and-ml/generative-ai/agent-pull-requests-are-everywhere-heres-how-to-review-them/): Andrea Griffiths, GitHub Blog, mayo de 2026.
+- [The Standard of Code Review](https://google.github.io/eng-practices/review/reviewer/standard.html): Google Engineering Practices. Sigue siendo la base: aprobar cuando el cambio mejora claramente la salud del código, aunque no sea perfecto.
+- [Race conditions](https://portswigger.net/web-security/race-conditions): PortSwigger Web Security Academy.
+- Dos publicaciones en X que vale la pena leer: [Addy Osmani](https://x.com/addyosmani/status/2114604912520921136) y [System Design One](https://x.com/systemdesignone/status/2112996283757506699).
+
+Y ahora te pregunto a ti: ¿cómo estás revisando hoy el código que escribe tu agente? ¿Lo lees todo, confías en los tests o ya tienes tu propio proceso? Cuéntame en los comentarios, me interesa mucho saber qué está funcionando en otros equipos.
+
+¡Espero que esto haya sido útil y/o te haya hecho aprender algo nuevo!

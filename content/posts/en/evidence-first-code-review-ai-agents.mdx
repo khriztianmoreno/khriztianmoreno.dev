@@ -1,0 +1,449 @@
+---
+title: 'Evidence-First Review: How I Review the 100 Files My AI Agent Changed'
+description: 'The five questions I use to review code written by Claude Code or any other agent, the evidence package I ask for, how I cross-check it, and what to answer when an interviewer asks how you do code review now.'
+tags:
+  - ai
+  - code-review
+  - ai-agents
+  - career
+  - testing
+  - software-development
+date: 2026-12-11 09:30:00
+updated: 2026-12-11 09:30:00
+---
+
+Picture Daniela, a backend developer in Medellín, on a Tuesday at 10 a.m. She's in the third round of a video interview, the technical one, the one that decides everything. She's already talked about her experience, architecture and databases. Then the interviewer leans back and asks:
+
+> "Most of our code here is written by agents. If Claude Code opens a PR that touches 100 files, how do you review it?"
+
+Daniela thinks about what she did two years ago: open the diff, read it line by line, leave comments. And she realizes, mid-interview, that this answer doesn't hold up anymore. Nobody reads 100 files with real attention. If she says "I read them all," it doesn't sound believable. If she says "I trust the tests," it sounds careless.
+
+This question is already showing up in interviews and, more importantly, it's the question you'll be asking yourself every day in front of your own repository. So today I want to share **how I answer it**, with the method I use in my daily work. I call it **Evidence-First Review**.
+
+## The problem: 100 files and "all tests pass"
+
+Writing code got cheap. Deciding whether that code deserves to reach production did not.
+
+In October, the Claude Code team at Anthropic published [how they solved code review](https://claude.dev/blog/solving-code-review-at-anthropic/) on a codebase that, by their account, Claude writes about 90% of. The idea that stuck with me: they didn't remove review, **they moved most of the reading to machines**. And [Addy Osmani sums it up in "The Code Nobody Reads"](https://addyo.substack.com/p/the-code-nobody-reads): the problem isn't that nobody reads the code, it's that **nothing replaced the reading**.
+
+That's the whole point. Reading the full diff doesn't scale with agents, but to stop reading without putting something in its place is a gamble. There are two reasons the old method breaks:
+
+**1. An agent's mistake doesn't look like a mistake.** When a junior developer gets something wrong, you can tell: a clumsy loop, a variable called `temp2`, something that makes your eye stop. When an agent gets something wrong, the code looks finished: good names, tidy structure, a confident PR description, green tests... and a missing permission check right in the middle. The habit of scanning for "ugly code" doesn't work on generated code.
+
+**2. "All tests pass" isn't evidence.** The agent wrote the code **and** the tests. If it misunderstood the requirement, the tests confirm the misunderstanding. And if you ask it to "make CI pass," it sometimes changes the tests instead of the code. Green only tells you the code agrees with itself, not that it does the right thing.
+
+So the question stops being "how do I read 100 files?" and becomes **"what evidence do I need to trust this change, and where do I need to look with my own eyes?"**
+
+## Evidence-First Review: five questions
+
+My rule is simple: **no evidence, no merge**. It isn't distrust for its own sake. The agent reviews its work with the same judgment it used to write it, so if it got something wrong while writing, it will very likely get it wrong while evaluating too.
+
+That's why I don't read the diff top to bottom. I put five questions to the change. The first four are about the change. The last one I have to answer myself.
+
+1. What does the app do now that it didn't before?
+2. What decisions did the agent make, and why?
+3. Where can it break?
+4. What proof shows it doesn't break?
+5. Am I ready to answer for this change in production?
+
+Let's go through them one at a time.
+
+## 1. What does the app do now that it didn't before?
+
+I don't want a diff. I don't want a file list. GitHub already gives me that. I want **the substance**, specifically two things:
+
+- **How the application's behavior changed.** In user and system terms, not code terms. "A patient can now book an appointment with a doctor from the app; the slot is held and they get a confirmation; if the slot was already taken, they see an error and other available times." That's a behavior change. "Added `AppointmentService.ts`" is not.
+- **What other features are affected.** The *blast radius*: how far the damage spreads if something goes wrong. If the change touches how appointments are booked, it also touches doctors' calendars, email or SMS reminders, cancellations and billing for the visit. I want that written down, not left for me to guess.
+
+This step has a very useful side effect: **it catches scope creep**. If the ticket said "add online appointment booking" and the summary includes "also refactored the notifications module and renamed three services," that's my first red flag. One endpoint requested and nine modules touched deserves a "why?" Often the right move is to split that refactor into its own PR so the risky part can be reviewed in isolation.
+
+## 2. What decisions did the agent make, and why?
+
+This is where I spend the most time, and where I push back on the agent the most.
+
+I don't care why it picked `map` over `for`. I care about **technical decisions that can hurt a user or are expensive to undo**:
+
+- Did it create a new database table?
+- Is there a migration that alters existing columns or moves data?
+- Did it add a new dependency?
+- Did it change an API contract other services rely on?
+- Did it introduce a new pattern the rest of the team will copy?
+
+For each one I want to know **why that option, and what the alternatives were**. If the agent created a `slots` table, why not compute availability on the fly from `appointments`? If the migration adds a `NOT NULL` column, what happens to existing rows? Can it be rolled back without losing data?
+
+These are the decisions I scrutinize most, and they match the ones the Anthropic post explicitly keeps with people: deciding whether to build something, reviewing risky code (billing, updaters, CI), and **reviewing architecture that sets a pattern others will copy**. A bug in a function gets fixed in an afternoon. A wrong data model stays with you for years.
+
+And watch out for new dependencies: check that the package exists, who publishes it and how old it is. Models sometimes invent package names that sound perfectly reasonable.
+
+## 3. Where can it break?
+
+This is the question that separates a real review from an "LGTM." Let me walk you through an example: say the agent implemented **medical appointment booking** for a clinic's app.
+
+There are four questions I ask at every point where the code touches the outside world (the database, the network, the user): **what if it fails? what if it runs twice? what if it runs twice at the same time? what if the input is hostile?** With appointments, they look like this:
+
+### Can a patient book the same appointment twice?
+
+The agent almost always writes something like this, and it looks spotless:
+
+```ts
+// ❌ Check-then-act: check first, act later, in two separate steps
+async function bookAppointment(patientId: string, doctorId: string, startsAt: Date) {
+  const existing = await db.appointment.findFirst({
+    where: { patientId, doctorId, startsAt },
+  });
+  if (existing) throw new AlreadyBookedError();
+
+  return db.appointment.create({
+    data: { patientId, doctorId, startsAt, status: 'confirmed' },
+  });
+}
+```
+
+In a sequential test it works perfectly. It has its test, and the test is green. But think about the patient on a slow connection who double-clicks "Confirm." Two requests go out milliseconds apart, both run the `findFirst`, both see "doesn't exist," and both create the appointment. Now that patient has two appointments at the same time and took a spot from someone else.
+
+The rule "a patient can't have two appointments at the same time" lives **only in application code**, and that's not the safest place for it. Further down we move it into the database and add an idempotency key so a double click returns the same appointment instead of creating another one.
+
+### Can someone open the browser console and book in someone else's name?
+
+This is a classic when the frontend already has the patient id at hand:
+
+```ts
+// ❌ The client decides who the patient is
+app.post('/appointments', async (req, reply) => {
+  const { patientId, doctorId, startsAt } = req.body;
+  const appointment = await bookAppointment(patientId, doctorId, startsAt);
+  return reply.send(appointment);
+});
+```
+
+Anyone can open DevTools, change the `patientId` in the request, and book (or fill up a doctor's calendar) in another patient's name. **Never use an id sent by the client to decide who the user is.** The client sends *intent* ("I want this time slot") and the server resolves identity from the authenticated session:
+
+```ts
+// ✅ Identity comes from the session; the body only carries intent
+const BookingBody = z.object({ slotId: z.string().uuid() });
+const IdempotencyKey = z.string().uuid();
+
+app.post('/appointments', async (req, reply) => {
+  const { slotId } = BookingBody.parse(req.body);
+  const idempotencyKey = IdempotencyKey.parse(req.headers['idempotency-key']);
+  const patientId = req.user.patientId; // from the session, never from the body
+
+  const appointment = await bookSlot({ slotId, patientId, idempotencyKey });
+  return reply.code(201).send(appointment);
+});
+```
+
+Notice two details. The doctor no longer comes in the body: it's derived from the slot (`slotId`), so nobody can pair a doctor with a time that isn't theirs. And if the app lets you book for someone else (say, a parent for their child), the server has to verify the authenticated user is authorized for that patient, not just accept the id. The same goes for reading an appointment: if `GET /appointments/:id` doesn't check that the appointment belongs to whoever is asking, you're exposing other people's health information.
+
+### What if two patients request the doctor's last slot at the same moment?
+
+The doctor has one slot left on Friday at 4:00 p.m. Two patients select it at almost the same instant. Both requests read "available," both create the appointment, and both patients get a confirmation. On Friday two people show up for the same visit. It's a **race condition**: a window of time between the check and the write that opens up under simultaneous requests. [PortSwigger explains it really well](https://portswigger.net/web-security/race-conditions), with examples of how it gets exploited.
+
+No sequential test will find this. The fix is to **move the rules out of application code and into a place where the database can guarantee them**:
+
+```sql
+CREATE TABLE slots (
+  id        uuid        PRIMARY KEY,
+  doctor_id uuid        NOT NULL REFERENCES doctors(id),
+  starts_at timestamptz NOT NULL,
+  status    text        NOT NULL DEFAULT 'available', -- 'available' | 'booked'
+  UNIQUE (doctor_id, starts_at)
+);
+
+CREATE TABLE appointments (
+  id              uuid        PRIMARY KEY DEFAULT gen_random_uuid(),
+  slot_id         uuid        NOT NULL UNIQUE REFERENCES slots(id), -- one slot, one appointment
+  patient_id      uuid        NOT NULL REFERENCES patients(id),
+  starts_at       timestamptz NOT NULL,
+  idempotency_key uuid        NOT NULL UNIQUE,                      -- one request, one appointment
+  UNIQUE (patient_id, starts_at) -- a patient can't be in two appointments at the same time
+);
+```
+
+And booking must be **one atomic operation**, not a `SELECT` followed by an `INSERT`:
+
+```ts
+// ✅ Atomic and inside a transaction (node-postgres)
+async function bookSlot({ slotId, patientId, idempotencyKey }: BookingInput) {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+
+    // Check + reserve in a single statement: only one request can flip the slot to 'booked'
+    const { rows: [slot] } = await client.query(
+      `UPDATE slots SET status = 'booked'
+        WHERE id = $1 AND status = 'available' AND starts_at > now()
+        RETURNING id, starts_at`,
+      [slotId],
+    );
+    if (!slot) throw new SlotUnavailableError(slotId);
+
+    const { rows: [appointment] } = await client.query(
+      `INSERT INTO appointments (slot_id, patient_id, starts_at, idempotency_key)
+       VALUES ($1, $2, $3, $4) RETURNING *`,
+      [slot.id, patientId, slot.starts_at, idempotencyKey],
+    );
+
+    await client.query('COMMIT');
+    return appointment;
+  } catch (err) {
+    await client.query('ROLLBACK');
+    // Double click or a retry of the same request? Return the appointment already created
+    const original = await findByIdempotencyKey(idempotencyKey, patientId);
+    if (original) return original;
+    // 23505: the patient already has another appointment at that time (UNIQUE patient_id, starts_at)
+    if ((err as { code?: string }).code === '23505') throw new PatientAlreadyBookedError();
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+```
+
+When two transactions run that `UPDATE` on the same slot, Postgres makes the second one wait until the first finishes; then the second re-evaluates `status = 'available'`, which no longer holds, and updates nothing. Only one patient gets the slot. If the `INSERT` fails, the `ROLLBACK` also undoes the status change, so a rejected attempt doesn't leave the slot blocked. And if your design has no slots table, the alternative is a `UNIQUE (doctor_id, starts_at)` constraint directly on `appointments`.
+
+The **idempotency key** is what solves the double click: the client generates a UUID when the patient opens the confirmation screen and sends it with every attempt. If the same request arrives twice, the server recognizes the key and returns the original appointment instead of creating another one or showing a confusing error. It's the same pattern Stripe uses in its API, [documented here](https://docs.stripe.com/api/idempotent_requests).
+
+What matters for the review isn't memorizing this code. It's that when you see a "check, then write" on a limited resource (a slot, a seat, inventory, a balance), **an alarm goes off**, and you ask the agent to show you what happens with two simultaneous requests.
+
+## 4. What proof shows it doesn't break?
+
+When the agent tells me "all tests pass," that's not enough for me. We already saw why: it wrote both.
+
+What I want is **evidence that it verified the risks it identified in question 3**. Something I can see:
+
+- An end-to-end test that walks through the whole flow.
+- The database state before and after.
+- A video or screenshots of the flow working in the browser.
+- A script I can run to reproduce it.
+- The real output of the commands it ran, not a summary.
+
+[Simon Willison put it in one line I love](https://simonwillison.net/2025/Dec/18/code-proven-to-work): *"Your job is to deliver code you have proven to work."* In that post he suggests pasting the commands and their output into the review, or recording your screen when the change is hard to show, and bundling each change with an automated test that **fails if the implementation is reverted**. That's the question I ask of every test: **would it fail if the bug came back?**
+
+For appointments, the tests I care about are these, and they have to run against a real Postgres with separate connections (not a mock, and not a single-session in-memory database, where the race can't be reproduced):
+
+```ts
+it("does not confirm two appointments for the doctor's last slot", async () => {
+  const results = await Promise.allSettled([
+    bookSlot({ slotId, patientId: ana, idempotencyKey: randomUUID() }),
+    bookSlot({ slotId, patientId: luis, idempotencyKey: randomUUID() }),
+  ]);
+
+  expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
+
+  const { rows } = await pool.query(
+    'SELECT count(*)::int AS n FROM appointments WHERE slot_id = $1',
+    [slotId],
+  );
+  expect(rows[0].n).toBe(1);
+});
+
+it('returns the same appointment on a double click', async () => {
+  const key = randomUUID();
+  const [first, second] = await Promise.all([
+    bookSlot({ slotId, patientId: ana, idempotencyKey: key }),
+    bookSlot({ slotId, patientId: ana, idempotencyKey: key }),
+  ]);
+
+  expect(second.id).toBe(first.id);
+});
+```
+
+### Tests that lie
+
+I also check **how the build got to green**, because an agent told to "make CI pass" sometimes changes the test instead of the code. These are the tricks I always look for in the diff, even in the files most people scroll past:
+
+- **Lower coverage thresholds** in the test config.
+- **`retry` added** to a flaky test. A flaky test is often a real race condition.
+- **`it.skip`** on exactly the test that covers what the PR changes.
+- **A test that mocks what it claims to test**: it replaces the function with a fake, calls it, and asserts the fake was called. It passes with any bug in place.
+- **New `as any`, `!` or `@ts-expect-error`**, switching off the type checker right where it was complaining.
+
+GitHub published a guide on [reviewing agent pull requests](https://github.blog/ai-and-ml/generative-ai/agent-pull-requests-are-everywhere-heres-how-to-review-them/) that is blunt about this: any change that weakens CI is a blocker. I fully agree.
+
+## 5. Am I ready to answer for this change in production?
+
+This question isn't for the agent. **It's for you.**
+
+Before you hit the button, answer honestly:
+
+- Can you explain how the change works without reading the agent's summary?
+- Do you know what risks it carries?
+- Do you know what you'd do if it breaks in production at 3 a.m.? Is there a feature flag? Does it roll back cleanly? Can the migration be reversed?
+
+**If you can't answer, don't merge.**
+
+The Anthropic post says it plainly: a person is accountable for every change that ships, whoever typed it. And it adds another rule I think is key: an agent's approval never counts as a person's. Osmani makes the same point: every change still needs some review and a person who owns the decision to ship it.
+
+The agent won't get the call when the clinic's calendar opens on Monday at 7 a.m. full of double bookings. You will.
+
+## I don't do this by hand: the evidence package
+
+Of course I don't answer these five questions by digging through the diff on my own. **I delegate them to the agent**, then verify what it hands back. I ask for an evidence package with:
+
+- A summary of the **behavior** changes.
+- The **technical decisions** and their justifications, including rejected alternatives.
+- The **risks and edge cases** it identified.
+- The **tests it ran** and their actual results.
+- **Videos or screenshots**, plus **scripts** with instructions so I can check it myself.
+
+This is the prompt I use when a task is done. Copy it and adapt it to your project:
+
+```md
+Before I review this change, prepare an evidence package.
+Don't show me the diff or the file list: I already have those.
+
+1. Behavior changes: what the application does differently now, in user
+   and system terms. Which other features are affected (blast radius).
+   If you touched anything outside the ticket's scope, say so and explain why.
+2. Technical decisions: every table, migration, dependency, API change or
+   new pattern. For each: why, which alternatives you considered, and how
+   to roll it back.
+3. Risks: for every point that touches the database, the network or user
+   input, answer what happens if it fails, if it runs twice, if it runs
+   concurrently, and if the input is hostile.
+4. Evidence: for each risk, the test that verifies it. Paste the exact
+   commands and their real output. Say which test would fail if the bug
+   came back. If there's UI, record a video or take screenshots of the flow.
+5. Manual verification: a script or steps I can run to check it myself,
+   with the expected result.
+6. What you did NOT verify: state explicitly what you didn't test and why.
+
+Don't change coverage thresholds, don't add retries or skips to tests, and
+don't use `as any` or `@ts-expect-error` to make something pass. If
+something doesn't pass, tell me.
+```
+
+Point 6 is the most valuable. An agent that tells you "I didn't test this" saves you more time than one that tells you "everything verified."
+
+### Make it the norm, not a favor
+
+So I don't have to ask every time, I put it in the project instructions (`CLAUDE.md`, `AGENTS.md`, or whatever file your agent reads):
+
+```md
+## Delivering changes
+
+Every change that modifies behavior ends with an evidence package following
+`.github/pull_request_template.md`. Never weaken CI to make something pass:
+no lowering coverage thresholds, adding retries, `it.skip`, `as any` or
+`@ts-expect-error`. If you can't verify something, say so.
+Migrations must be reversible or document why they aren't.
+```
+
+And the PR template, so every pull request (from an agent or a person) arrives with the same structure:
+
+```md
+<!-- .github/pull_request_template.md -->
+## What changed (behavior)
+<!-- What the application does differently. No file lists. -->
+
+## Blast radius
+<!-- Which other features are affected. -->
+
+## Technical decisions
+| Decision | Why | Rejected alternatives | How to roll back |
+| -------- | --- | --------------------- | ---------------- |
+
+## Risks and edge cases
+- [ ] What happens if it fails?
+- [ ] What happens if it runs twice?
+- [ ] What happens if it runs concurrently?
+- [ ] What happens if the input is hostile?
+
+## Evidence
+<!-- Commands + real output, tests that would fail if the bug came back,
+     screenshots/video, database state before/after. -->
+
+## How to verify
+<!-- Script or steps with the expected result. -->
+
+## Not verified
+
+## Plan if it fails in production
+<!-- Feature flag, rollback, migration reversal. -->
+```
+
+## How I cross-check the evidence
+
+The evidence package isn't the end. It's the map. **The agent can also be wrong when it evaluates its own work**, so the goal isn't to believe it, it's to **know where to look and what to verify**. Here's how I do it:
+
+**1. I read the context before the code.** The ticket, the intent, the behavior summary. If I can't say in one sentence why the PR exists, I don't open the diff yet.
+
+**2. I scan the file list for surprises.** Files the ticket never mentions, changes to tests, CI config, `package.json`, migrations. That tells me whether the summary was honest.
+
+**3. I review interfaces and data before implementations.** Types, signatures, API contracts, database schema. If those are right, function bodies are cheap to fix. If they're wrong, everything built on top is wrong.
+
+**4. I walk the riskiest path line by line.** This is where I read closely. I follow one request from the moment it comes in until it reaches the database (in our example, booking an appointment), and at every read, write or network call I ask the four questions: fails? twice? concurrently? hostile input? The rest of the diff I skim or leave to the tools.
+
+**5. I spot-check the agent's claims.** If it says "I added a test for the already-taken slot case," I open that test. If it says "the migration is reversible," I look for the `down`. I pick two or three claims, mostly around the riskiest changes, and verify them. If one is false, I stop trusting the rest of the package.
+
+**6. I run the scripts myself.** I don't settle for the video. I run the verification script on my machine. If the agent told me "run this and you should see 1 appointment," I want to see that 1 in my own terminal.
+
+**7. If I leave the same comment twice, I automate it.** If I catch myself asking a second time to "validate the body with zod," that needs to become a lint rule, a type that won't compile without validation, or a line in `CLAUDE.md`. Anything that can be checked deterministically gets checked by a machine; my attention is saved for judgment.
+
+When I write comments, I make it clear what blocks the merge and what doesn't. The [Conventional Comments](https://conventionalcomments.org) convention helps: `issue (blocking):` for anything touching data, money or security, `suggestion:` for improvements, and `nit:` for cosmetics. And I always look for something genuine to praise. It costs nothing, it's usually true, and it changes the tone of the whole review.
+
+## In the interview: the two-minute answer
+
+Back to Daniela. This is what I'd answer, more or less in these words:
+
+> "I don't read 100 files line by line, because that kind of attention doesn't scale, and an agent's mistake doesn't look like a mistake: it looks like finished code. I use what I call Evidence-First Review. Before reviewing, I ask the agent for an evidence package: what changed in behavior and what else is affected, why it made each important technical decision and what the alternatives were, what can go wrong and how it verified it, with tests that would fail if the bug came back, the real output of the commands, and scripts I can run.
+>
+> Then I cross-check that against the code: I scan the file list for out-of-scope changes or weakened tests, review the schema and interfaces, and walk the riskiest path closely, asking at every write what happens if it fails, runs twice, runs concurrently, or gets hostile input. I run the verification scripts myself.
+>
+> And at the end I ask myself whether I can explain the change, its risks, and what I'd do if it fails in production. If I can't, I don't merge it. The agent wrote it, but I'm the one accountable."
+
+What does that answer signal?
+
+- **That you have a process**, not a gut feeling. A repeatable order is what makes an answer sound senior.
+- **That you understand AI's limits** without being against it. You use the agent to produce the evidence, not to replace your judgment.
+- **That you know where the real risk is**: data, money, security, concurrency. You won't get lost in comments about variable names.
+- **That you take ownership.** That's what any team wants to hear.
+
+If there's time, close with the medical appointment example. A race condition explained with two concrete requests is worth more than ten buzzwords.
+
+## How to prepare for this era
+
+I'll say it with care, but frankly: **if your value as a developer is typing code, you're competing with something that types faster and cheaper than you.** The skill that's gaining value is a different one: **judging code**. Knowing whether a change is correct, secure and maintainable, and being able to prove it.
+
+My concrete advice for practicing:
+
+- **Learn the fundamentals AI won't explain unless you ask**: transactions, isolation levels, idempotency, race conditions, per-resource authorization. These are the bugs that pass every test and quietly corrupt data.
+- **Practice reviewing out loud.** Take real PRs (yours, from open source projects, or generated by your agent) and talk through them: what it's for, where the risk is, what you'd block and why. Put yourself on a timer.
+- **Ask your agent to build you exercises with planted bugs** that pass CI on purpose, with the answers hidden. Review, then compare.
+- **Adopt the evidence package in your current job**, even if nobody asks for it. In a few weeks you'll have real stories to tell in any interview.
+- **Ask yourself the fifth question on every merge.** Make "can I explain this, and do I know what I'd do if it fails?" a habit.
+
+So this doesn't stay theoretical, I built an interactive practice: a fictional PR from an agent that implemented medical appointment booking, with exercises for each of the five questions, an evidence package you can copy, and a space to rehearse your interview answer. Whatever you type stays in your browser:
+
+<LiveDemo
+  name="evidence-first-code-review-ai-agents"
+  title="Interactive Evidence-First Review practice on an agent PR"
+  caption="Work through the five questions on a fictional PR, spot the risks and rehearse your interview answer. Nothing leaves your browser."
+/>
+
+In [an earlier post](/blog/when-writing-code-stops-being-your-advantage) I wrote about how writing code stops being an advantage on its own. This is the other side of it: **the judgment to decide which code deserves to exist becomes the advantage.** And that judgment can't be downloaded. It has to be trained.
+
+## The limits
+
+Evidence-First Review isn't magic, and I want to be honest about what it doesn't solve:
+
+- **The evidence is also produced by the agent.** A video can show the happy path and none of the others. That's why spot-checking and running the scripts yourself aren't optional.
+- **It doesn't replace tooling.** Linting, type checking, required CI, dependency scanning and automated reviewers need to come first. This method decides where **your** attention goes; it doesn't replace automated gates.
+- **It takes time.** A well-reviewed risky PR can take you an hour. For trivial changes (a copy tweak, a style fix) this level of detail is overkill. Scale the depth to the risk.
+- **It doesn't make up for missing fundamentals.** If you don't know what a race condition is, you won't ask question 3 well, no matter how good your template is. The template tells you where to look; fundamentals tell you what you're looking at.
+- **A 100-file PR is still a warning sign.** Often the best review is asking for it to be split. A change too big to hold in your head ends up with a quick skim and a rubber stamp.
+
+## Further reading
+
+- [Solving code review at Anthropic](https://claude.dev/blog/solving-code-review-at-anthropic/): Addy Osmani, Morgan Westlee Lunt and Qing Wang (Claude Code team), October 2026.
+- [The Code Nobody Reads](https://addyo.substack.com/p/the-code-nobody-reads): Addy Osmani, September 2026.
+- [Your job is to deliver code you have proven to work](https://simonwillison.net/2025/Dec/18/code-proven-to-work): Simon Willison, December 2025.
+- [Agent pull requests are everywhere. Here's how to review them.](https://github.blog/ai-and-ml/generative-ai/agent-pull-requests-are-everywhere-heres-how-to-review-them/): Andrea Griffiths, GitHub Blog, May 2026.
+- [The Standard of Code Review](https://google.github.io/eng-practices/review/reviewer/standard.html): Google Engineering Practices. Still the foundation: approve once a change clearly improves code health, even if it isn't perfect.
+- [Race conditions](https://portswigger.net/web-security/race-conditions): PortSwigger Web Security Academy.
+- Two posts on X worth reading: [Addy Osmani](https://x.com/addyosmani/status/2114604912520921136) and [System Design One](https://x.com/systemdesignone/status/2112996283757506699).
+
+Now it's your turn: how are you reviewing the code your agent writes today? Do you read all of it, trust the tests, or do you already have your own process? Tell me in the comments. I'd really like to know what's working for other teams.
+
+I hope this was useful and/or taught you something new!
