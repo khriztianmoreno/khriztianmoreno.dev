@@ -23,11 +23,16 @@ export function formatShortDate(date: string | Date, locale: string): string {
   }).format(new Date(date));
 }
 
-/** Formats a date for the OG image card, e.g. "July 16, 2026". */
-export function formatDateForOg(date: Date): string {
-  return new Intl.DateTimeFormat('en-US', {
+/**
+ * Formats a date for the OG image card in `locale`, e.g. "July 16, 2026"
+ * for `en-US` or "16 de julio de 2026" for `es`. Uses UTC, like
+ * `formatShortDate`.
+ */
+export function formatDateForOg(date: Date, locale: string): string {
+  return new Intl.DateTimeFormat(locale, {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
+    timeZone: 'UTC',
   }).format(date);
 }

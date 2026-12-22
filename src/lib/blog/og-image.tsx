@@ -25,6 +25,8 @@ export interface OgImageOptions {
   title: string;
   date: Date | string;
   tags?: string[];
+  /** Locale for the date pill; defaults to `en-US`. */
+  locale?: string;
 }
 
 // Dracula theme colors, matching the Astro source project's OG card design.
@@ -62,9 +64,13 @@ export async function generateOgImage({
   title,
   date,
   tags = [],
+  locale = 'en-US',
 }: OgImageOptions): Promise<ImageResponse> {
   const displayTags = tags.slice(0, 3);
-  const formattedDate = formatDateForOg(typeof date === 'string' ? new Date(date) : date);
+  const formattedDate = formatDateForOg(
+    typeof date === 'string' ? new Date(date) : date,
+    locale
+  );
   const titleFontSize = title.length > 60 ? 42 : title.length > 40 ? 48 : 56;
 
   const [interBold, interBlack] = await Promise.all([
