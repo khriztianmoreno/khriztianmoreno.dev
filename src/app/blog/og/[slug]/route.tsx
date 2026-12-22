@@ -20,7 +20,7 @@ export async function GET(
 
   return generateOgImage({
     title: post.data.title,
-    date: post.data.updated ?? post.data.date,
+    date: post.data.date,
     tags: post.data.tags,
   });
 }
