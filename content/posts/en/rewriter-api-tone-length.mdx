@@ -11,10 +11,12 @@ tags:
   - javascript
   - typescript
 date: 2026-12-18 09:30:00
-updated: 2026-12-18 09:30:00
+updated: 2026-12-22 09:30:00
 series: chrome-built-in-ai
 seriesPart: 7
 ---
+
+> **Update (December 2026):** Chrome is removing the Rewriter API. On November 26, before this post went out, the Chrome team posted an [Intent to Deprecate and Remove](https://www.mail-archive.com/blink-dev@chromium.org/msg18085.html) on blink-dev for the Writer and Rewriter APIs, which are superseded by the Prompt API. Removal starts in Chrome 161 (stable in January 2027) at the earliest. I missed it when I wrote this, and I'm sorry. What I explain about the API is still accurate, but don't use it in production. The [last post in the series](/blog/writer-api-production-hybrid-ai) shows how to keep this same shape in your code with the official polyfill, which runs on top of the Prompt API.
 
 Monday, 11:15 a.m., in Bucaramanga. Ramiro is a construction foreman, he's been doing this for twenty-two years, and he's sitting in the site office in front of the old computer where the construction company installed the platform for progress reports. The cement for pouring the third-floor slab was supposed to arrive at seven. It didn't. Six men have spent the morning standing around. Ramiro has to write two messages: one to the hardware store, and one to the architect who hired the job, with her boss in copy. The first one writes itself, with three exclamation marks and a "simple as that" at the end. The second one starts "Arqui buenas, le cuento q el cemento no llegó otra vez 🙄", which is roughly "hey arch, so the cement didn't show up again 🙄". Ramiro could pour a slab with his eyes closed; what he doesn't know is how to write "we have to push the pour" so it sounds like someone who has the job under control.
 
