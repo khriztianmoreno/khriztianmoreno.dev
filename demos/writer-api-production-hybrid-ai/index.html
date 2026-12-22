@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Writer API in production: polyfill and hybrid AI — demo</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11"></script>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body class="min-h-screen bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
+    <div class="mx-auto max-w-5xl px-4 py-8 sm:py-10">
+      <header>
+        <p class="text-xs font-semibold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">Built-in AI task APIs · part 8</p>
+        <h1 class="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">One "Write description" button, on every device</h1>
+        <p class="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+          The same Writer API call, routed to whoever can answer: the native Writer API, the official polyfill on top of the Prompt
+          API, a cloud fallback (only if you allow it), or nobody, in which case the feature steps aside. Companion demo for
+          <a class="font-medium text-indigo-600 underline-offset-2 hover:underline dark:text-indigo-400" href="https://www.khriztianmoreno.dev/blog/writer-api-production-hybrid-ai">the blog post</a>
+          — see <a class="font-medium text-indigo-600 underline-offset-2 hover:underline dark:text-indigo-400" href="./README.md">README.md</a>.
+        </p>
+      </header>
+
+      <!-- Routing -->
+      <section class="panel mt-6" aria-labelledby="routing-title">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="routing-title" class="text-lg font-semibold">Who writes?</h2>
+          <button id="recheck" type="button" class="btn btn-small">Re-check availability()</button>
+        </div>
+        <ol id="tiers" class="mt-3 grid gap-2"></ol>
+        <div id="download" class="notice mt-3" hidden>
+          <p id="download-text" class="text-sm"></p>
+          <button id="download-btn" type="button" class="btn mt-2">Download the on-device model</button>
+        </div>
+        <fieldset class="choice mt-4">
+          <legend>Your consent</legend>
+          <label><input id="allow-cloud" type="checkbox" /> Allow the cloud fallback. The notes leave the device on that tier (here it's simulated: no network, hand-written text).</label>
+        </fieldset>
+        <fieldset class="choice mt-3">
+          <legend>Simulate another device</legend>
+          <label><input id="sim-device" type="checkbox" /> A device with on-device AI (simulated native Writer, downloadable; simulated Prompt API, available)</label>
+          <label><input id="hide-native" type="checkbox" /> No native Writer API</label>
+          <label><input id="hide-prompt" type="checkbox" /> No Prompt API</label>
+          <label><input id="cloud-offline" type="checkbox" /> The cloud tier is offline</label>
+          <label><input id="fail-next" type="checkbox" /> The next on-device call fails (UnknownError)</label>
+        </fieldset>
+      </section>
+
+      <!-- Product -->
+      <section class="panel mt-6" aria-labelledby="product-title">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="product-title" class="text-lg font-semibold">New product</h2>
+          <p class="text-xs text-slate-500">Online shop of a fictional weavers' cooperative</p>
+        </div>
+        <div class="mt-3 flex flex-wrap items-center gap-2" role="group" aria-label="Sample products">
+          <button type="button" class="btn btn-small" data-sample="poncho">Poncho</button>
+          <button type="button" class="btn btn-small" data-sample="tapestry">Wall tapestry</button>
+          <button type="button" class="btn btn-small" data-sample="sash">Sash (chumbi)</button>
+        </div>
+        <label for="notes" class="mt-3 block text-xs font-medium text-slate-600 dark:text-slate-400">The weaver's notes</label>
+        <textarea id="notes" class="message mt-1" rows="4" lang="es" spellcheck="true"></textarea>
+
+        <div class="mt-4 grid gap-4 sm:grid-cols-2">
+          <fieldset class="choice">
+            <legend>Tone</legend>
+            <label><input type="radio" name="tone" value="formal" /> formal</label>
+            <label><input type="radio" name="tone" value="neutral" checked /> neutral</label>
+            <label><input type="radio" name="tone" value="casual" /> casual</label>
+          </fieldset>
+          <fieldset class="choice">
+            <legend>Length</legend>
+            <label><input type="radio" name="length" value="short" checked /> short</label>
+            <label><input type="radio" name="length" value="medium" /> medium</label>
+            <label><input type="radio" name="length" value="long" /> long</label>
+          </fieldset>
+        </div>
+
+        <div class="mt-4">
+          <label for="context" class="text-xs font-medium text-slate-600 dark:text-slate-400">Context for this description (optional, per call)</label>
+          <input id="context" class="field mt-1" type="text" lang="es" autocomplete="off" />
+        </div>
+
+        <div class="mt-4 flex flex-wrap items-center gap-3">
+          <button id="write" type="button" class="btn btn-primary">Write description</button>
+          <button id="stop" type="button" class="btn" disabled>Stop</button>
+          <label class="flex items-center gap-2 text-sm"><input id="stream" type="checkbox" checked /> Stream the result</label>
+        </div>
+        <p id="status" class="mt-3 text-sm text-slate-700 dark:text-slate-300" role="status" aria-live="polite"></p>
+      </section>
+
+      <!-- Proposal -->
+      <section class="panel mt-6" aria-labelledby="proposal-title">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="proposal-title" class="text-lg font-semibold">Proposal</h2>
+          <span id="source" class="pill" data-kind="none" hidden></span>
+        </div>
+        <p class="mt-1 text-xs text-slate-500">Nothing goes into the shop until you press "Use this text". Read it first: a model can add details that aren't in the notes.</p>
+        <div id="output" class="preview mt-3" lang="es" aria-busy="false"></div>
+        <div class="mt-3 flex flex-wrap items-center gap-3">
+          <button id="use" type="button" class="btn btn-primary" disabled>Use this text</button>
+        </div>
+        <label for="description" class="mt-4 block text-xs font-medium text-slate-600 dark:text-slate-400">Description in the shop (you can always write it yourself)</label>
+        <textarea id="description" class="message mt-1" rows="5" lang="es" spellcheck="true"></textarea>
+      </section>
+
+      <!-- Counters -->
+      <section class="panel mt-6" aria-labelledby="metrics-title">
+        <h2 id="metrics-title" class="text-lg font-semibold">Counters</h2>
+        <p class="mt-1 text-xs text-slate-500">Measured in this tab. Times marked "simulated" come from the simulation's built-in delays, not from a model.</p>
+        <div class="mt-3 overflow-x-auto">
+          <table class="metrics w-full text-sm">
+            <thead>
+              <tr><th scope="col">Tier</th><th scope="col">OK</th><th scope="col">Failed</th><th scope="col">Last total</th><th scope="col">Last first chunk</th></tr>
+            </thead>
+            <tbody id="metrics-rows"></tbody>
+          </table>
+        </div>
+        <p id="metrics-totals" class="mt-2 font-mono text-xs text-slate-500"></p>
+        <details class="mt-3">
+          <summary class="cursor-pointer text-sm font-medium">Log</summary>
+          <ol id="log" class="log mt-2"></ol>
+        </details>
+      </section>
+    </div>
+
+    <script type="module" src="main.js"></script>
+  </body>
+</html>

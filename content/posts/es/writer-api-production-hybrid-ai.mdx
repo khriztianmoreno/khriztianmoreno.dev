@@ -1,0 +1,379 @@
+---
+title: 'Writer API en producción: polyfill e IA híbrida'
+tags:
+  - chrome-ai
+  - writer-api
+  - writing-assistance-apis
+  - prompt-api
+  - gemini-nano
+  - firebase
+  - web-platform
+  - on-device-ai
+  - javascript
+date: 2026-12-22 09:30:00
+updated: 2026-12-22 09:30:00
+series: chrome-built-in-ai
+seriesPart: 8
+---
+
+Martes, tres y media de la tarde, en Otavalo. Rosa Elena teje desde los once años y está en el taller de la cooperativa, entre dos telares de pedal, con el celular apoyado en un costal de lana. El sábado es la feria en la Plaza de los Ponchos, y desde el año pasado la cooperativa también vende por internet: antes del viernes tiene que subir doce piezas nuevas a la tienda, cada una con foto, medidas, precio y descripción. Las fotos le salen bien. Las descripciones no. Escribe "poncho lana de oveja, nogal y cochinilla, 1,40 x 1,20, lavar a mano" y ahí se queda, porque sabe todo sobre ese poncho menos cómo contárselo a alguien que lo va a ver en una pantalla en otra ciudad. En la computadora de la oficina, la tienda tiene un botón que dice "Escribir descripción" y que funciona de maravilla. En el celular de Rosa Elena, el botón ni aparece.
+
+Vos sos quien hizo esa tienda, y el botón funcionaba en la oficina por una razón incómoda: es la computadora donde lo probaste, con un flag de Chrome activado. Lo que tenías era un demo, no una función. Y en noviembre llegó la segunda mala noticia: Chrome anunció que quiere **sacar** la Writer API del navegador.
+
+Este post es sobre esa situación, que es la de cualquiera que quiera usar las APIs de IA integradas en un producto real. La mayoría de tus usuarios no tiene el modelo: están en el celular, en otro navegador, o en una computadora que no cumple los requisitos. Y la API que usaste puede cambiar o desaparecer. La respuesta no es elegir entre "IA en el dispositivo" e "IA en la nube", sino separar **la función** (escribir una descripción) **del proveedor** (quién la escribe en este dispositivo, ahora), y tener un plan para cada caso, incluido el caso en que nadie puede escribirla.
+
+Antes de hacer cualquier cosa, el estado de la API, porque cambia todo lo demás: la Writer API nunca salió de prueba, y tiene fecha de salida. Más abajo te lo cuento con fuentes. Lo que sí podés llevar a producción hoy es la **forma** de la Writer API (`tone`, `length`, `format`, `sharedContext`) respaldada por otra cosa: el polyfill oficial sobre la Prompt API, una nube con permiso del usuario, y un botón que se hace a un lado cuando no hay nadie.
+
+Es el octavo y último post de la serie sobre las APIs de IA integradas en Chrome. El [primero](/es/blog/language-detector-lang-attribute-a11y) fue sobre la Language Detector API y el atributo `lang`, el [segundo](/es/blog/prompt-api-structured-output-json-schema) sobre salida estructurada con la Prompt API, el [tercero](/es/blog/summarizer-api-summarize-reviews) sobre resumir 500 reseñas con la Summarizer API, el [cuarto](/es/blog/translator-api-bilingual-support-chat) sobre un chat de soporte bilingüe con la Translator API, el [quinto](/es/blog/summarizer-api-long-documents) sobre documentos que no entran en la ventana de contexto, el [sexto](/es/blog/proofreader-api-css-custom-highlight) sobre corrección en vivo con la Proofreader API, y el [séptimo](/es/blog/rewriter-api-tone-length) sobre cambiar el tono con la Rewriter API. El demo de este post está en [`demos/writer-api-production-hybrid-ai`](https://github.com/khriztianmoreno/khriztianmoreno.dev/tree/main/demos/writer-api-production-hybrid-ai) (en el [README](https://github.com/khriztianmoreno/khriztianmoreno.dev/blob/main/demos/writer-api-production-hybrid-ai/README.md) tenés cómo correrlo). Sin build: módulos ES y nada más.
+
+## Cómo funciona el demo
+
+Es el editor de productos de la tienda de una cooperativa de tejedoras inventada, con tres productos de muestra: un poncho, un tapiz de pared y un chumbi (la faja tradicional). Rosa Elena, la cooperativa y sus productos no existen. El flujo es:
+
+1. **Mirá el panel "Who writes?".** Cuatro proveedores, en orden: la Writer API nativa, el polyfill oficial sobre la Prompt API, una nube, y nadie. Cada uno muestra lo que dice su `availability()` en tu navegador, y el que va a escribir está marcado.
+2. **Si tu navegador no tiene nada**, vas a ver los dos primeros en `unsupported` y la nube en `disabled`, porque la nube necesita tu permiso. Marcá **Allow the cloud fallback**, o simulá un dispositivo con IA local con **A device with on-device AI**. La nube del demo es simulada: no hay red ni claves, y los textos los escribí yo, a mano.
+3. **Elegí tono y largo**, y apretá **Write description**. El texto aparece en streaming en la propuesta, con una etiqueta que dice quién lo escribió.
+4. **Rompé cosas.** Hacé que falle la próxima llamada local, apagá la nube, sacá un proveedor. Fijate a dónde va el pedido y qué cuentan los contadores.
+5. **Decidí.** Nada entra en la tienda hasta que apretás **Use this text**.
+
+Acá lo tenés en vivo. Si tu Chrome de escritorio tiene la Prompt API con el modelo descargado, el segundo proveedor es real: carga el polyfill desde jsDelivr y escribe con Gemini Nano. Si no, probá la nube simulada o el dispositivo simulado:
+
+<LiveDemo
+  name="writer-api-production-hybrid-ai"
+  title="Demo de la Writer API en producción, con polyfill e IA híbrida"
+  caption="El demo real del repo, corriendo en tu navegador. Con la Prompt API de Chrome de escritorio, el polyfill escribe con Gemini Nano; sin ella, probá la nube simulada o el dispositivo simulado."
+  openLabel="Abrir en otra pestaña"
+/>
+
+## Primero, el estado real de la Writer API
+
+Yo arranqué este post para contarte cómo llevar la Writer API a producción. Terminé contándote por qué no va a llegar, y qué hacer en su lugar. Esto es lo que encontré, a fines de diciembre de 2026:
+
+- **[Chrome Status](https://chromestatus.com/feature/4712595362414592)** la registra como "In developer trial (Behind a flag)": developer trial desde Chrome 129, y un origin trial (`AIWriterAPI`) de Chrome 137 a 142, **extendido hasta 145**. Sin fecha de lanzamiento estable.
+- **La [página de la API](https://developer.chrome.com/docs/ai/writer-api)** la marca como developer trial, pero todavía dice "Join the Writer API origin trial running in Chrome 137 to 148". Está publicada el 22 de octubre de 2025 y no menciona nada de lo que sigue.
+- **El [resumen de las APIs integradas](https://developer.chrome.com/docs/ai/built-in-apis)**, actualizado el 2 de diciembre de 2026, la lista como developer trial, igual que la Rewriter y la Proofreader.
+- **El pedido de extensión del origin trial**, que está en Chrome Status, dice que la Writer API sufre "problemas de calidad percibida y una desconexión crítica en el soporte de idiomas", que "no está lista para producción en muchos casos de uso, en particular los que no son en inglés", y que la adopción en el trial fue baja. Es la misma frase que te cité sobre la Rewriter en el post anterior. El registro de idiomas dice que hasta Chrome 139 solo había inglés, y que Chrome 140 agregó español y japonés.
+
+Y lo importante. El 26 de noviembre de 2026, Kenji Baheux, del equipo de Chrome, publicó en blink-dev un [Intent to Deprecate and Remove](https://www.mail-archive.com/blink-dev@chromium.org/msg18085.html) de la Writer API **y de la Rewriter API**, "reemplazadas por la Prompt API". Lo que dice, resumido:
+
+- Las dos pasaron por un origin trial, no mostraron suficiente demanda para lanzarse, y volvieron a developer trial.
+- Hubo un [pedido de opiniones](https://groups.google.com/a/chromium.org/g/blink-dev/c/k80to1ZlrbY) de seis semanas, del 2 de octubre al 17 de noviembre, que cerró sin objeciones.
+- La razón: las dos APIs eran envoltorios finos de un prompt de sistema sobre el mismo modelo local, y los modelos nuevos hacen que pedir las cosas en lenguaje natural alcance. El esfuerzo pasa a la Summarizer, la Translator y a primitivas nuevas (embeddings, tool calling, decisiones).
+- El retiro empezaría en **Chrome 161** (estable en enero de 2027), como muy pronto.
+- Para quien tiene código, publicaron los prompts exactos que usaba Chrome y un **polyfill** que implementa `window.Writer` y `window.Rewriter` sobre `window.LanguageModel`.
+
+En la misma discusión, ante la pregunta de si la API llegó a lanzarse, Baheux respondió que no: "solo un origin trial y después de vuelta a developer trial por mucho tiempo. Así que es más bien un aviso". El README del polyfill agrega un matiz: la propuesta "no es final", y hay un formulario para contar casos de uso que se romperían.
+
+Te debo una corrección. Ese anuncio es del 26 de noviembre, anterior al [post de la Rewriter](/es/blog/rewriter-api-tone-length), y ahí no lo mencioné. Lo que te conté sobre su estado era cierto, pero incompleto: la Rewriter está en el mismo anuncio, y todo lo que sigue aplica también a ella.
+
+¿Y los otros navegadores? Mozilla tiene una [posición negativa](https://github.com/mozilla/standards-positions/issues/1067) y WebKit [no se pronunció](https://github.com/WebKit/standards-positions/issues/393). Microsoft Edge es el caso curioso: según su [documentación](https://learn.microsoft.com/microsoft-edge/web-platform/writing-assistance-apis), actualizada el 23 de noviembre de 2026, tiene la Summarizer, la Writer y la Rewriter como **developer preview** desde Edge 158, detrás de flags en `edge://flags`, con su propio modelo (Aion Instruct, de 2.300 millones de parámetros), y desde Edge 158 el texto generado trae una marca de agua invisible. O sea, la misma API puede existir en otro navegador, con otro modelo y otros resultados.
+
+En limpio: la Writer API nativa **no va a llegar a producción en Chrome**. Lo que sí podés llevar es su forma, respaldada por algo que sí existe: la Prompt API, que es estable en Chrome de escritorio desde la versión 148 (la usamos en el [segundo post](/es/blog/prompt-api-structured-output-json-schema)). Eso es lo que hace el demo.
+
+## Pieza 1: separar la función del proveedor
+
+La idea que ordena todo: tu interfaz no llama a `Writer.create()`. Llama a algo que sabe preguntarle a varios proveedores, en orden, quién puede escribir. Cada proveedor es un objeto chiquito con la misma forma:
+
+```js
+// { id, label, kind: 'on-device' | 'cloud', availability(options), create(options) }
+export function nativeWriterTier({ getWriter }) {
+  return {
+    id: 'native',
+    label: 'Native Writer API',
+    kind: 'on-device',
+    async availability(options) {
+      const Writer = getWriter();
+      return Writer ? safeAvailability(Writer, options) : 'unsupported';
+    },
+    create: (options) => getWriter().create(options),
+  };
+}
+```
+
+Lo que devuelve `create()` tiene que tener la superficie de un `Writer`: `write()`, `writeStreaming()` y `destroy()`. El writer nativo la tiene; el polyfill, también; y la nube la imita con un adaptador chico. Todo el resto del código (el caché, el streaming, el botón de parar) no sabe quién está del otro lado.
+
+El demo tiene tres proveedores y un cuarto implícito: la Writer API nativa, el polyfill sobre la Prompt API, una nube, y nadie. Para elegir, le pregunta a cada uno y ordena:
+
+```js
+export async function routeTiers(tiers, options, { skip = () => false } = {}) {
+  const report = [];
+  for (const tier of tiers) {
+    const state = skip(tier) ? 'disabled' : await tier.availability(options);
+    report.push({ tier, state });
+  }
+  const ready = report.filter((r) => r.state === 'available');
+  const later = report.filter((r) => NEEDS_DOWNLOAD.has(r.state));
+  const candidates = [...ready, ...later];
+  const chosen = candidates[0] ?? null;
+  const pendingDownload =
+    report.find((r) => r.tier.kind === 'on-device' && NEEDS_DOWNLOAD.has(r.state) && r !== chosen) ?? null;
+  return { report, candidates, chosen, pendingDownload };
+}
+```
+
+`candidates` es la lista de quiénes pueden intentarlo, en orden: primero los que están listos, después los que necesitan descargar el modelo. Si el primero falla, el pedido sigue con el segundo (pieza 6). `pendingDownload` es para la pieza 4.
+
+## Pieza 2: detectar bien quién es quién
+
+Con un polyfill en juego, `'Writer' in self` deja de decirte lo que creés. Una vez instalado, el polyfill **es** `self.Writer`. Si querés saber si el navegador tiene la API de verdad, preguntalo antes de cargar el polyfill:
+
+```js
+const NATIVE_WRITER = 'Writer' in self && !self.Writer.__isPolyfill ? self.Writer : null;
+```
+
+El polyfill se marca con `__isPolyfill`, así que la segunda condición te cubre si otro script lo cargó antes que vos. Del resto se encarga `availability()`. Como en toda la familia, son estos valores, que la [spec](https://webmachinelearning.github.io/writing-assistance-apis/#writer-api) define con este enum:
+
+```webidl
+enum Availability { "unavailable", "downloadable", "downloading", "available" };
+```
+
+La página de Chrome solo nombra `"downloadable"` en el texto, y su código chequea `"available"` y `"unavailable"`. `"downloading"` también existe: la descarga ya empezó, en esta pestaña o en otra. El demo agrega dos estados propios: `unsupported`, cuando la API no existe, y `disabled`, cuando el proveedor está apagado (la nube sin permiso, o uno de los interruptores del demo).
+
+Y como con la Rewriter, la disponibilidad depende de las opciones: pasale a `availability()` las mismas que vas a usar en `create()`. En la Writer son `tone` (`formal`, `neutral`, `casual`), `length` (`short`, `medium`, `long`), `format` (`plain-text`, `markdown`) y los tres idiomas:
+
+```js
+export function coreOptions({ tone = 'neutral', length = 'short' } = {}, languages = LANGUAGE_OPTIONS) {
+  if (!TONES.includes(tone)) throw new TypeError(`Unknown tone: ${tone}`);
+  if (!LENGTHS.includes(length)) throw new TypeError(`Unknown length: ${length}`);
+  return { tone, length, format: FORMAT, ...languages };
+}
+```
+
+Los defaults de la spec son `neutral`, `markdown` y `short`, y la spec le pone números a los largos: `short` es "no más de 100 palabras", `medium` no más de 300, y `long` no más de 500 (es un "should": el modelo puede no contar bien). Y la regla del post anterior vale igual: por llamada, `write()` y `writeStreaming()` solo aceptan `context` y `signal`. El tono, el largo y el formato son del objeto.
+
+## Pieza 3: el polyfill oficial, leído con lupa
+
+El polyfill se llama [`writer-rewriter-polyfills`](https://github.com/GoogleChromeLabs/web-ai-demos/tree/main/writer-rewriter-polyfills#readme), está en GoogleChromeLabs, y en npm va por la 1.0.2 (del 25 de octubre de 2026). No tiene dependencias. Su README lo dice claro: está respaldado **exclusivamente** por la `LanguageModel` que trae el navegador, "sin ninguna alternativa detrás y sin forma de agregarla". Si no hay `LanguageModel`, `Writer.availability()` dice `'unavailable'` y `Writer.create()` rechaza con `NotSupportedError`.
+
+Eso cambia cómo lo cargás. El README sugiere cargarlo donde falta la API nativa; yo le agrego una condición, porque sin `LanguageModel` es descargar código para que te diga que no:
+
+```js
+export function promptApiTier({ getLanguageModel, loadPolyfill }) {
+  let loading = null;
+  const polyfill = () => {
+    loading ??= loadPolyfill().catch((error) => {
+      loading = null; // let a later check retry (e.g. the CDN was down)
+      throw error;
+    });
+    return loading;
+  };
+  return {
+    id: 'prompt-api',
+    label: 'Writer polyfill on the Prompt API',
+    kind: 'on-device',
+    async availability(options) {
+      if (!getLanguageModel()) return 'unsupported';
+      try {
+        return await safeAvailability(await polyfill(), options);
+      } catch {
+        return 'unavailable';
+      }
+    },
+    create: async (options) => (await polyfill()).create(options),
+  };
+}
+```
+
+Y en el demo, `loadPolyfill` es un `import()` de jsDelivr con la versión fijada:
+
+```js
+const POLYFILL_URL = 'https://cdn.jsdelivr.net/npm/writer-rewriter-polyfills@1.0.2/dist/writer.js';
+// …
+loadPolyfill: async () => (await import(POLYFILL_URL)).Writer,
+```
+
+En tu app, instalalo con npm y dejá que tu bundler lo parta en su propio chunk; el `import()` dinámico es el mismo.
+
+Por dentro, el polyfill hace lo que dice el anuncio: tiene los 18 prompts de sistema que usaba Chrome (tres tonos, por dos formatos, por tres largos), crea una sesión de `LanguageModel` con el que corresponde, y en cada `write()` clona esa sesión y le manda `CONTEXT: … TEXT: …`. Lo probé en Node, con el paquete real de npm sobre una `LanguageModel` falsa, y leí el código. Cinco cosas que conviene saber:
+
+1. **El `format` por default es otro.** El polyfill usa `plain-text` si no le pasás nada; la spec dice `markdown`. Pasá siempre `format` explícito, como hace `coreOptions()`, y vas a tener lo mismo con o sin polyfill.
+2. **Declará los idiomas.** El polyfill traduce `expectedInputLanguages` y `outputLanguage` a los `expectedInputs` y `expectedOutputs` de la Prompt API, y si no declarás nada, asume inglés. Y fija el idioma en el prompt de sistema: con `outputLanguage: 'es'`, le dice al modelo que escriba "exclusivamente y por completo en Spanish". La Prompt API, según su [página](https://developer.chrome.com/docs/ai/prompt-api), acepta `en`, `ja`, `es`, `de` y `fr`.
+3. **Reemplaza el `QuotaExceededError` global.** Al instalarse, hace `window.QuotaExceededError = window.DOMException` (el comentario dice que es para los tests de la plataforma). Desde ese momento, `error instanceof QuotaExceededError` es verdadero para **cualquier** `DOMException`. Chequeá `error.name`, nunca `instanceof`.
+4. **Loguea el prompt.** Cada vez que arma un prompt, hace `console.debug('WriterPromptBuilder prompt:', …)`, con el texto del usuario adentro. No sale del dispositivo, pero queda en la consola, y si tu app manda los logs a algún lado, conviene saberlo.
+5. **`availability()` solo mira los idiomas.** El tono, el largo y el formato no cambian la respuesta, porque para la Prompt API son solo otro prompt.
+
+Una aclaración para no confundirte: hay otro paquete de Chrome, [`built-in-ai-task-apis-polyfills`](https://github.com/GoogleChromeLabs/web-ai-demos/tree/main/built-in-ai-task-apis-polyfills), que cubre la Summarizer, la Translator, la Language Detector y otras, y que sí puede usar backends en la nube a través del `prompt-api-polyfill`. Su README ahora dice que la Writer y la Rewriter están deprecadas, que sus polyfills quedan "para código existente", y que no construyas cosas nuevas sobre ellas. Para la Writer, el paquete del anuncio es `writer-rewriter-polyfills`.
+
+### ¿Y si no querés el polyfill?
+
+Es una opción razonable, y el propio README la sugiere: los prompts están publicados en [`writer-prompt-builder.js`](https://github.com/GoogleChromeLabs/web-ai-demos/blob/main/writer-rewriter-polyfills/writer-prompt-builder.js), para "leerlos, desarmarlos y adaptarlos". Si tu app solo necesita una combinación (digamos, descripciones neutrales y cortas, en español), un prompt propio con la Prompt API es menos código, y podés pedirle cosas que la Writer no podía, como salida estructurada. El polyfill tiene sentido si ya tenés código escrito contra la Writer API, o si querés mantener la superficie cerrada de opciones.
+
+## Pieza 4: no bloquear el pedido en una descarga
+
+Acá hay una decisión de producto escondida. Supongamos que la Writer nativa dice `"downloadable"` y la nube dice `"available"`. ¿Qué hacés cuando Rosa Elena aprieta el botón?
+
+- Si descargás el modelo, ella espera. La primera vez, el modelo pesa varios gigas (Chrome pide al menos 22 GB libres en disco para tenerlo), y esa espera puede ser de minutos.
+- Si vas a la nube, ella tiene su descripción ya, y el modelo se puede descargar en otro momento.
+
+El demo elige la segunda: `routeTiers()` pone primero a los que están listos, y si dejó atrás un proveedor local descargable, lo devuelve en `pendingDownload`. La interfaz muestra entonces un aviso con un botón: "Download the on-device model". Descargar es decisión del usuario, no un efecto secundario de pedir un texto:
+
+```js
+downloadBtn.addEventListener('click', async () => {
+  const pending = state.pending;
+  // Inside the click: a download needs a user activation.
+  await state.hybrid.prepare(pending.tier.id, currentOptions(), { onProgress });
+  void refreshRouting();
+});
+```
+
+Si no hay nadie listo, en cambio, el pedido va al descargable: es eso o nada, y el usuario apretó el botón.
+
+Sobre la activación, el mismo matiz del post anterior. La doc de Chrome solo dice que chequees la activación antes de `create()`. La spec es más precisa: el algoritmo general pide activación **transitoria** por default, pero el `create()` de la Writer lo llama con ese parámetro en `false`, así que lo que exige es activación **persistente** (*sticky activation*): que el usuario haya interactuado con la página alguna vez. Lo verifiqué también en la [spec de la Prompt API](https://github.com/webmachinelearning/prompt-api): `LanguageModel.create()` hace lo mismo. Por eso el demo puede esperar a `availability()` (y al `import()` del polyfill) antes de `create()` sin perder el permiso. Igual, todo arranca dentro de un clic: es lo más seguro, y la descarga tiene sentido como respuesta a algo que el usuario pidió.
+
+## Pieza 5: la nube, con permiso
+
+La nube es el único proveedor que le saca el texto al dispositivo. Las notas de Rosa Elena no son secretas, pero en otra app podrían ser un mensaje, un reclamo o una historia clínica. Así que en el demo, la nube es un proveedor más, con una diferencia: su `availability()` depende del permiso del usuario.
+
+```js
+export function cloudTier({ backend, allowed, label = 'Cloud' }) {
+  return {
+    id: 'cloud',
+    label,
+    kind: 'cloud',
+    async availability() {
+      return allowed() ? 'available' : 'disabled';
+    },
+    create: (options) => backend.create(options),
+  };
+}
+```
+
+En el demo, `allowed()` es un checkbox y `backend` es simulado. En tu app, el permiso puede ser una preferencia de la cuenta, y el backend, tu servidor o [Firebase AI Logic](https://firebase.google.com/docs/ai-logic/hybrid-on-device-inference). Con Firebase hay dos caminos, y en el repo dejé los dos en [`firebase-cloud.example.js`](https://github.com/khriztianmoreno/khriztianmoreno.dev/blob/main/demos/writer-api-production-hybrid-ai/firebase-cloud.example.js). Ese archivo es **de referencia**: el demo no lo importa y no lo probé.
+
+**Camino A: Firebase como proveedor en la nube, detrás de tu router.** Las opciones de la Writer se vuelven una instrucción de sistema, y el objeto que devolvés tiene la superficie de un `Writer`, así que el resto del código no cambia. El ruteo y el permiso siguen siendo tuyos.
+
+**Camino B: el modo híbrido de Firebase.** Firebase AI Logic tiene su propia inferencia híbrida, y su modo `PREFER_ON_DEVICE` hace en el SDK lo que hacen los proveedores 2 y 3 del demo: usa la Prompt API de Chrome cuando puede, y la nube cuando no.
+
+```js
+import { initializeApp } from 'firebase/app';
+import { getAI, getGenerativeModel, GoogleAIBackend, InferenceMode } from 'firebase/ai';
+
+const ai = getAI(firebaseApp, { backend: new GoogleAIBackend() });
+const model = getGenerativeModel(ai, { mode: InferenceMode.PREFER_ON_DEVICE });
+
+const result = await model.generateContent(prompt);
+console.log(result.response.inferenceSource); // 'ON_DEVICE' or 'IN_CLOUD'
+```
+
+Lo que dice la [documentación de Firebase](https://firebase.google.com/docs/ai-logic/hybrid/web/get-started), y que conviene saber antes de elegir:
+
+- **Requisitos:** SDK de Firebase AI Logic 12.5.0 o más nuevo, y para la parte local, Chrome de escritorio 139 o más nuevo. La doc todavía pide activar `chrome://flags/#prompt-api-for-gemini-nano-multimodal-input`, aunque la Prompt API ya es estable desde Chrome 148; no encontré una explicación de esa diferencia.
+- **Cuatro modos:** `PREFER_ON_DEVICE`, `ONLY_ON_DEVICE`, `PREFER_IN_CLOUD` y `ONLY_IN_CLOUD`.
+- **Quién respondió:** `response.inferenceSource` dice `ON_DEVICE` o `IN_CLOUD`, desde el SDK 12.5.0.
+- **Mientras se descarga el modelo**, `PREFER_ON_DEVICE` va a la nube. Es la misma política de la pieza 4, pero decidida por el SDK, sin preguntarle al usuario.
+- **En el dispositivo, solo un turno de texto** (con streaming o sin él), imágenes JPEG y PNG, y salida estructurada. No hay chat, ni herramientas, ni conteo de tokens en modo híbrido. El tope local es de 9216 tokens.
+- **El modelo de la nube por default** es `gemini-3.5-flash-lite` desde el SDK 13.0.0, y se puede cambiar.
+- **App Check:** el flujo de configuración lo activa para AI Logic, y antes de salir a producción tenés que registrar un proveedor de atestación.
+
+¿Cuál elegir? El camino B es menos código, pero perdés dos cosas: la superficie de la Writer (escribís tu prompt) y el control de cuándo el texto sale del dispositivo. Si tu app necesita pedir permiso antes de mandar algo a la nube, el camino A te lo deja hacer. Si no, el B es razonable. Lo que no conviene es usar `PREFER_ON_DEVICE` sin saber que "prefer" incluye mandar a la nube mientras el modelo baja.
+
+## Pieza 6: fallar hacia adelante, pero no siempre
+
+Tener varios proveedores sirve también cuando algo falla a mitad de camino. Si el modelo local tira un `UnknownError`, el mismo pedido puede ir al siguiente. Pero no siempre conviene, y esta es la política del demo:
+
+```js
+const FALLBACK_ERRORS = new Set([
+  'UnknownError',
+  'InvalidStateError',
+  'OperationError',
+  'NotSupportedError',
+  'NotAllowedError',
+  'QuotaExceededError',
+  'NetworkError',
+  'TypeError', // fetch() failing in a cloud backend
+]);
+
+export function canFallBack(error) {
+  return FALLBACK_ERRORS.has(error?.name);
+}
+```
+
+Tres decisiones, que son mías y no de ninguna doc:
+
+- **`AbortError` no cambia de proveedor.** El usuario apretó Stop.
+- **`NotReadableError` tampoco.** La [spec](https://webmachinelearning.github.io/writing-assistance-apis/#writer-api) dice que es la salida filtrada por el navegador, por ejemplo por dañina u ofensiva. Preguntarle a otro modelo hasta que alguno diga que sí es saltarse el filtro.
+- **Nunca después de mostrar texto.** Si el stream ya pintó media descripción y falla, el demo reporta el error y no le pide el resto a otro modelo. Empalmar dos textos de dos modelos distintos da una descripción que no escribió nadie.
+
+```js
+} catch (error) {
+  if (id !== runId) return { status: 'superseded' };
+  if (isAbortError(error) || current.signal.aborted) return { status: 'stopped', output: shown, tier };
+  metrics.failure(tier.id);
+  if (breaksInstance(error) && caches.get(tier.id).evict(options)) metrics.eviction();
+  attempts.push({ tier, error });
+  if (shown || !canFallBack(error)) return { status: 'error', error, tier, attempts };
+  metrics.fallback();
+}
+```
+
+La otra mitad es `breaksInstance()`: un `UnknownError`, un `InvalidStateError` o un `OperationError` pueden dejar el writer en mal estado, así que se destruye y sale del caché. El próximo pedido a ese proveedor crea uno nuevo, sin recargar la página. Un `QuotaExceededError`, en cambio, no rompe nada: el texto era muy largo para ese writer, y el siguiente proveedor (la nube, con una ventana más grande) puede intentarlo. Podés probar todo eso en el demo con **The next on-device call fails**.
+
+## Pieza 7: ciclo de vida, métricas y un botón que se hace a un lado
+
+Lo demás es lo que fuimos armando en la serie, ahora para cualquier proveedor:
+
+- **Un writer por combinación de opciones, por proveedor.** El mismo caché de la Rewriter: guarda promesas, comparte un `create()` entre dos clics, saca del caché los que fallan al crearse y destruye el menos usado pasado el tope (3, un número mío). La creación y la destrucción son la señal que usa el navegador para cargar y descargar el modelo de memoria.
+- **Un pedido a la vez.** Uno nuevo aborta el anterior con su `AbortController`, y si algo del viejo llega tarde, no toca la interfaz. Stop aborta la escritura, no el writer: a `create()` no le paso `signal`.
+- **Pintar el stream una vez por cuadro**, con `requestAnimationFrame`, como en [Streaming de IA sin destruir tu INP](/es/blog/streaming-ai-without-destroying-your-inp).
+- **Destruir todo en `pagehide`**, salvo que la página quede en el back/forward cache.
+
+Y dos cosas nuevas, que aparecen recién cuando hay más de un proveedor.
+
+**Decir quién escribió.** La propuesta lleva una etiqueta: "Written on this device (native Writer API)", "Written on this device (Prompt API, via the polyfill)", o "Written in the cloud". Es transparencia, pero también es diagnóstico: cuando alguien te diga que las descripciones "a veces salen raras", lo primero que vas a querer saber es quién las escribió. Por el mismo motivo, el demo cuenta por proveedor: pedidos que salieron bien y mal, el tiempo total y el tiempo hasta el primer pedazo, cuántas veces cambió de proveedor y cuántos writers destruyó. En el demo, los tiempos de los proveedores simulados están marcados como simulados, porque salen de demoras que yo puse.
+
+**El cuarto proveedor es nadie.** Cuando no hay modelo local y el usuario no dio permiso para la nube, `run()` devuelve `{ status: 'no-ai' }`, y la interfaz no lo trata como un error: dice que acá nadie puede escribir, deja las notas donde estaban y pone el foco en el campo de la descripción. La tienda funcionaba antes de la IA, y tiene que seguir funcionando sin ella. Esa es la prueba de que la IA en tu producto es una mejora progresiva y no una dependencia.
+
+## Cuándo no hacer esto
+
+- **Cuando estás empezando algo nuevo con la Writer API nativa.** Chrome quiere sacarla. Si arrancás hoy, escribí tu prompt con la [Prompt API](/es/blog/prompt-api-structured-output-json-schema), o usá el polyfill sabiendo que es un puente.
+- **Cuando la nube no es aceptable para tus datos.** Entonces no hay proveedor 3, y en el celular de Rosa Elena la respuesta honesta es "acá no hay IA". Está bien.
+- **Cuando una sola combinación de opciones te alcanza.** Tres proveedores, un caché y una política de errores es mucho para "un botón que escribe un párrafo". Si tus usuarios están todos en Chrome de escritorio, la Prompt API con un buen prompt y un plan para cuando no esté es suficiente.
+- **Cuando el texto no se va a revisar.** Una descripción de producto con un dato inventado ("lavar en lavadora") es un reclamo. La vista previa con "Use this text" no es decoración.
+
+## Disponibilidad, idiomas y hardware
+
+- **Writer API nativa en Chrome:** developer trial detrás de `chrome://flags/#writer-api` (Enabled o Enabled Multilingual). Origin trial terminado (137 a 142, extendido hasta 145, según Chrome Status; 137 a 148, según la página de la API). Propuesta para retiro desde Chrome 161, como muy pronto. **En Edge:** developer preview desde Edge 158, detrás de `edge://flags`, con otro modelo. Mozilla: posición negativa. WebKit: sin señal.
+- **Prompt API (lo que usa el polyfill):** Chrome 148 en escritorio. Idiomas: `en`, `ja`, `es`, `de`, `fr`.
+- **Plataformas para el modelo local:** Windows 10/11, macOS 13+, Linux y ChromeOS en Chromebook Plus. **No hay soporte en Android ni iOS** ([requisitos](https://developer.chrome.com/docs/ai/writer-api)). Por eso el celular de Rosa Elena necesita la nube o nada.
+- **Hardware:** al menos 22 GB libres en el volumen del perfil de Chrome, y GPU con más de 4 GB de VRAM, o CPU con 16 GB de RAM y 4 núcleos. La red solo importa para la descarga inicial.
+- **Dónde corre:** ventanas de nivel superior e iframes del mismo origen; para otro origen, `allow="writer"`. **No está disponible en Web Workers.**
+- **Firebase AI Logic híbrido:** SDK 12.5.0+, Chrome de escritorio 139+ para la parte local; en cualquier otro navegador, la nube.
+
+## Una advertencia honesta: lo que este demo no prueba
+
+- **No lo probé contra Gemini Nano.** Probé los módulos en Node con proveedores falsos (18 tests: el caché, el streaming por deltas, el abort, el ruteo, el cambio de proveedor y cuándo no cambiar, la destrucción de writers rotos, los pedidos superados y la simulación), el polyfill real de npm sobre una `LanguageModel` falsa (4 tests), y la página completa en jsdom con los proveedores simulados (7 tests). Eso prueba que la lógica y la interfaz aguantan; no dice nada de la calidad de las descripciones.
+- **No te doy resultados ni tiempos reales.** No sé cuánto tarda Gemini Nano en escribir la descripción del poncho, ni qué tan bien le sale en español. Los textos de la simulación los escribí yo, y en los de largo medio metí, a propósito, detalles que no están en las notas ("sin retorcerlo", "secar a la sombra"), para que se note por qué hay que leer antes de usar.
+- **No probé Firebase.** El archivo de ejemplo sigue la documentación, pero no lo corrí.
+- **No sé cuándo se retira la API.** El anuncio dice Chrome 161 "como muy pronto", y el README del polyfill dice que la propuesta no es final.
+- **No sé qué tan distinta es la salida del polyfill respecto de la Writer nativa.** Usa los mismos prompts de sistema, sobre el mismo modelo, pero por otra API.
+- **El orden de los proveedores, el tope de 3 writers, la lista de errores que cambian de proveedor y no cambiar después de mostrar texto son decisiones mías.**
+
+## Lo que aprendí armando esto
+
+1. **Verificá el estado justo antes de publicar.** En este post, lo más importante no estaba en la doc de la API, que no cambió desde 2025, sino en un mail de blink-dev. Y ese mail me mostró que el post anterior estaba incompleto.
+2. **Separá la función del proveedor.** Si tu interfaz llama a una API concreta, el día que la API cambia, cambia tu interfaz. Si llama a "quién puede escribir esto", cambiás un proveedor.
+3. **Leé el código del polyfill.** Cinco líneas de documentación no te dicen que el `format` por default es otro, ni que te reemplaza un global. El código, sí.
+4. **La nube es una decisión del usuario, no un detalle de implementación.** "Prefer on-device" suena a privacidad, pero incluye mandar el texto afuera mientras baja el modelo.
+5. **Diseñá primero el caso sin IA.** Si la función no tiene un camino digno cuando nadie puede escribir, no es una mejora progresiva: es una dependencia con buena prensa.
+
+### El cierre de la serie
+
+Ocho posts, siete APIs, y un patrón que se repitió en todos. La llamada a la API siempre fue una línea. El trabajo estuvo alrededor: `availability()` con las opciones correctas, la descarga dentro de un clic, el `AbortSignal`, el caché por opciones, la cuota, la interfaz que muestra antes de reemplazar, y el plan para cuando no está. También se repitió otra cosa: en casi cada post, la documentación de Chrome y la spec dijeron cosas distintas, y casi siempre tuvo razón la spec.
+
+Y el final dice algo sobre la plataforma. Las APIs que sobreviven son las que tienen un modelo propio que se gana su lugar (la Translator, la Language Detector, la Summarizer) y la Prompt API, que hace todo lo demás. Las que eran un prompt con opciones, como la Writer y la Rewriter, se vuelven eso: un prompt, en un polyfill o en tu código. Si algo te deja esta serie, que sea esto: no construyas sobre la API, construí sobre la función, y tratá a cada API como un proveedor que hoy está y mañana puede no estar.
+
+---
+
+### Para seguir explorando
+
+- **El anuncio:** el [Intent to Deprecate and Remove](https://www.mail-archive.com/blink-dev@chromium.org/msg18085.html) de la Writer y la Rewriter, y el [pedido de opiniones](https://groups.google.com/a/chromium.org/g/blink-dev/c/k80to1ZlrbY) previo.
+- **El polyfill:** [`writer-rewriter-polyfills`](https://github.com/GoogleChromeLabs/web-ai-demos/tree/main/writer-rewriter-polyfills#readme), con los [prompts de la Writer](https://github.com/GoogleChromeLabs/web-ai-demos/blob/main/writer-rewriter-polyfills/writer-prompt-builder.js).
+- **La guía oficial:** [Writer API](https://developer.chrome.com/docs/ai/writer-api) y [Prompt API](https://developer.chrome.com/docs/ai/prompt-api) en Chrome for Developers.
+- **La spec:** [Writing Assistance APIs](https://webmachinelearning.github.io/writing-assistance-apis/#writer-api), con el IDL completo de la Writer, los largos en palabras y los errores.
+- **IA híbrida:** [Firebase AI Logic, inferencia híbrida en la web](https://firebase.google.com/docs/ai-logic/hybrid/web/get-started).
+- **El estado:** [Chrome Status](https://chromestatus.com/feature/4712595362414592), la [doc de Edge](https://learn.microsoft.com/microsoft-edge/web-platform/writing-assistance-apis), y las posiciones de [Mozilla](https://github.com/mozilla/standards-positions/issues/1067) y [WebKit](https://github.com/WebKit/standards-positions/issues/393).
+- **El demo completo:** [`demos/writer-api-production-hybrid-ai`](https://github.com/khriztianmoreno/khriztianmoreno.dev/tree/main/demos/writer-api-production-hybrid-ai). Simulá un dispositivo con IA local, permití la nube, y hacé que falle la próxima llamada local: fijate quién termina escribiendo la descripción del poncho.
+
+¿Ya tenías código con la Writer o la Rewriter API? Contame qué vas a hacer con él: polyfill, prompt propio o nube. Y si tus usuarios están en el celular, cómo resolviste el caso sin modelo. Charlemos por [X/Twitter](https://twitter.com/khriztianmoreno) o [LinkedIn](https://www.linkedin.com/in/khriztianmoreno/).
+
+![Profile](https://res.cloudinary.com/khriztianmoreno/image/upload/c_scale,w_148/v1591324337/KM-brand/stickers/sticker-3_2x.png)
