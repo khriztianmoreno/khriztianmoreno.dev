@@ -26,6 +26,7 @@
  *   --time HH:MM         Publish time, UTC (default: 13:00)
  *   --interval-days N    Days between posts (default: 1)
  *   --limit N            Only process the first N pending posts
+ *   --slug SLUG          Only process the pending post with this slug
  *   --order date|alpha   Ordering (default: date = oldest original first)
  *   --confirm            Actually POST to dev.to (otherwise dry run)
  */
@@ -45,6 +46,7 @@ function parseArgs(argv) {
     else if (a === '--time') args.time = argv[++i];
     else if (a === '--interval-days') args.intervalDays = Number(argv[++i]);
     else if (a === '--limit') args.limit = Number(argv[++i]);
+    else if (a === '--slug') args.slug = argv[++i];
     else if (a === '--order') args.order = argv[++i];
     else throw new Error(`Unknown argument: ${a}`);
   }
@@ -133,7 +135,11 @@ async function main() {
   // Pass the key so dedup also excludes drafts/scheduled posts (hidden from the
   // public feed) — otherwise a re-run would duplicate already-scheduled posts.
   const { pending } = await collectPendingPosts({ order: args.order, apiKey });
-  const queue = args.limit ? pending.slice(0, args.limit) : pending;
+  const selected = args.slug ? pending.filter((p) => p.slug === args.slug) : pending;
+  if (args.slug && selected.length === 0) {
+    throw new Error(`No pending post with slug "${args.slug}" (already on dev.to, or wrong slug).`);
+  }
+  const queue = args.limit ? selected.slice(0, args.limit) : selected;
 
   console.log(live ? '=== LIVE (posting to dev.to) ===' : '=== DRY RUN (no requests sent) ===');
   console.log(`Posts to schedule: ${queue.length}${args.limit ? ` (limited from ${pending.length})` : ''}`);

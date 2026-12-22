@@ -21,6 +21,35 @@ const EN_POSTS_DIR = path.join(process.cwd(), 'content', 'posts', 'en');
  * src/lib/blog/markdown.ts. */
 const MORE_MARK_LINE_RE = /^[ \t]*(?:\{\s*\/\*\s*more\s*\*\/\s*\}|<!--\s*more\s*-->)[ \t]*\r?\n?/gm;
 
+/** `<LiveDemo ... />` MDX embeds. Plain-markdown platforms can't run the
+ * iframe component, so each one becomes a link to the hosted demo page. */
+const LIVE_DEMO_RE = /<LiveDemo\b([\s\S]*?)\/>/g;
+
+function liveDemoAttr(attrs, name) {
+  const m = attrs.match(new RegExp(`\\b${name}="([^"]*)"`));
+  return m ? m[1] : null;
+}
+
+/** Root-relative markdown links/images (`](/blog/...)`) would resolve against
+ * the cross-post platform's domain, so they're made absolute to SITE_URL. */
+const ROOT_RELATIVE_LINK_RE = /\]\(\/(?!\/)/g;
+
+/** Converts an MDX body into markdown that renders correctly off-site. */
+function toPortableMarkdown(body) {
+  return body
+    .replace(MORE_MARK_LINE_RE, '')
+    .replace(LIVE_DEMO_RE, (_, attrs) => {
+      const name = liveDemoAttr(attrs, 'name');
+      if (!name) return '';
+      const title = liveDemoAttr(attrs, 'title') ?? 'Interactive demo';
+      const caption = liveDemoAttr(attrs, 'caption');
+      const url = `${SITE_URL}/demos/${encodeURIComponent(name)}/index.html?lang=en`;
+      return `> 👉 **[${title}](${url})**${caption ? `\n>\n> ${caption}` : ''}`;
+    })
+    .replace(ROOT_RELATIVE_LINK_RE, `](${SITE_URL}/`)
+    .replace(/^\s+/, '');
+}
+
 /** Normalizes a title for cross-language-safe comparison: lowercased,
  * accent-stripped, reduced to letters/digits. "React useEffect" -> "reactuseeffect". */
 function normalizeTitle(title) {
@@ -95,7 +124,7 @@ function listEnglishPosts({ order = 'date' } = {}) {
       title: data.title ?? slug,
       tags: Array.isArray(data.tags) ? data.tags : [],
       canonical: canonicalUrl(slug),
-      body: content.replace(MORE_MARK_LINE_RE, '').replace(/^\s+/, ''),
+      body: toPortableMarkdown(content),
       date: data.date ?? null,
       ts: dateToTimestamp(data.date),
     };

@@ -65,6 +65,7 @@ below. Inline shell vars still work and **take precedence** over the file.
 | `--time HH:MM` | `13:00` | Publish time, UTC. |
 | `--interval-days N` | `1` | Days between posts. |
 | `--limit N` | all | Only process the first N pending posts (use `--limit 1` to test). |
+| `--slug SLUG` | all | Only process the pending post with this slug. |
 | `--order date\|alpha` | `date` | `date` = oldest original first. |
 
 Auth: `DEV_TO_API_KEY` (from dev.to → Settings → Extensions → "DEV Community API Keys"), set in `.env.local`.
