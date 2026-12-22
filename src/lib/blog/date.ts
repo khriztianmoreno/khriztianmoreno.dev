@@ -9,25 +9,6 @@ export function getFormattedDate(date: number | string | Date): string {
 }
 
 /**
- * Returns the later (closer to "now" relative to publish) of two date
- * strings, formatted as `YYYY-MM-DD`. Mirrors Astro's `getCloserFormattedDate`:
- * when a post has both `date` and `updated`, the more recent one wins.
- */
-export function getCloserFormattedDate(
-  dateStringA?: string,
-  dateStringB?: string
-): string | undefined {
-  if (!dateStringA && !dateStringB) return undefined;
-  if (!dateStringA) return dateStringB;
-  if (!dateStringB) return dateStringA;
-
-  const dateA = new Date(dateStringA);
-  const dateB = new Date(dateStringB);
-  const dateToReturn = dateA < dateB ? dateB : dateA;
-  return dateToReturn.toISOString().slice(0, 10);
-}
-
-/**
  * Formats a `YYYY-MM-DD` (or any `Date`-parseable) value as a short,
  * human-readable date in `locale`, e.g. "16 dic 2026" for `es`. Uses UTC so
  * a date-only string never shifts a day depending on the build machine's

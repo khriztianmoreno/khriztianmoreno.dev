@@ -3,7 +3,7 @@ import path from 'node:path';
 import matter from 'gray-matter';
 
 import { getDescFromMdString } from './markdown';
-import { getCloserFormattedDate } from './date';
+import { getFormattedDate } from './date';
 import {
   type Lang,
   type Post,
@@ -120,10 +120,7 @@ function toSnapshot(post: Post): PostSnapshot {
   return {
     href: `/${post.lang}/posts/${post.slug}`,
     title: post.data.title,
-    date: getCloserFormattedDate(
-      post.data.updated?.toISOString(),
-      post.data.date.toISOString()
-    )!,
+    date: getFormattedDate(post.data.date),
     description: getDescFromMdString(post.body),
     slug: post.slug,
     tags: Array.from(getUniqueLowerCaseTagMap(post.data.tags).keys()),
@@ -136,17 +133,27 @@ function allPostsFlat(): Post[] {
 }
 
 /**
+ * Newest publish date first. `updated` is deliberately ignored so that
+ * editing an old post doesn't move it to the top. Ties are broken
+ * deterministically: higher series part first within the same series,
+ * otherwise by slug.
+ */
+function compareByPublishDate(a: Post, b: Post): number {
+  const byDate = b.data.date.getTime() - a.data.date.getTime();
+  if (byDate !== 0) return byDate;
+  if (a.data.series && a.data.series === b.data.series) {
+    return (b.data.seriesPart ?? 0) - (a.data.seriesPart ?? 0);
+  }
+  return a.slug.localeCompare(b.slug);
+}
+
+/**
  * Returns every post for `lang`, falling back to English (then any
- * available language) for slugs missing a translation — sorted by date
- * descending (using `updated` when present).
+ * available language) for slugs missing a translation — sorted by
+ * publish date descending.
  */
 export function getAllPosts(lang: Lang): Post[] {
-  const unique = makeUniqueByLang(allPostsFlat(), lang);
-  return unique.sort((a, b) => {
-    const dateA = a.data.updated ?? a.data.date;
-    const dateB = b.data.updated ?? b.data.date;
-    return dateB.getTime() - dateA.getTime();
-  });
+  return makeUniqueByLang(allPostsFlat(), lang).sort(compareByPublishDate);
 }
 
 /** Returns a single post by exact `lang` + `slug` match, or `undefined` if it doesn't exist in that language. */

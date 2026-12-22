@@ -29,7 +29,7 @@ export function GET() {
     .map((post) => {
       const link = `${SITE_URL}/blog/${encodeURIComponent(post.slug)}`;
       const description = post.data.description || getDescFromMdString(post.body);
-      const pubDate = (post.data.updated ?? post.data.date).toUTCString();
+      const pubDate = post.data.date.toUTCString();
 
       return `    <item>
       <title>${escapeXml(post.data.title)}</title>
